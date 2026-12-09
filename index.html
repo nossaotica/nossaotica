@@ -245,6 +245,7 @@ ul, ol { padding: 0; list-style: none; }
 .su-band .sec-title { color: #fff; }
 .su-band-txt p:last-child { color: #d9e3ee; margin-top: 8px; line-height: 1.6; }
 .su-big { font-weight: 700; font-size: clamp(4rem, 8vw, 5.6rem); line-height: .9; letter-spacing: -.04em; display: flex; align-items: flex-start; gap: 2px; color: #fff; }
+.su-ate { font-size: .22em; font-weight: 600; letter-spacing: .02em; align-self: flex-start; margin: .35em 6px 0 0; color: #9fe3de; }
 .su-big small { font-size: .45em; margin-top: .15em; }
 .su-big em { font-style: normal; font-size: .3em; align-self: flex-end; margin: 0 0 .45em 8px; letter-spacing: .04em; color: #9fe3de; }
 .su-form { display: grid; gap: 12px; grid-template-columns: 1fr; }
@@ -3613,8 +3614,8 @@ function SignupModal() {
     const [open, setOpen] = (0, react_1.useState)(false);
     (0, react_1.useEffect)(() => { const f = () => setOpen(true); window.addEventListener('noi-cadastro-abrir', f); return () => window.removeEventListener('noi-cadastro-abrir', f); }, []);
     if (!open) return null;
-    return React.createElement(Modal_1.Modal, { title: "Ganhe 40% OFF na 1ª compra", onClose: () => setOpen(false) },
-        React.createElement("p", { className: "muted", style: { marginBottom: 12 } }, "Faça seu cadastro e ganhe 40% de desconto na primeira compra pelo site. Pagando no Pix, o desconto chega a 55%."),
+    return React.createElement(Modal_1.Modal, { title: "Até 55% OFF de desconto", onClose: () => setOpen(false) },
+        React.createElement("p", { className: "muted", style: { marginBottom: 12 } }, "40% OFF na primeira compra pelo site, e mais 15% pagando no Pix. Faça seu cadastro em 1 minuto."),
         React.createElement(SignupForm, null));
 }
 exports.SignupModal = SignupModal;
@@ -6677,9 +6678,9 @@ function SignupBand() {
     const c = S.useCadastro();
     return React.createElement("section", { className: "su-band", id: "cadastro" },
         React.createElement("div", { className: "su-band-txt" },
-            React.createElement("p", { className: "su-big" }, "40", React.createElement("small", null, "%"), React.createElement("em", null, "OFF")),
-            React.createElement("h2", { className: "sec-title" }, c ? `${c.nome}, seu desconto est\u00E1 ativo` : "na sua primeira compra"),
-            React.createElement("p", null, c ? "Compre pelo site com o CPF cadastrado e o desconto entra sozinho. No Pix, chega a 55% OFF." : "Cadastre-se em 1 minuto e ganhe 40% de desconto na primeira compra pelo site. Pagando no Pix, chega a 55% OFF.")),
+            React.createElement("p", { className: "su-big" }, React.createElement("span", { className: "su-ate" }, "at\u00E9"), "55", React.createElement("small", null, "%"), React.createElement("em", null, "OFF")),
+            React.createElement("h2", { className: "sec-title" }, c ? `${c.nome}, seu desconto est\u00E1 ativo` : "40% OFF na primeira compra"),
+            React.createElement("p", null, c ? "Compre pelo site com o CPF cadastrado e o desconto entra sozinho. No Pix, chega a 55% OFF." : "Cadastre-se em 1 minuto: são 40% OFF na sua primeira compra pelo site, e mais 15% pagando no Pix.")),
         c ? null : React.createElement(S.SignupForm, { inline: true }));
 }
 function Home({ go }) {
