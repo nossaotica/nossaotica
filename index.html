@@ -233,6 +233,47 @@ ul, ol { padding: 0; list-style: none; }
 
 
 /* ===== visual de loja (modelo aprovado) ===== */
+@media (min-width: 900px) { .showcase .rail2-track { grid-auto-columns: calc((100% - 28px) / 3); } }
+
+/* vitrine em carrossel */
+.rail2 { position: relative; }
+.rail2-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 2px; }
+@media (min-width: 900px) { .rail2-track { grid-auto-columns: calc((100% - 42px) / 4); } }
+@media (max-width: 520px) { .rail2-track { grid-auto-columns: 78%; } }
+.rail2-track::-webkit-scrollbar { display: none; }
+.rail2-item { scroll-snap-align: start; display: flex; }
+.rail2-item > .frame-card { width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.rail2-arrow { position: absolute; top: 38%; z-index: 2; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: #fff; color: var(--petrol); display: none; place-items: center; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
+@media (min-width: 900px) { .rail2-arrow { display: grid; } }
+.rail2-arrow.l { left: -16px; } .rail2-arrow.r { right: -16px; }
+.showcase .rail2-item > .frame-card { border: 0; }
+.ftabs { display: flex; justify-content: center; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; overflow-x: auto; scrollbar-width: none; }
+.ftabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 16px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.ftabs button.is-on { color: var(--petrol); border-bottom-color: var(--turq); }
+.slim-promo { width: 100%; border: 0; border-radius: 12px; background: linear-gradient(110deg, #f3e3d6, #f7ece3 50%, #e9cfae); color: #4a2a1d; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding: 18px 26px; text-align: left; }
+.slim-big { font-weight: 700; font-size: 2rem; color: #123f6e; letter-spacing: -.02em; display: inline-flex; align-items: baseline; gap: 6px; }
+.slim-big small { font-size: .45em; font-weight: 600; }
+.slim-txt { flex: 1 1 260px; font-size: 1rem; }
+.slim-btn { background: #123f6e; color: #fff; border-radius: 999px; padding: 11px 22px; font-weight: 600; font-size: .85rem; letter-spacing: .05em; text-transform: uppercase; }
+.stories { display: grid; grid-template-columns: repeat(3, minmax(0, 220px)); justify-content: center; gap: 12px; }
+@media (max-width: 600px) { .stories { grid-template-columns: repeat(3, 1fr); gap: 8px; } }
+.story { position: relative; border: 0; padding: 0; border-radius: 12px; overflow: hidden; aspect-ratio: 9 / 14; background: #222; cursor: pointer; }
+.story img { width: 100%; height: 100%; object-fit: cover; object-position: center 25%; display: block; transition: transform .3s; }
+.story:hover img { transform: scale(1.04); }
+.story::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35) 0, transparent 30%, transparent 55%, rgba(0,0,0,.75) 100%); }
+.story-logo { position: absolute; top: 10px; left: 12px; z-index: 1; color: #fff; font-weight: 700; font-size: .78rem; }
+.story-txt { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 1; color: #fff; text-align: left; font-size: .8rem; display: flex; flex-direction: column; gap: 2px; }
+.story-txt b { font-size: 1.05rem; }
+@media (max-width: 600px) { .story-txt b { font-size: .85rem; } .story-txt { font-size: .68rem; } }
+.pct-float { position: fixed; left: 16px; bottom: calc(78px + env(safe-area-inset-bottom, 0px)); z-index: 25; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 16px 0 12px; border-radius: 24px; border: 0; background: #c8102e; color: #fff; font-weight: 700; font-size: .85rem; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+@media (min-width: 900px) { .pct-float { bottom: 20px; } }
+@media (max-width: 420px) { .pct-float span { display: none; } .pct-float { width: 48px; padding: 0; justify-content: center; } }
+.socials { display: flex; gap: 10px; margin-top: 8px; }
+.socials a { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #3b5f86; display: grid; place-items: center; }
+.pay-badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pay-badges b { background: #fff; color: #123f6e; border-radius: 4px; padding: 3px 8px; font-size: .72rem; font-weight: 700; }
+.pay-badges em { font-style: normal; display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; color: #d9e3ee; }
+
 .su-form .field input { max-width: none !important; width: 100% !important; box-sizing: border-box; }
 .su-form .check { display: block !important; }
 .su-form .check input { margin: 0 6px 0 0; vertical-align: -2px; }
@@ -1239,6 +1280,13 @@ function HeaderSearch({ onNavigate }) {
         React.createElement("input", { type: "search", value: q, onChange: (e) => setQ(e.target.value), placeholder: "O que voc\u00EA procura?", "aria-label": "Buscar arma\u00E7\u00E3o" }),
         React.createElement("button", { type: "submit", "aria-label": "Buscar" }, React.createElement(Icon_1.Icon, { name: "search", size: 20 })));
 }
+function PctFloat() {
+    const S = require("./Signup");
+    const c = S.useCadastro();
+    if (c) return null;
+    return React.createElement("button", { type: "button", className: "pct-float", onClick: S.abrirCadastro, "aria-label": "Ganhe at\u00E9 55% OFF" },
+        React.createElement(Icon_1.Icon, { name: "pct", size: 22 }), React.createElement("span", null, "At\u00E9 55% OFF"));
+}
 function AppShell({ route, onNavigate, children }) {
     const { tenant, favorites } = (0, AppState_1.useApp)();
     const WA = 'https://wa.me/5588988788536';
@@ -1269,6 +1317,7 @@ function AppShell({ route, onNavigate, children }) {
             route === 'admin' ? null : React.createElement(CategoryBar, { onNavigate: onNavigate, route: route })),
         React.createElement("main", { className: "page" }, children),
         route === 'admin' ? null : React.createElement(require("./Signup").SignupModal, null),
+        route === 'admin' ? null : React.createElement(PctFloat, null),
         route === 'admin' ? null : React.createElement("a", { className: "wa-float", href: WA, target: "_blank", rel: "noopener noreferrer", "aria-label": "Falar no WhatsApp" }, React.createElement(Icon_1.Icon, { name: "whatsapp", size: 28 })),
         route === 'admin' ? null : React.createElement("footer", { className: "site-footer", id: "contato" },
             React.createElement("div", { className: "foot-in" },
@@ -1284,7 +1333,10 @@ function AppShell({ route, onNavigate, children }) {
                 React.createElement("div", null,
                     React.createElement("strong", null, "Atendimento"),
                     React.createElement("a", { href: WA, target: "_blank", rel: "noopener noreferrer" }, "WhatsApp (88) 98878-8536"), React.createElement("br", null),
-                    React.createElement("a", { href: "https://instagram.com/nossa_oticaofca", target: "_blank", rel: "noopener noreferrer" }, "Instagram @nossa_oticaofca")),
+                    React.createElement("a", { href: "https://instagram.com/nossa_oticaofca", target: "_blank", rel: "noopener noreferrer" }, "Instagram @nossa_oticaofca"),
+                    React.createElement("span", { className: "socials" },
+                        React.createElement("a", { href: "https://instagram.com/nossa_oticaofca", target: "_blank", rel: "noopener noreferrer", "aria-label": "Instagram" }, React.createElement(Icon_1.Icon, { name: "insta", size: 18 })),
+                        React.createElement("a", { href: WA, target: "_blank", rel: "noopener noreferrer", "aria-label": "WhatsApp" }, React.createElement(Icon_1.Icon, { name: "whatsapp", size: 18 })))),
                 React.createElement("div", null,
                     React.createElement("strong", null, "Comprar"),
                     React.createElement("button", { type: "button", className: "lnk", onClick: () => onNavigate('catalogo') }, "Arma\u00E7\u00F5es"), React.createElement("br", null),
@@ -1298,7 +1350,7 @@ function AppShell({ route, onNavigate, children }) {
             React.createElement("p", { className: "foot-note" }, "Pre\u00E7os e condi\u00E7\u00F5es v\u00E1lidos para compras pelo site. Na loja, os valores podem variar."),
             React.createElement("div", { className: "foot-bottom" },
                 React.createElement("span", null, `\u00A9 ${new Date().getFullYear()} Nossa \u00D3tica \u00B7 CNPJ ${STORE.cnpj} \u00B7 Rua Pio X, 1020 \u2013 Salesianos, Juazeiro do Norte \u2013 CE`),
-                React.createElement("span", null, "Pix com 15% de desconto \u00B7 Cart\u00E3o em at\u00E9 10x (6x sem juros) \u00B7 Boleto"))),
+                React.createElement("span", { className: "pay-badges" }, ["Pix", "Visa", "Mastercard", "Elo", "Hipercard", "Boleto"].map((x) => React.createElement("b", { key: x }, x)), React.createElement("em", null, React.createElement(Icon_1.Icon, { name: "lock", size: 14 }), " Pagamento seguro Asaas")))),
         React.createElement("nav", { className: "tabbar", "aria-label": "Navega\u00E7\u00E3o" }, routes_1.ROUTES.map((r) => (React.createElement("button", { key: r.id, type: "button", className: (0, routes_1.navItemOf)(route) === r.id ? 'is-on' : '', "aria-current": (0, routes_1.navItemOf)(route) === r.id ? 'page' : undefined, onClick: () => onNavigate(r.id) },
             React.createElement(Icon_1.Icon, { name: r.icon, size: 22 }),
             React.createElement("span", null, r.label)))))));
@@ -3106,6 +3158,10 @@ const PATHS = {
     upload: 'M12 16V4M7 9l5-5 5 5M4 20h16',
     check: 'M5 12l5 5L20 7',
     card: 'M3 6h18v12H3zM3 10h18M7 15h4',
+    insta: 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 16a4 4 0 1 0 0-8a4 4 0 0 0 0 8M17.5 6.5h.01',
+    pct: 'M5 19L19 5M7 9a2 2 0 1 0 0-4a2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4a2 2 0 0 0 0 4',
+    left: 'M15 6l-6 6l6 6',
+    right: 'M9 6l6 6l-6 6',
     sun: 'M2 11h20M3 11c0 4 1.5 6 4 6s4-2 4-6M13 11c0 4 1.5 6 4 6s4-2 4-6M11 12.5h2',
     lens: 'M3 14c2-6 16-6 18 0M5 14c2.5 2.5 11.5 2.5 14 0',
     search: 'M10.5 18a7.5 7.5 0 1 0 0-15a7.5 7.5 0 0 0 0 15M16 16l5 5',
@@ -6673,6 +6729,50 @@ function Banners({ go, shop }) {
             React.createElement("button", { type: "button", className: "bn-arrow bn-next", "aria-label": "Próximo", onClick: () => goTo(i + 1) }, "›"),
             React.createElement("div", { className: "bn-dots" }, slides.map((sl, k) => React.createElement("button", { key: sl.id, type: "button", className: k === i ? 'is-on' : '', "aria-label": `Ir para o destaque ${k + 1}`, onClick: () => goTo(k) })))) : null);
 }
+/** Fileira de produtos que rola para o lado, com setas (estilo vitrine de loja). */
+function Rail({ items, render }) {
+    const ref = (0, react_1.useRef)(null);
+    const mv = (d) => { const el = ref.current; if (el) el.scrollBy({ left: d * el.clientWidth * 0.8, behavior: 'smooth' }); };
+    return React.createElement("div", { className: "rail2" },
+        React.createElement("button", { type: "button", className: "rail2-arrow l", "aria-label": "Anteriores", onClick: () => mv(-1) }, React.createElement(Icon_1.Icon, { name: "left", size: 20 })),
+        React.createElement("div", { className: "rail2-track", ref: ref }, items.map((it) => React.createElement("div", { className: "rail2-item", key: it.id }, render(it)))),
+        React.createElement("button", { type: "button", className: "rail2-arrow r", "aria-label": "Pr\u00F3ximos", onClick: () => mv(1) }, React.createElement(Icon_1.Icon, { name: "right", size: 20 })));
+}
+/** "Encontre seus óculos": abas por material, como a vitrine por categoria. */
+function FindTabs({ shop, card }) {
+    const mats = [...new Set(shop.map((f) => f.material))];
+    const tabs = [{ id: 'todos', l: 'Todos' }, ...mats.map((m) => ({ id: m, l: m })), { id: 'ate300', l: 'At\u00E9 R$ 300' }];
+    const [t, setT] = (0, react_1.useState)('todos');
+    const list = shop.filter((f) => t === 'todos' || (t === 'ate300' ? f.price <= 300 : f.material === t));
+    return React.createElement("section", null,
+        React.createElement("h2", { className: "sec-title", style: { textAlign: 'center', marginBottom: 14 } }, "Encontre seus \u00F3culos"),
+        React.createElement("div", { className: "ftabs", role: "tablist" }, tabs.map((x) => React.createElement("button", { key: x.id, type: "button", role: "tab", "aria-selected": t === x.id, className: t === x.id ? 'is-on' : '', onClick: () => setT(x.id) }, x.l))),
+        React.createElement(Rail, { items: list, render: card }));
+}
+/** Faixa fina de promoção entre as seções. */
+function SlimPromo() {
+    const S = require("../components/Signup");
+    const c = S.useCadastro();
+    if (c) return null;
+    return React.createElement("button", { type: "button", className: "slim-promo", onClick: S.abrirCadastro },
+        React.createElement("span", { className: "slim-big" }, React.createElement("small", null, "at\u00E9"), "55% OFF"),
+        React.createElement("span", { className: "slim-txt" }, React.createElement("b", null, "40% OFF na primeira compra"), " + 15% no Pix para quem se cadastra"),
+        React.createElement("span", { className: "slim-btn" }, "Quero meu desconto"));
+}
+/** "Novidades para você": cartões altos com foto, como stories. */
+function Stories({ go }) {
+    const cards = [
+        { img: 'img/modelo-armacao-preta.webp', t: 'Prove no rosto', s: 'Provador virtual 3D', act: () => go('provador') },
+        { img: 'img/modelo-loja.webp', t: 'Exame de vista gr\u00E1tis', s: 'Agende pelo WhatsApp', act: () => window.open('https://wa.me/5588988788536?text=' + encodeURIComponent('Olá! Quero agendar o exame de vista gratuito.'), '_blank', 'noopener') },
+        { img: 'img/modelo-cristal.webp', t: 'Siga a gente', s: '@nossa_oticaofca', act: () => window.open('https://instagram.com/nossa_oticaofca', '_blank', 'noopener') },
+    ];
+    return React.createElement("section", null,
+        React.createElement("h2", { className: "sec-title", style: { textAlign: 'center', marginBottom: 16 } }, "Novidades para voc\u00EA"),
+        React.createElement("div", { className: "stories" }, cards.map((c) => React.createElement("button", { key: c.t, type: "button", className: "story", onClick: c.act },
+            React.createElement("img", { src: c.img, alt: "", loading: "lazy" }),
+            React.createElement("span", { className: "story-logo" }, "Nossa \u00D3tica"),
+            React.createElement("span", { className: "story-txt" }, React.createElement("b", null, c.t), c.s)))));
+}
 function SignupBand() {
     const S = require("../components/Signup");
     const c = S.useCadastro();
@@ -6689,6 +6789,7 @@ function Home({ go }) {
     const hero = shop.find((f) => models3d_1.MODEL_THUMBS[f.id]) || shop[0];
     const heroImg = hero ? models3d_1.MODEL_THUMBS[hero.id] : null;
     const tryOn = (id) => { selectFrame(id); go('provador'); };
+    const card = (f) => React.createElement(FrameCard_1.FrameCard, { frame: f, favorite: favorites.includes(f.id), onToggleFavorite: toggleFavorite, onTry: tryOn });
     const brands = [...new Set(shop.map((f) => f.brand))];
     const BrandTileInner = (b) => { const f = shop.find((x) => x.brand === b); const src = f && models3d_1.MODEL_THUMBS[f.id]; return React.createElement(React.Fragment, null, src ? React.createElement("img", { src: src, alt: "", loading: "lazy" }) : null, React.createElement("span", null, b)); };
     return (React.createElement(React.Fragment, null,
@@ -6709,7 +6810,9 @@ function Home({ go }) {
             React.createElement("figure", { className: "showcase-photo" },
                 React.createElement("img", { src: "img/modelo-cristal.webp", alt: "Cliente usando arma\u00E7\u00E3o transparente", loading: "lazy" }),
                 React.createElement("figcaption", null, React.createElement("b", null, "Ache a sua"), React.createElement("button", { type: "button", onClick: () => go('provador') }, "Provar no rosto \u2192"))),
-            React.createElement("div", { className: "grid" }, shop.slice(0, 6).map((f) => React.createElement(FrameCard_1.FrameCard, { key: f.id, frame: f, favorite: favorites.includes(f.id), onToggleFavorite: toggleFavorite, onTry: tryOn }))))) : null,
+            React.createElement(Rail, { items: shop, render: card }))) : null,
+        React.createElement(SlimPromo, null),
+        shop.length > 1 ? React.createElement(FindTabs, { shop: shop, card: card }) : null,
         React.createElement("section", { className: "exam", id: "exame" },
             React.createElement("div", { className: "exam-in" },
                 React.createElement("div", { className: "snellen", "aria-hidden": "true" },
@@ -6721,6 +6824,7 @@ function Home({ go }) {
                         React.createElement("li", null, "Pressão ocular e fundo de olho"),
                         React.createElement("li", null, "Refração convencional e computadorizada")),
                     React.createElement("a", { className: "btn btn-whats", href: WA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, "Agendar pelo WhatsApp")))),
+        React.createElement(Stories, { go: go }),
         React.createElement(SignupBand, null),
         React.createElement("section", { className: "visit visit-photo" },
             React.createElement("img", { className: "visit-img", src: "img/modelo-loja.webp", alt: "Cliente na loja da Nossa \u00D3tica", loading: "lazy" }),
