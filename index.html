@@ -1098,7 +1098,7 @@ function Politica({ tipo, go }) {
         h("Compras e reservas"),
         p("Para emitir a cobrança pedimos nome, CPF, celular e, se quiser, e-mail. Esses dados são usados só para o pedido, o pagamento (processado pelo Asaas) e o contato sobre a sua compra."),
         h("Cadastro com desconto"),
-        p("No cadastro pedimos nome, WhatsApp, e-mail, CPF, data de nascimento e cidade ou bairro. Usamos esses dados para liberar o desconto de 10% na primeira compra pelo site (o CPF confirma que o desconto \u00E9 seu) e, como voc\u00EA autorizou, para enviar novidades e promo\u00E7\u00F5es da \u00F3tica. N\u00E3o vendemos nem passamos seus dados para outras empresas."),
+        p("No cadastro pedimos nome, WhatsApp, e-mail, CPF, data de nascimento e cidade ou bairro. Usamos esses dados para liberar o desconto de 40% na primeira compra pelo site (55% no Pix; o CPF confirma que o desconto \u00E9 seu) e, como voc\u00EA autorizou, para enviar novidades e promo\u00E7\u00F5es da \u00F3tica. N\u00E3o vendemos nem passamos seus dados para outras empresas."),
         h("Seus direitos (LGPD)"),
         React.createElement("p", { style: { marginTop: 8 } }, "Você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento pelo ", WA, ".")
     ];
@@ -1244,7 +1244,7 @@ function AppShell({ route, onNavigate, children }) {
     return (React.createElement("div", { className: "shell" },
         route === 'admin' ? null : React.createElement("div", { className: "promo" },
             React.createElement("div", { className: "promo-in" },
-                React.createElement("button", { type: "button", className: "promo-cta", onClick: require("./Signup").abrirCadastro }, "Cadastre-se e ganhe 10% OFF"),
+                React.createElement("button", { type: "button", className: "promo-cta", onClick: require("./Signup").abrirCadastro }, "Cadastre-se e ganhe até 55% OFF"),
                 React.createElement("span", null, "Exame de vista gr\u00E1tis"),
                 React.createElement("span", null, "15% de desconto no Pix"),
                 React.createElement("span", null, "At\u00E9 6x sem juros no cart\u00E3o"),
@@ -1517,8 +1517,9 @@ function OnlineBuy({ frame }) {
     const sinal = Math.round(frame.price * tenant.sinalPercentual) / 100;
     const cad = require("./Signup").lerCadastro();
     const descOn = Boolean(cad && !cad.usado);
-    const baseP = descOn ? Math.round(frame.price * 90) / 100 : frame.price;
-    const valor = tipo === 'sinal' ? sinal : forma === 'pix' ? (0, format_1.pixPrice)(baseP) : baseP;
+    const baseP = descOn ? Math.round(frame.price * 60) / 100 : frame.price;
+    const pixP = descOn ? Math.round(frame.price * 45) / 100 : (0, format_1.pixPrice)(frame.price);
+    const valor = tipo === 'sinal' ? sinal : forma === 'pix' ? pixP : baseP;
     const set = (k, mask) => (e) => setF({ ...f, [k]: mask ? mask(e.target.value) : e.target.value });
     const submit = async (ev) => {
         ev.preventDefault();
@@ -1596,7 +1597,7 @@ function OnlineBuy({ frame }) {
                 React.createElement("label", { className: forma === 'pix' ? 'is-on' : '' },
                     React.createElement("input", { type: "radio", name: "forma", checked: forma === 'pix', onChange: () => setForma('pix') }),
                     React.createElement("b", null, "Pix"),
-                    React.createElement("small", null, `${(0, format_1.formatBRL)((0, format_1.pixPrice)(baseP))} (${descOn ? '10% + 15%' : '15%'} de desconto)`)),
+                    React.createElement("small", null, `${(0, format_1.formatBRL)(pixP)} (${descOn ? '55%' : '15%'} de desconto)`)),
                 React.createElement("label", { className: forma === 'cartao' ? 'is-on' : '' },
                     React.createElement("input", { type: "radio", name: "forma", checked: forma === 'cartao', onChange: () => setForma('cartao') }),
                     React.createElement("b", null, "Cart\u00E3o"),
@@ -1607,8 +1608,8 @@ function OnlineBuy({ frame }) {
                     React.createElement("b", null, "Boleto"),
                     React.createElement("small", null, (0, format_1.formatBRL)(baseP)))),
             tipo !== 'total' ? null : descOn
-                ? React.createElement("p", { className: "buy-cad" }, `${cad.nome}, seu desconto de cadastro (10%) j\u00E1 est\u00E1 nos valores acima. Use o mesmo CPF do cadastro.`)
-                : React.createElement("p", { className: "buy-cad off" }, "Ganhe mais 10% OFF nesta compra: ", React.createElement("button", { type: "button", onClick: require("./Signup").abrirCadastro }, "fa\u00E7a seu cadastro"), "."),
+                ? React.createElement("p", { className: "buy-cad" }, `${cad.nome}, seu desconto de cadastro (40%, ou 55% no Pix) j\u00E1 est\u00E1 nos valores acima. Use o mesmo CPF do cadastro.`)
+                : React.createElement("p", { className: "buy-cad off" }, "Ganhe 40% OFF nesta compra (55% no Pix): ", React.createElement("button", { type: "button", onClick: require("./Signup").abrirCadastro }, "fa\u00E7a seu cadastro"), "."),
             React.createElement("label", { className: "field" },
                 React.createElement("span", null, "Nome completo"),
                 React.createElement("input", { value: f.nome, onChange: set('nome'), autoComplete: "name", required: true })),
@@ -3589,9 +3590,9 @@ function SignupForm({ inline, onDone }) {
     if (ok) return React.createElement("div", { className: "su-ok", role: "status" },
         React.createElement(Icon_1.Icon, { name: "check", size: 28 }),
         ok.ja ? (ok.usado
-            ? React.createElement("p", null, React.createElement("b", null, `${ok.nome}, você já tem cadastro.`), " O desconto de 10% já foi usado na sua primeira compra.")
-            : React.createElement("p", null, React.createElement("b", null, `${ok.nome}, você já tem cadastro!`), " Seu desconto de 10% continua ativo para a primeira compra pelo site."))
-            : React.createElement("p", null, React.createElement("b", null, `Pronto, ${ok.nome}! Seus 10% OFF estão ativos.`), " O desconto entra sozinho quando você comprar pelo site usando o mesmo CPF, e soma com os 15% do Pix."),
+            ? React.createElement("p", null, React.createElement("b", null, `${ok.nome}, você já tem cadastro.`), " O desconto de 40% já foi usado na sua primeira compra.")
+            : React.createElement("p", null, React.createElement("b", null, `${ok.nome}, você já tem cadastro!`), " Seu desconto de 40% continua ativo para a primeira compra pelo site."))
+            : React.createElement("p", null, React.createElement("b", null, `Pronto, ${ok.nome}! Seus 40% OFF estão ativos.`), " O desconto entra sozinho quando você comprar pelo site usando o mesmo CPF. No Pix, chega a 55%."),
         ok.cupom ? React.createElement("p", { className: "su-cupom" }, "Seu cupom: ", React.createElement("b", null, ok.cupom)) : null);
     return React.createElement("form", { className: `su-form ${inline ? 'su-inline' : ''}`, onSubmit: (e) => void enviar(e), noValidate: true },
         React.createElement("label", { className: "field su-wide" }, React.createElement("span", null, "Nome completo"), React.createElement("input", { value: f.nome, onChange: set('nome'), autoComplete: "name", required: true })),
@@ -3604,7 +3605,7 @@ function SignupForm({ inline, onDone }) {
             " Aceito que a Nossa Ótica guarde meus dados para liberar o desconto e me mandar novidades pelo WhatsApp e e-mail. Posso pedir para apagar quando quiser (",
             React.createElement("a", { href: "#privacidade" }, "política de privacidade"), ")."),
         msg ? React.createElement("p", { className: "error su-wide", role: "alert" }, msg) : null,
-        React.createElement("button", { type: "submit", className: "btn btn-primary btn-lg su-wide", disabled: busy }, busy ? 'Cadastrando…' : 'Quero meus 10% OFF'));
+        React.createElement("button", { type: "submit", className: "btn btn-primary btn-lg su-wide", disabled: busy }, busy ? 'Cadastrando…' : 'Quero meus 40% OFF'));
 }
 exports.SignupForm = SignupForm;
 /** Janela de cadastro, aberta de qualquer lugar com abrirCadastro(). */
@@ -3612,8 +3613,8 @@ function SignupModal() {
     const [open, setOpen] = (0, react_1.useState)(false);
     (0, react_1.useEffect)(() => { const f = () => setOpen(true); window.addEventListener('noi-cadastro-abrir', f); return () => window.removeEventListener('noi-cadastro-abrir', f); }, []);
     if (!open) return null;
-    return React.createElement(Modal_1.Modal, { title: "Ganhe 10% OFF na 1ª compra", onClose: () => setOpen(false) },
-        React.createElement("p", { className: "muted", style: { marginBottom: 12 } }, "Faça seu cadastro e ganhe 10% de desconto na primeira compra pelo site. Soma com os 15% do Pix."),
+    return React.createElement(Modal_1.Modal, { title: "Ganhe 40% OFF na 1ª compra", onClose: () => setOpen(false) },
+        React.createElement("p", { className: "muted", style: { marginBottom: 12 } }, "Faça seu cadastro e ganhe 40% de desconto na primeira compra pelo site. Pagando no Pix, o desconto chega a 55%."),
         React.createElement(SignupForm, null));
 }
 exports.SignupModal = SignupModal;
@@ -6676,9 +6677,9 @@ function SignupBand() {
     const c = S.useCadastro();
     return React.createElement("section", { className: "su-band", id: "cadastro" },
         React.createElement("div", { className: "su-band-txt" },
-            React.createElement("p", { className: "su-big" }, "10", React.createElement("small", null, "%"), React.createElement("em", null, "OFF")),
+            React.createElement("p", { className: "su-big" }, "40", React.createElement("small", null, "%"), React.createElement("em", null, "OFF")),
             React.createElement("h2", { className: "sec-title" }, c ? `${c.nome}, seu desconto est\u00E1 ativo` : "na sua primeira compra"),
-            React.createElement("p", null, c ? "Compre pelo site com o CPF cadastrado e o desconto entra sozinho. Soma com os 15% do Pix." : "Cadastre-se em 1 minuto e ganhe 10% de desconto na primeira compra pelo site. Soma com os 15% do Pix.")),
+            React.createElement("p", null, c ? "Compre pelo site com o CPF cadastrado e o desconto entra sozinho. No Pix, chega a 55% OFF." : "Cadastre-se em 1 minuto e ganhe 40% de desconto na primeira compra pelo site. Pagando no Pix, chega a 55% OFF.")),
         c ? null : React.createElement(S.SignupForm, { inline: true }));
 }
 function Home({ go }) {
