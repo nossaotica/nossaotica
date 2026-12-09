@@ -233,6 +233,36 @@ ul, ol { padding: 0; list-style: none; }
 
 
 /* ===== visual de loja (modelo aprovado) ===== */
+.su-form .field input { max-width: none !important; width: 100% !important; box-sizing: border-box; }
+.su-form .check { display: block !important; }
+.su-form .check input { margin: 0 6px 0 0; vertical-align: -2px; }
+
+/* cadastro */
+.promo-cta { background: none; border: 0; padding: 0; color: #fff; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.promo-in .promo-cta { display: inline; }
+.su-band { background: linear-gradient(115deg, #0d2f53, #123f6e 60%, #1b5a8f); color: #fff; border-radius: 14px; padding: 28px 22px; display: grid; gap: 22px; align-items: center; }
+@media (min-width: 900px) { .su-band { grid-template-columns: 360px 1fr; padding: 36px 40px; gap: 40px; } }
+.su-band .sec-title { color: #fff; }
+.su-band-txt p:last-child { color: #d9e3ee; margin-top: 8px; line-height: 1.6; }
+.su-big { font-weight: 700; font-size: clamp(4rem, 8vw, 5.6rem); line-height: .9; letter-spacing: -.04em; display: flex; align-items: flex-start; gap: 2px; color: #fff; }
+.su-big small { font-size: .45em; margin-top: .15em; }
+.su-big em { font-style: normal; font-size: .3em; align-self: flex-end; margin: 0 0 .45em 8px; letter-spacing: .04em; color: #9fe3de; }
+.su-form { display: grid; gap: 12px; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .su-form { grid-template-columns: 1fr 1fr; } .su-wide { grid-column: 1 / -1; } }
+.su-form .field { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; font-weight: 500; }
+.su-form input:not([type=checkbox]) { border: 1px solid var(--line); border-radius: 6px; padding: 11px 12px; font: inherit; background: #fff; color: var(--fg); width: 100%; }
+.su-form .check { display: flex; gap: 8px; align-items: flex-start; font-size: .82rem; line-height: 1.45; }
+.su-form .check input { margin-top: 3px; flex: none; }
+.su-inline .field span, .su-inline .check { color: #fff; }
+.su-inline .check a { color: #9fe3de; }
+.su-inline .btn-primary { background: #fff; color: #123f6e; }
+.su-ok { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.su-ok svg { color: var(--ok); }
+.su-cupom b { letter-spacing: .08em; }
+.buy-cad { font-size: .88rem; padding: 10px 12px; border-radius: 6px; background: #eaf6ef; color: #17794d; }
+.buy-cad button { background: none; border: 0; padding: 0; color: var(--petrol); font-weight: 600; text-decoration: underline; }
+.buy-cad.off { background: var(--surface-2); color: var(--fg); }
+
 .visit-since { display: flex; flex-direction: column; gap: 2px; font-family: 'Lora', Georgia, serif; font-style: italic; font-weight: 500; font-size: clamp(1.9rem, 3.4vw, 2.6rem); line-height: 1.1; color: var(--turq-ink); }
 .visit-since span { font-family: var(--font-body); font-style: normal; font-weight: 500; font-size: 1.05rem; color: var(--muted); }
 
@@ -1067,6 +1097,8 @@ function Politica({ tipo, go }) {
         p("Se você autorizar a análise pela foto na consultoria, a imagem é enviada uma única vez para gerar as sugestões e não fica guardada. Sem a sua autorização, nada é enviado."),
         h("Compras e reservas"),
         p("Para emitir a cobrança pedimos nome, CPF, celular e, se quiser, e-mail. Esses dados são usados só para o pedido, o pagamento (processado pelo Asaas) e o contato sobre a sua compra."),
+        h("Cadastro com desconto"),
+        p("No cadastro pedimos nome, WhatsApp, e-mail, CPF, data de nascimento e cidade ou bairro. Usamos esses dados para liberar o desconto de 10% na primeira compra pelo site (o CPF confirma que o desconto \u00E9 seu) e, como voc\u00EA autorizou, para enviar novidades e promo\u00E7\u00F5es da \u00F3tica. N\u00E3o vendemos nem passamos seus dados para outras empresas."),
         h("Seus direitos (LGPD)"),
         React.createElement("p", { style: { marginTop: 8 } }, "Você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento pelo ", WA, ".")
     ];
@@ -1212,6 +1244,7 @@ function AppShell({ route, onNavigate, children }) {
     return (React.createElement("div", { className: "shell" },
         route === 'admin' ? null : React.createElement("div", { className: "promo" },
             React.createElement("div", { className: "promo-in" },
+                React.createElement("button", { type: "button", className: "promo-cta", onClick: require("./Signup").abrirCadastro }, "Cadastre-se e ganhe 10% OFF"),
                 React.createElement("span", null, "Exame de vista gr\u00E1tis"),
                 React.createElement("span", null, "15% de desconto no Pix"),
                 React.createElement("span", null, "At\u00E9 6x sem juros no cart\u00E3o"),
@@ -1234,6 +1267,7 @@ function AppShell({ route, onNavigate, children }) {
                     tenant.nome)),
             route === 'admin' ? null : React.createElement(CategoryBar, { onNavigate: onNavigate, route: route })),
         React.createElement("main", { className: "page" }, children),
+        route === 'admin' ? null : React.createElement(require("./Signup").SignupModal, null),
         route === 'admin' ? null : React.createElement("a", { className: "wa-float", href: WA, target: "_blank", rel: "noopener noreferrer", "aria-label": "Falar no WhatsApp" }, React.createElement(Icon_1.Icon, { name: "whatsapp", size: 28 })),
         route === 'admin' ? null : React.createElement("footer", { className: "site-footer", id: "contato" },
             React.createElement("div", { className: "foot-in" },
@@ -1481,7 +1515,10 @@ function OnlineBuy({ frame }) {
     const mmss = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
     const semEstoque = frame.stock <= 0;
     const sinal = Math.round(frame.price * tenant.sinalPercentual) / 100;
-    const valor = tipo === 'sinal' ? sinal : forma === 'pix' ? (0, format_1.pixPrice)(frame.price) : frame.price;
+    const cad = require("./Signup").lerCadastro();
+    const descOn = Boolean(cad && !cad.usado);
+    const baseP = descOn ? Math.round(frame.price * 90) / 100 : frame.price;
+    const valor = tipo === 'sinal' ? sinal : forma === 'pix' ? (0, format_1.pixPrice)(baseP) : baseP;
     const set = (k, mask) => (e) => setF({ ...f, [k]: mask ? mask(e.target.value) : e.target.value });
     const submit = async (ev) => {
         ev.preventDefault();
@@ -1559,16 +1596,19 @@ function OnlineBuy({ frame }) {
                 React.createElement("label", { className: forma === 'pix' ? 'is-on' : '' },
                     React.createElement("input", { type: "radio", name: "forma", checked: forma === 'pix', onChange: () => setForma('pix') }),
                     React.createElement("b", null, "Pix"),
-                    React.createElement("small", null, `${(0, format_1.formatBRL)((0, format_1.pixPrice)(frame.price))} (15% de desconto)`)),
+                    React.createElement("small", null, `${(0, format_1.formatBRL)((0, format_1.pixPrice)(baseP))} (${descOn ? '10% + 15%' : '15%'} de desconto)`)),
                 React.createElement("label", { className: forma === 'cartao' ? 'is-on' : '' },
                     React.createElement("input", { type: "radio", name: "forma", checked: forma === 'cartao', onChange: () => setForma('cartao') }),
                     React.createElement("b", null, "Cart\u00E3o"),
                     React.createElement("select", { value: parcelas, onChange: (e) => { setForma('cartao'); setParcelas(Number(e.target.value)); }, "aria-label": "Parcelas" },
-                        Array.from({ length: format_1.PAGTO.maxParcelas }, (_, i) => i + 1).map((n) => React.createElement("option", { key: n, value: n }, n === 1 ? `\u00C0 vista ${(0, format_1.formatBRL)(frame.price)}` : n <= format_1.PAGTO.semJuros ? `${n}x de ${(0, format_1.formatBRL)((0, format_1.parcela)(frame.price, n))} sem juros` : `${n}x com juros`)))),
+                        Array.from({ length: format_1.PAGTO.maxParcelas }, (_, i) => i + 1).map((n) => React.createElement("option", { key: n, value: n }, n === 1 ? `\u00C0 vista ${(0, format_1.formatBRL)(baseP)}` : n <= format_1.PAGTO.semJuros ? `${n}x de ${(0, format_1.formatBRL)((0, format_1.parcela)(baseP, n))} sem juros` : `${n}x com juros`)))),
                 React.createElement("label", { className: forma === 'boleto' ? 'is-on' : '' },
                     React.createElement("input", { type: "radio", name: "forma", checked: forma === 'boleto', onChange: () => setForma('boleto') }),
                     React.createElement("b", null, "Boleto"),
-                    React.createElement("small", null, (0, format_1.formatBRL)(frame.price)))),
+                    React.createElement("small", null, (0, format_1.formatBRL)(baseP)))),
+            tipo !== 'total' ? null : descOn
+                ? React.createElement("p", { className: "buy-cad" }, `${cad.nome}, seu desconto de cadastro (10%) j\u00E1 est\u00E1 nos valores acima. Use o mesmo CPF do cadastro.`)
+                : React.createElement("p", { className: "buy-cad off" }, "Ganhe mais 10% OFF nesta compra: ", React.createElement("button", { type: "button", onClick: require("./Signup").abrirCadastro }, "fa\u00E7a seu cadastro"), "."),
             React.createElement("label", { className: "field" },
                 React.createElement("span", null, "Nome completo"),
                 React.createElement("input", { value: f.nome, onChange: set('nome'), autoComplete: "name", required: true })),
@@ -3492,6 +3532,91 @@ function Logo({ variant = 'simbolo' }) {
         React.createElement("img", { className: "logo-mark-img", src: images_1.FRAME_IMAGES['logo-simbolo'], alt: "" }),
         React.createElement("span", { className: "logo-text" }, "Nossa \u00D3tica")));
 }
+
+},
+"components/Signup":function(module,exports,require){
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const react_1 = require("react");
+const backend_1 = require("../lib/backend");
+const AppState_1 = require("../state/AppState");
+const Modal_1 = require("./Modal");
+const Icon_1 = require("./Icon");
+const KEY = 'noi-cadastro';
+/** Cadastro do cliente: guarda no aparelho só o primeiro nome e se o desconto já foi usado (o CPF não fica salvo). */
+function lerCadastro() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } }
+exports.lerCadastro = lerCadastro;
+function useCadastro() {
+    const [c, setC] = (0, react_1.useState)(lerCadastro);
+    (0, react_1.useEffect)(() => { const f = () => setC(lerCadastro()); window.addEventListener('noi-cadastro', f); return () => window.removeEventListener('noi-cadastro', f); }, []);
+    return c;
+}
+exports.useCadastro = useCadastro;
+const abrirCadastro = () => { try { window.dispatchEvent(new Event('noi-cadastro-abrir')); } catch { } };
+exports.abrirCadastro = abrirCadastro;
+const soDig = (v) => String(v || '').replace(/\D/g, '');
+const mCpf = (v) => { const d = soDig(v).slice(0, 11); return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); };
+const mTel = (v) => { const d = soDig(v).slice(0, 11); return d.length <= 10 ? d.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{4})(\d)/, '$1-$2') : d.replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{5})(\d)/, '$1-$2'); };
+function cpfOk(v) { const c = soDig(v); if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false; for (const t of [9, 10]) { let s = 0; for (let i = 0; i < t; i++) s += Number(c[i]) * (t + 1 - i); if (((s * 10) % 11) % 10 !== Number(c[t])) return false; } return true; }
+function SignupForm({ inline, onDone }) {
+    const { tenant } = (0, AppState_1.useApp)();
+    const [f, setF] = (0, react_1.useState)({ nome: '', whatsapp: '', email: '', nascimento: '', cpf: '', cidade: '', aceite: false });
+    const [busy, setBusy] = (0, react_1.useState)(false);
+    const [msg, setMsg] = (0, react_1.useState)('');
+    const [ok, setOk] = (0, react_1.useState)(null);
+    const set = (k, m) => (e) => setF({ ...f, [k]: k === 'aceite' ? e.target.checked : m ? m(e.target.value) : e.target.value });
+    const enviar = async (e) => {
+        e.preventDefault(); setMsg('');
+        if (f.nome.trim().split(/\s+/).length < 2) return setMsg('Informe nome e sobrenome.');
+        if (soDig(f.whatsapp).length < 10) return setMsg('Informe o WhatsApp com DDD.');
+        if (!cpfOk(f.cpf)) return setMsg('CPF inválido. Confira os números.');
+        if (!f.nascimento) return setMsg('Informe a data de nascimento.');
+        if (!f.cidade.trim()) return setMsg('Informe a cidade ou o bairro.');
+        if (!f.aceite) return setMsg('Marque que aceita o uso dos seus dados para receber o desconto.');
+        if (!backend_1.enabled) return setMsg('Cadastro indisponível agora. Fale com a gente pelo WhatsApp.');
+        setBusy(true);
+        try {
+            const d = await backend_1.fn('cadastro', { tenant: tenant.id, ...f });
+            const nome1 = f.nome.trim().split(/\s+/)[0];
+            const info = { nome: nome1, usado: Boolean(d.usado), cupom: d.cupom || null, ja: Boolean(d.jaCadastrado) };
+            try { localStorage.setItem(KEY, JSON.stringify(info)); window.dispatchEvent(new Event('noi-cadastro')); } catch { }
+            setOk(info);
+            onDone && onDone(info);
+        }
+        catch (err) { setMsg(err instanceof Error ? err.message : String(err)); }
+        finally { setBusy(false); }
+    };
+    if (ok) return React.createElement("div", { className: "su-ok", role: "status" },
+        React.createElement(Icon_1.Icon, { name: "check", size: 28 }),
+        ok.ja ? (ok.usado
+            ? React.createElement("p", null, React.createElement("b", null, `${ok.nome}, você já tem cadastro.`), " O desconto de 10% já foi usado na sua primeira compra.")
+            : React.createElement("p", null, React.createElement("b", null, `${ok.nome}, você já tem cadastro!`), " Seu desconto de 10% continua ativo para a primeira compra pelo site."))
+            : React.createElement("p", null, React.createElement("b", null, `Pronto, ${ok.nome}! Seus 10% OFF estão ativos.`), " O desconto entra sozinho quando você comprar pelo site usando o mesmo CPF, e soma com os 15% do Pix."),
+        ok.cupom ? React.createElement("p", { className: "su-cupom" }, "Seu cupom: ", React.createElement("b", null, ok.cupom)) : null);
+    return React.createElement("form", { className: `su-form ${inline ? 'su-inline' : ''}`, onSubmit: (e) => void enviar(e), noValidate: true },
+        React.createElement("label", { className: "field su-wide" }, React.createElement("span", null, "Nome completo"), React.createElement("input", { value: f.nome, onChange: set('nome'), autoComplete: "name", required: true })),
+        React.createElement("label", { className: "field" }, React.createElement("span", null, "WhatsApp"), React.createElement("input", { value: f.whatsapp, onChange: set('whatsapp', mTel), inputMode: "tel", autoComplete: "tel", placeholder: "(88) 90000-0000", required: true })),
+        React.createElement("label", { className: "field" }, React.createElement("span", null, "E-mail"), React.createElement("input", { type: "email", value: f.email, onChange: set('email'), autoComplete: "email" })),
+        React.createElement("label", { className: "field" }, React.createElement("span", null, "CPF"), React.createElement("input", { value: f.cpf, onChange: set('cpf', mCpf), inputMode: "numeric", placeholder: "000.000.000-00", required: true })),
+        React.createElement("label", { className: "field" }, React.createElement("span", null, "Data de nascimento"), React.createElement("input", { type: "date", value: f.nascimento, onChange: set('nascimento'), max: new Date().toISOString().slice(0, 10), required: true })),
+        React.createElement("label", { className: "field su-wide" }, React.createElement("span", null, "Cidade ou bairro"), React.createElement("input", { value: f.cidade, onChange: set('cidade'), autoComplete: "address-level2", placeholder: "Ex.: Juazeiro do Norte, Salesianos", required: true })),
+        React.createElement("label", { className: "check su-wide" }, React.createElement("input", { type: "checkbox", checked: f.aceite, onChange: set('aceite') }),
+            " Aceito que a Nossa Ótica guarde meus dados para liberar o desconto e me mandar novidades pelo WhatsApp e e-mail. Posso pedir para apagar quando quiser (",
+            React.createElement("a", { href: "#privacidade" }, "política de privacidade"), ")."),
+        msg ? React.createElement("p", { className: "error su-wide", role: "alert" }, msg) : null,
+        React.createElement("button", { type: "submit", className: "btn btn-primary btn-lg su-wide", disabled: busy }, busy ? 'Cadastrando…' : 'Quero meus 10% OFF'));
+}
+exports.SignupForm = SignupForm;
+/** Janela de cadastro, aberta de qualquer lugar com abrirCadastro(). */
+function SignupModal() {
+    const [open, setOpen] = (0, react_1.useState)(false);
+    (0, react_1.useEffect)(() => { const f = () => setOpen(true); window.addEventListener('noi-cadastro-abrir', f); return () => window.removeEventListener('noi-cadastro-abrir', f); }, []);
+    if (!open) return null;
+    return React.createElement(Modal_1.Modal, { title: "Ganhe 10% OFF na 1ª compra", onClose: () => setOpen(false) },
+        React.createElement("p", { className: "muted", style: { marginBottom: 12 } }, "Faça seu cadastro e ganhe 10% de desconto na primeira compra pelo site. Soma com os 15% do Pix."),
+        React.createElement(SignupForm, null));
+}
+exports.SignupModal = SignupModal;
 
 },
 "components/Modal":function(module,exports,require){
@@ -6546,6 +6671,16 @@ function Banners({ go, shop }) {
             React.createElement("button", { type: "button", className: "bn-arrow bn-next", "aria-label": "Próximo", onClick: () => goTo(i + 1) }, "›"),
             React.createElement("div", { className: "bn-dots" }, slides.map((sl, k) => React.createElement("button", { key: sl.id, type: "button", className: k === i ? 'is-on' : '', "aria-label": `Ir para o destaque ${k + 1}`, onClick: () => goTo(k) })))) : null);
 }
+function SignupBand() {
+    const S = require("../components/Signup");
+    const c = S.useCadastro();
+    return React.createElement("section", { className: "su-band", id: "cadastro" },
+        React.createElement("div", { className: "su-band-txt" },
+            React.createElement("p", { className: "su-big" }, "10", React.createElement("small", null, "%"), React.createElement("em", null, "OFF")),
+            React.createElement("h2", { className: "sec-title" }, c ? `${c.nome}, seu desconto est\u00E1 ativo` : "na sua primeira compra"),
+            React.createElement("p", null, c ? "Compre pelo site com o CPF cadastrado e o desconto entra sozinho. Soma com os 15% do Pix." : "Cadastre-se em 1 minuto e ganhe 10% de desconto na primeira compra pelo site. Soma com os 15% do Pix.")),
+        c ? null : React.createElement(S.SignupForm, { inline: true }));
+}
 function Home({ go }) {
     const { activeFrames, favorites, toggleFavorite, selectFrame } = (0, AppState_1.useApp)();
     const shop = activeFrames.filter((f) => f.price > 0);
@@ -6584,6 +6719,7 @@ function Home({ go }) {
                         React.createElement("li", null, "Pressão ocular e fundo de olho"),
                         React.createElement("li", null, "Refração convencional e computadorizada")),
                     React.createElement("a", { className: "btn btn-whats", href: WA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, "Agendar pelo WhatsApp")))),
+        React.createElement(SignupBand, null),
         React.createElement("section", { className: "visit visit-photo" },
             React.createElement("img", { className: "visit-img", src: "img/modelo-loja.webp", alt: "Cliente na loja da Nossa \u00D3tica", loading: "lazy" }),
             React.createElement("div", { className: "visit-body" },
@@ -7546,7 +7682,7 @@ function AppStateProvider({ children }) {
             setSyncError('Não foi possível salvar: ' + (e instanceof Error ? e.message : ''));
         }
     }, [dbTenant]);
-    const [selectedId, setSelectedId] = (0, react_1.useState)(frames_1.FRAMES[0]?.id ?? '');
+    const [selectedId, setSelectedId] = (0, react_1.useState)((frames_1.FRAMES.find((f) => !String(f.id).startsWith('teste')) || frames_1.FRAMES[0])?.id);
     const [favorites, setFavorites] = (0, react_1.useState)(() => {
         try {
             const v = JSON.parse(window.localStorage.getItem('noi-favoritos') || '[]');
