@@ -233,6 +233,37 @@ ul, ol { padding: 0; list-style: none; }
 
 
 /* ===== visual de loja (modelo aprovado) ===== */
+.mega-promo.has-img { background-size: cover; background-position: center 22%; color: #fff; justify-content: flex-end; min-height: 230px; }
+.mega-promo.has-img .mega-promo-t { color: #fff; }
+
+/* fotos reais */
+.bn-photo { background: linear-gradient(100deg, #efe4da 0%, #efe4da 38%, #e2d2c3 100%); color: #2f1d12; }
+.bn-photo .bn-script { color: #123f6e; text-shadow: none; }
+.bn-bg { position: absolute; right: 0; top: 0; height: 100%; width: 58%; object-fit: cover; object-position: center 32%; z-index: 0; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 28%); mask-image: linear-gradient(90deg, transparent 0, #000 28%); }
+.bn-photo .bn-beams { display: none; }
+.bn-photo .bn-cta { grid-column: 1; align-items: flex-start; text-align: left; margin-top: 18px; }
+.bn-photo .bn-imgs { display: none; }
+@media (min-width: 900px) { .bn-photo { grid-template-columns: 1fr 1fr !important; align-content: center; } .bn-photo .bn-text, .bn-photo .bn-cta { grid-column: 1; } }
+@media (max-width: 899px) {
+  .bn-photo { align-content: end; color: #fff; }
+  .bn-photo .bn-bg { width: 100%; -webkit-mask-image: none; mask-image: none; object-position: center 25%; }
+  .bn-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(20,12,6,.78) 100%); z-index: 0; }
+  .bn-photo .bn-script { color: #fff; } .bn-photo .bn-text, .bn-photo .bn-cta { z-index: 1; }
+  .bn-photo .bn-cta { align-items: center; text-align: center; width: 100%; }
+}
+.showcase-row { display: grid; gap: 16px; }
+@media (min-width: 1100px) { .showcase-row { grid-template-columns: 300px 1fr; align-items: stretch; } }
+.showcase-photo { margin: 0; position: relative; border-radius: 8px; overflow: hidden; display: none; }
+@media (min-width: 1100px) { .showcase-photo { display: block; } }
+.showcase-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; }
+.showcase-photo figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 60px 18px 18px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.7)); color: #fff; display: flex; flex-direction: column; gap: 6px; }
+.showcase-photo b { font-size: 1.5rem; font-weight: 600; }
+.showcase-photo button { background: none; border: 0; padding: 0; color: #fff; text-align: left; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.visit-photo { display: grid !important; gap: 28px; align-items: center; border-top: 0 !important; padding-top: 0 !important; }
+@media (min-width: 900px) { .visit-photo { grid-template-columns: 420px 1fr !important; } }
+.visit-img { width: 100%; aspect-ratio: 4 / 5; max-height: 520px; object-fit: cover; object-position: center 30%; border-radius: 8px; display: block; }
+.visit-body { display: flex; flex-direction: column; gap: 22px; }
+
 .bn-deal { display: flex; flex-direction: column; line-height: 1; color: #5a2a1c; }
 .bn-deal-pre { font-size: 1.15rem; font-weight: 500; }
 .bn-deal-num { font-size: clamp(4.6rem, 9vw, 6.4rem); font-weight: 700; letter-spacing: -.04em; color: #123f6e; display: flex; align-items: flex-start; gap: 2px; margin: 4px 0 0; }
@@ -1124,7 +1155,7 @@ function CategoryBar({ onNavigate, route }) {
             { t: 'Marcas', items: [...uniq('brand').map((b) => ({ l: b, a: cat({ q: b }) })), { l: 'Todas as marcas', a: cat({}), strong: true }] },
             { t: 'Material', items: uniq('material').map((m) => ({ l: m, a: cat({ material: m }) })) },
             { t: 'Formato', items: [...uniq('shape').map((sh) => ({ l: LBL[sh] || sh, a: cat({ shape: sh }) })), ...(shop.some((f) => f.rim === 'sem-aro') ? [{ l: 'Sem aro', a: cat({ q: 'sem aro' }) }] : [])] },
-            ], promo: { t: 'Prove no rosto', s: 'Veja a arma\u00E7\u00E3o em voc\u00EA pela c\u00E2mera do celular.', b: 'Abrir o provador', a: () => { setOpen(null); onNavigate('provador'); } } },
+            ], promo: { img: 'img/modelo-loja.webp', t: 'Prove no rosto', s: 'Veja a arma\u00E7\u00E3o em voc\u00EA pela c\u00E2mera do celular.', b: 'Abrir o provador', a: () => { setOpen(null); onNavigate('provador'); } } },
         { id: 'sol', icon: 'sun', label: '\u00D3culos de Sol', cols: [
             { t: 'Na loja', items: [{ l: 'Ver modelos pelo WhatsApp', a: wa('Olá! Quero ver os modelos de óculos de sol que vocês têm.') }, { l: '\u00D3culos de sol com grau', a: wa('Olá! Quero orçamento de óculos de sol com grau.') }, { l: 'Clip-on para arma\u00E7\u00E3o', a: wa('Olá! Vocês têm clip-on de sol?') }] },
             { t: 'Visite a loja', items: [{ l: 'Rua Pio X, 1020 \u2013 Salesianos', a: () => { setOpen(null); window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rua Pio X, 1020, Salesianos, Juazeiro do Norte - CE'), '_blank', 'noopener'); } }, { l: 'Como chegar', a: () => { setOpen(null); window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rua Pio X, 1020, Salesianos, Juazeiro do Norte - CE'), '_blank', 'noopener'); }, strong: true }] },
@@ -1161,7 +1192,7 @@ function CategoryBar({ onNavigate, route }) {
                 cur.cols.map((c) => React.createElement("div", { key: c.t, className: "mega-col" },
                     React.createElement("p", { className: "mega-t" }, c.t),
                     React.createElement("ul", null, c.items.map((it) => React.createElement("li", { key: it.l }, React.createElement("button", { type: "button", role: "menuitem", className: it.strong ? 'strong' : '', onClick: it.a }, it.l)))))),
-                cur.promo ? React.createElement("div", { className: "mega-promo" },
+                cur.promo ? React.createElement("div", { className: `mega-promo ${cur.promo.img ? 'has-img' : ''}`, style: cur.promo.img ? { backgroundImage: `linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.72) 100%), url(${cur.promo.img})` } : undefined },
                     React.createElement("p", { className: "mega-promo-t" }, cur.promo.t),
                     React.createElement("p", null, cur.promo.s),
                     React.createElement("button", { type: "button", className: "btn btn-primary btn-sm", onClick: cur.promo.a }, cur.promo.b)) : null)) : null);
@@ -6476,9 +6507,9 @@ function Banners({ go, shop }) {
     const pix = (f) => f ? (0, format_1.formatBRL)((0, format_1.pixPrice)(f.price)) : '';
     const sh = by('sh1918-g'), rnt = by('rnt-101-1'), bww = by('bww-premium-040');
     const slides = [
+        { id: 'provador', cls: 'bn-photo', bg: 'img/modelo-armacao-preta.webp', script: 'Prove', sub: 'antes de comprar.', imgs: [], cta: 'Provar agora', side: React.createElement(React.Fragment, null, 'Veja a armação no seu rosto', React.createElement("br", null), React.createElement("em", null, 'pela câmera do celular')), act: () => go('provador') },
         sh && T[sh.id] ? { id: 'leveza', cls: 'bn-sand', script: 'Leveza', sub: 'para o seu olhar.', imgs: [T[sh.id]], cta: 'Conheça agora', side: React.createElement(React.Fragment, null, 'Sem aro, quase invisível', React.createElement("br", null), React.createElement("em", null, `${pix(sh)} no Pix`)), act: () => require("../components/AppShell").openCatalog(go, { q: sh.brand }) } : null,
         rnt && bww ? { id: 'pix', cls: 'bn-rose', big: true, chips: [['card', 'ou até 6x sem juros no cartão'], ['store', 'retire na loja em Juazeiro']], imgs: [T[rnt.id], T[bww.id]], cta: 'Ver armações', note: '*Condições válidas para compras pelo site.', act: () => go('catalogo') } : null,
-        { id: 'provador', cls: 'bn-navy', script: 'Prove', sub: 'antes de comprar.', imgs: rnt && T[rnt.id] ? [T[rnt.id]] : [], cta: 'Provar agora', side: React.createElement(React.Fragment, null, 'Veja a armação no seu rosto', React.createElement("br", null), React.createElement("em", null, 'pela câmera do celular')), act: () => go('provador') },
     ].filter(Boolean);
     const [i, setI] = (0, react_1.useState)(0);
     const [hold, setHold] = (0, react_1.useState)(false);
@@ -6493,6 +6524,7 @@ function Banners({ go, shop }) {
     return React.createElement("section", { className: "bn", "aria-roledescription": "carrossel", "aria-label": "Destaques", onMouseEnter: () => setHold(true), onMouseLeave: () => setHold(false),
         onPointerDown: (e) => { x0.current = e.clientX; }, onPointerUp: (e) => { if (x0.current == null) return; const d = e.clientX - x0.current; x0.current = null; if (Math.abs(d) > 50) goTo(i + (d < 0 ? 1 : -1)); } },
         React.createElement("div", { className: "bn-track", style: { transform: `translateX(-${i * 100}%)` } }, slides.map((sl, k) => React.createElement("div", { key: sl.id, className: `bn-slide ${sl.cls}`, "aria-hidden": k !== i, role: "group", "aria-label": `${k + 1} de ${slides.length}` },
+            sl.bg ? React.createElement("img", { className: "bn-bg", src: sl.bg, alt: "Cliente da Nossa \u00D3tica usando arma\u00E7\u00E3o preta", draggable: false, loading: k === 0 ? 'eager' : 'lazy' }) : null,
             React.createElement("div", { className: "bn-beams", "aria-hidden": "true" }),
             React.createElement("div", { className: "bn-text" },
                 sl.script ? React.createElement("h2", { className: "bn-title" }, React.createElement("span", { className: "bn-script" }, sl.script), React.createElement("span", { className: "bn-sub" }, sl.sub)) : null,
@@ -6533,7 +6565,11 @@ function Home({ go }) {
             React.createElement("div", { className: "sec-head" },
                 React.createElement("h2", { className: "sec-title" }, "Mais procurados"),
                 React.createElement("button", { type: "button", className: "sec-link", onClick: () => go('catalogo') }, "Ver todas")),
-            React.createElement("div", { className: "grid" }, shop.slice(0, 6).map((f) => React.createElement(FrameCard_1.FrameCard, { key: f.id, frame: f, favorite: favorites.includes(f.id), onToggleFavorite: toggleFavorite, onTry: tryOn })))) : null,
+            React.createElement("div", { className: "showcase-row" },
+            React.createElement("figure", { className: "showcase-photo" },
+                React.createElement("img", { src: "img/modelo-cristal.webp", alt: "Cliente usando arma\u00E7\u00E3o transparente", loading: "lazy" }),
+                React.createElement("figcaption", null, React.createElement("b", null, "Ache a sua"), React.createElement("button", { type: "button", onClick: () => go('provador') }, "Provar no rosto \u2192"))),
+            React.createElement("div", { className: "grid" }, shop.slice(0, 6).map((f) => React.createElement(FrameCard_1.FrameCard, { key: f.id, frame: f, favorite: favorites.includes(f.id), onToggleFavorite: toggleFavorite, onTry: tryOn }))))) : null,
         React.createElement("section", { className: "exam", id: "exame" },
             React.createElement("div", { className: "exam-in" },
                 React.createElement("div", { className: "snellen", "aria-hidden": "true" },
@@ -6545,14 +6581,16 @@ function Home({ go }) {
                         React.createElement("li", null, "Pressão ocular e fundo de olho"),
                         React.createElement("li", null, "Refração convencional e computadorizada")),
                     React.createElement("a", { className: "btn btn-whats", href: WA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, "Agendar pelo WhatsApp")))),
-        React.createElement("section", { className: "visit" },
+        React.createElement("section", { className: "visit visit-photo" },
+            React.createElement("img", { className: "visit-img", src: "img/modelo-loja.webp", alt: "Cliente na loja da Nossa \u00D3tica", loading: "lazy" }),
+            React.createElement("div", { className: "visit-body" },
             React.createElement("div", null,
                 React.createElement("h2", { className: "sec-title" }, "Visite a loja"),
                 React.createElement("p", { className: "visit-addr" }, "Rua Pio X, 1020 \u2013 Salesianos", React.createElement("br", null), "Juazeiro do Norte \u2013 CE, 63050-020"),
                 React.createElement("p", { className: "visit-txt" }, "Experimente as arma\u00E7\u00F5es pessoalmente, fa\u00E7a o exame de vista e retire a sua reserva com a nossa equipe.")),
             React.createElement("div", { className: "visit-actions" },
                 React.createElement("a", { className: "btn btn-primary btn-lg", href: MAPA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, "Como chegar"),
-                React.createElement("a", { className: "btn btn-ghost btn-lg", href: WA_LOJA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, "Falar com a loja")))));
+                React.createElement("a", { className: "btn btn-ghost btn-lg", href: WA_LOJA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, "Falar com a loja"))))));
 }
 
 },
