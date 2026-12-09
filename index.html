@@ -75,7 +75,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Jost:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@1,500&display=swap"
       rel="stylesheet"
     />
   <style>/* Nossa Ótica. Mobile primeiro; cores só por tokens (claro e escuro). */
@@ -100,8 +100,8 @@
   --sim: #6A3FA0; --sim-bg: #EBE1F7;
   --info: #0B4A59; --info-bg: #DCEDF0;
   --shadow: none;
-  --font-display: 'Jost', 'Futura', 'Century Gothic', sans-serif;
-  --font-body: 'Jost', 'Futura', 'Century Gothic', sans-serif;
+  --font-display: 'Poppins', 'Segoe UI', Arial, sans-serif;
+  --font-body: 'Poppins', 'Segoe UI', Arial, sans-serif;
   --topbar-h: 61px;
   --gl: max(16px, env(safe-area-inset-left, 0px));
   --gr: max(16px, env(safe-area-inset-right, 0px));
@@ -226,6 +226,75 @@ ul, ol { padding: 0; list-style: none; }
 
 
 /* ===== visual de loja (modelo aprovado) ===== */
+.sec-title, .display, .h1, .h2, .bn-plain, .mega-t { font-family: var(--font-display); letter-spacing: -.005em; }
+.h3, .price, .pb-pix b, .btn, .bn-btn, .cat-btn, .brand, .frame-card .h3 { font-family: var(--font-body); }
+.sec-title { font-weight: 600; letter-spacing: -.01em; }
+body { font-size: 15px; }
+.display { font-weight: 600; }
+
+.snellen { max-width: 300px !important; width: 100%; justify-self: center; padding: 22px 14px 18px; gap: 6px; }
+.snellen p { font-size: calc(var(--fs, 1) * 1rem); }
+.exam-in { grid-template-columns: 300px 1fr !important; gap: 48px !important; }
+.snellen { width: 300px !important; }
+@media (max-width: 760px) { .exam-in { grid-template-columns: 1fr !important; } .snellen { width: 230px !important; } }
+.brands { grid-template-columns: repeat(3, 1fr) !important; }
+@media (max-width: 520px) { .brand-tile img { height: 56px; } .brand-tile span { font-size: .78rem; letter-spacing: .06em; } .brand-tile { padding: 12px 6px 14px; } }
+@media (max-width: 899px) {
+  .seals { display: flex !important; overflow-x: auto; scrollbar-width: none; border-radius: 6px; }
+  .seals li { flex: 0 0 auto; white-space: nowrap; padding: 12px 14px; font-size: .85rem; }
+  .topbar-in { flex-wrap: wrap; row-gap: 10px; }
+  .hdr-search { display: flex !important; order: 5; flex: 1 1 100% !important; max-width: none !important; height: 42px !important; }
+}
+
+/* cabeçalho de loja */
+.topbar-in { gap: 24px; }
+.hdr-search { flex: 1 1 auto; max-width: 520px; display: none; align-items: center; border: 1.5px solid var(--line); border-radius: 999px; padding: 0 6px 0 18px; height: 46px; background: #fff; }
+.hdr-search:focus-within { border-color: var(--primary); }
+.hdr-search input { flex: 1; border: 0; outline: 0; background: none; font-size: .98rem; min-width: 0; }
+.hdr-search button { border: 0; background: none; color: var(--petrol); width: 38px; height: 38px; display: grid; place-items: center; }
+@media (min-width: 760px) { .hdr-search { display: flex; } }
+.hdr-actions { gap: 18px; }
+.hdr-link { display: none; align-items: center; gap: 8px; background: none; border: 0; padding: 0; color: var(--fg); font-weight: 500; font-size: .95rem; }
+@media (min-width: 1080px) { .hdr-link { display: inline-flex; } }
+.hdr-ico { position: relative; display: inline-grid; }
+.hdr-badge { position: absolute; top: -6px; right: -9px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--turq-ink); color: #fff; font-size: .7rem; display: grid; place-items: center; padding: 0 4px; }
+.hdr-whats { gap: 6px; }
+.catbar { position: relative; border-top: 1px solid var(--line); background: #fff; }
+.catbar-in { max-width: 1200px; margin: 0 auto; padding: 0 var(--gr) 0 var(--gl); display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.catbar-in::-webkit-scrollbar { display: none; }
+@media (min-width: 1080px) { .catbar-in { justify-content: space-between; overflow: visible; } }
+.cat-btn { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; background: none; border: 0; border-bottom: 2px solid transparent; padding: 13px 10px 11px; font-weight: 600; font-size: .95rem; color: var(--fg); }
+.cat-btn svg:first-child { color: var(--turq-ink); }
+.cat-btn svg:last-child { color: var(--muted); transition: transform .15s; }
+.cat-btn.is-on { color: var(--petrol); border-bottom-color: var(--turq); }
+.cat-btn[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+.mega { position: absolute; left: 0; right: 0; top: 100%; z-index: 40; background: #fff; border-top: 1px solid var(--line); box-shadow: 0 18px 30px rgba(13,47,83,.12); border-radius: 0 0 14px 14px; }
+.mega-in { max-width: 1200px; margin: 0 auto; padding: 26px var(--gr) 30px var(--gl); display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+.mega-t { font-weight: 600; font-size: 1.15rem; color: var(--petrol); margin-bottom: 10px; }
+.mega-col ul { display: flex; flex-direction: column; gap: 2px; }
+.mega-col button { background: none; border: 0; padding: 6px 0; text-align: left; font-size: .93rem; color: var(--fg); }
+.mega-col button:hover { color: var(--turq-ink); text-decoration: underline; text-underline-offset: 3px; }
+.mega-col button.strong { font-weight: 600; color: var(--petrol); }
+.mega-promo { background: linear-gradient(135deg, #f3e3d6, #e9cfae); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; color: #4a2a1d; }
+.mega-promo-t { font-family: var(--font-body); font-weight: 600; font-size: 1.25rem; line-height: 1; color: #6b3a22; }
+.mega-promo p { font-size: .9rem; }
+.mega-promo .btn { margin-top: 6px; border-radius: 999px; }
+/* catálogo */
+.crumbs { display: flex; gap: 8px; font-size: .88rem; color: var(--muted); margin-bottom: -26px; }
+.crumbs button { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.cat-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 12px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.cat-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: .92rem; }
+.cat-clear { background: var(--surface-2); border: 0; border-radius: 999px; padding: 6px 12px; font-size: .85rem; color: var(--petrol); font-weight: 600; }
+.cat-sort select { margin-left: 6px; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; background: #fff; font-weight: 500; }
+/* marcas com foto */
+.brand-tile { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 16px 12px 18px; }
+.brand-tile img { width: 100%; max-width: 200px; height: 90px; object-fit: contain; mix-blend-mode: multiply; }
+.brand-tile span { font-size: .95rem; }
+/* tabela de letras do exame */
+.snellen { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 28px 16px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: 'Poppins', Arial, sans-serif; font-weight: 600; color: #111; letter-spacing: .32em; line-height: 1; box-shadow: 0 10px 24px rgba(13,47,83,.08); }
+.snellen p { margin: 0; padding-left: .32em; }
+.snellen p:nth-child(5) { border-top: 1.5px solid #c8102e; padding-top: 8px; }
+
 /* banners */
 .bn { position: relative; overflow: hidden; border-radius: 14px; margin-top: -8px; touch-action: pan-y; user-select: none; }
 .bn-track { display: flex; transition: transform .6s cubic-bezier(.4,0,.2,1); }
@@ -242,7 +311,7 @@ ul, ol { padding: 0; list-style: none; }
 .bn-text, .bn-cta { position: relative; z-index: 1; }
 .bn-imgs { position: relative; }
 .bn-title { display: flex; flex-direction: column; line-height: 1; }
-.bn-script { font-family: 'Great Vibes', 'Crimson Text', Georgia, serif; font-style: normal; font-weight: 400; font-size: clamp(4rem, 9vw, 6.6rem); color: #fff; text-shadow: 0 2px 10px rgba(60,30,10,.18); letter-spacing: 0; margin-bottom: -6px; }
+.bn-script { font-family: 'Lora', Georgia, serif; font-style: italic; font-weight: 500; font-size: clamp(3.4rem, 7vw, 5.4rem); color: #fff; text-shadow: 0 2px 10px rgba(60,30,10,.18); letter-spacing: 0; margin-bottom: -6px; }
 .bn-sub { font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 500; margin-left: 18%; white-space: nowrap; }
 .bn-chips { flex-direction: row !important; flex-wrap: wrap; }
 @media (min-width: 900px) { .bn-chips { flex-direction: column !important; } }
@@ -1014,8 +1083,79 @@ const InstallPrompt_1 = require("./InstallPrompt");
 const backend_1 = require("../lib/backend");
 /** Dados da loja no rodapé: preencha e eles aparecem (vazio = não aparece). */
 const STORE = { endereco: 'Rua Pio X, 1020 \u2013 Salesianos', cep: '63050-020', horario: '', cnpj: '63.555.584/0001-81', mapa: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rua Pio X, 1020, Salesianos, Juazeiro do Norte - CE, 63050-020') };
+/** Abre o catálogo já filtrado. Funciona mesmo se o catálogo já estiver aberto. */
+function openCatalog(onNavigate, filtro) {
+    try { sessionStorage.setItem('noi.filtro', JSON.stringify(filtro || {})); } catch { }
+    try { window.dispatchEvent(new Event('noi-filtro')); } catch { }
+    onNavigate('catalogo');
+}
+exports.openCatalog = openCatalog;
+const WA_BASE = 'https://wa.me/5588988788536?text=';
+const waMsg = (t) => WA_BASE + encodeURIComponent(t);
+/** Menu de categorias com submenus (estilo loja de ótica). */
+function CategoryBar({ onNavigate, route }) {
+    const { activeFrames } = (0, AppState_1.useApp)();
+    const [open, setOpen] = React.useState(null);
+    const shop = activeFrames.filter((f) => f.price > 0);
+    const uniq = (k) => [...new Set(shop.map((f) => f[k]).filter(Boolean))];
+    const LBL = { retangular: 'Retangular', redondo: 'Redondo', quadrado: 'Quadrado', gatinho: 'Gatinho', aviador: 'Aviador', oval: 'Oval', hexagonal: 'Hexagonal' };
+    const cat = (filtro) => () => { setOpen(null); openCatalog(onNavigate, filtro); };
+    const wa = (t) => () => { setOpen(null); window.open(waMsg(t), '_blank', 'noopener'); };
+    const MENUS = [
+        { id: 'armacoes', icon: 'glasses', label: 'Arma\u00E7\u00F5es', cols: [
+            { t: 'Marcas', items: [...uniq('brand').map((b) => ({ l: b, a: cat({ q: b }) })), { l: 'Todas as marcas', a: cat({}), strong: true }] },
+            { t: 'Material', items: uniq('material').map((m) => ({ l: m, a: cat({ material: m }) })) },
+            { t: 'Formato', items: [...uniq('shape').map((sh) => ({ l: LBL[sh] || sh, a: cat({ shape: sh }) })), ...(shop.some((f) => f.rim === 'sem-aro') ? [{ l: 'Sem aro', a: cat({ q: 'sem aro' }) }] : [])] },
+            ], promo: { t: 'Prove no rosto', s: 'Veja a arma\u00E7\u00E3o em voc\u00EA pela c\u00E2mera do celular.', b: 'Abrir o provador', a: () => { setOpen(null); onNavigate('provador'); } } },
+        { id: 'sol', icon: 'sun', label: '\u00D3culos de Sol', cols: [
+            { t: 'Na loja', items: [{ l: 'Ver modelos pelo WhatsApp', a: wa('Olá! Quero ver os modelos de óculos de sol que vocês têm.') }, { l: '\u00D3culos de sol com grau', a: wa('Olá! Quero orçamento de óculos de sol com grau.') }, { l: 'Clip-on para arma\u00E7\u00E3o', a: wa('Olá! Vocês têm clip-on de sol?') }] },
+            { t: 'Visite a loja', items: [{ l: 'Rua Pio X, 1020 \u2013 Salesianos', a: () => { setOpen(null); window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rua Pio X, 1020, Salesianos, Juazeiro do Norte - CE'), '_blank', 'noopener'); } }, { l: 'Como chegar', a: () => { setOpen(null); window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rua Pio X, 1020, Salesianos, Juazeiro do Norte - CE'), '_blank', 'noopener'); }, strong: true }] },
+            ] },
+        { id: 'grau', icon: 'rx', label: 'Lentes de Grau', cols: [
+            { t: 'Tipos de lente', items: ['Vis\u00E3o simples', 'Multifocais', 'Ocupacionais (perto e meia dist\u00E2ncia)'].map((x) => ({ l: x, a: wa(`Olá! Quero orçamento de lentes ${x.toLowerCase()}.`) })) },
+            { t: 'Tratamentos', items: ['Antirreflexo', 'Filtro de luz azul', 'Fotossens\u00EDvel (escurece no sol)'].map((x) => ({ l: x, a: wa(`Olá! Quero orçamento de lentes com ${x.toLowerCase()}.`) })) },
+            ], promo: { t: 'Mande sua receita', s: 'Envie a foto da receita e receba o or\u00E7amento das lentes pelo WhatsApp.', b: 'Enviar receita', a: wa('Olá! Quero orçamento de lentes. Vou mandar a foto da minha receita.') } },
+        { id: 'contato', icon: 'lens', label: 'Lentes de Contato', cols: [
+            { t: 'Dura\u00E7\u00E3o', items: ['Di\u00E1rias', 'Quinzenais', 'Mensais'].map((x) => ({ l: x, a: wa(`Olá! Quero saber das lentes de contato ${x.toLowerCase()}.`) })) },
+            { t: 'Tipos de lente', items: ['Para miopia e hipermetropia', 'T\u00F3ricas (astigmatismo)', 'Multifocais', 'Coloridas'].map((x) => ({ l: x, a: wa(`Olá! Quero saber das lentes de contato ${x.toLowerCase()}.`) })) },
+            ] },
+        { id: 'exame', icon: 'eye', label: 'Exame de Vista', direct: wa('Olá! Quero agendar o exame de vista gratuito.') },
+        { id: 'provador', icon: 'camera', label: 'Provador Virtual', direct: () => { setOpen(null); onNavigate('provador'); }, on: route === 'provador' || route === 'ao-vivo' },
+    ];
+    React.useEffect(() => {
+        if (!open) return;
+        const close = (e) => { if (!e.target.closest || !e.target.closest('.catbar')) setOpen(null); };
+        const esc = (e) => { if (e.key === 'Escape') setOpen(null); };
+        document.addEventListener('pointerdown', close); document.addEventListener('keydown', esc);
+        return () => { document.removeEventListener('pointerdown', close); document.removeEventListener('keydown', esc); };
+    }, [open]);
+    const cur = MENUS.find((m) => m.id === open);
+    return React.createElement("nav", { className: "catbar", "aria-label": "Categorias", onMouseLeave: () => { if (window.matchMedia('(hover: hover)').matches) setOpen(null); } },
+        React.createElement("ul", { className: "catbar-in" }, MENUS.map((m) => React.createElement("li", { key: m.id },
+            React.createElement("button", { type: "button", className: `cat-btn ${open === m.id || m.on ? 'is-on' : ''}`, "aria-expanded": m.cols ? open === m.id : undefined,
+                onMouseEnter: () => { if (m.cols && window.matchMedia('(hover: hover)').matches) setOpen(m.id); },
+                onClick: () => { if (m.direct) { m.direct(); } else setOpen(open === m.id ? null : m.id); } },
+                React.createElement(Icon_1.Icon, { name: m.icon, size: 20 }),
+                React.createElement("span", null, m.label),
+                m.cols ? React.createElement(Icon_1.Icon, { name: "chevron", size: 14 }) : null)))),
+        cur ? React.createElement("div", { className: "mega", role: "menu" },
+            React.createElement("div", { className: "mega-in" },
+                cur.cols.map((c) => React.createElement("div", { key: c.t, className: "mega-col" },
+                    React.createElement("p", { className: "mega-t" }, c.t),
+                    React.createElement("ul", null, c.items.map((it) => React.createElement("li", { key: it.l }, React.createElement("button", { type: "button", role: "menuitem", className: it.strong ? 'strong' : '', onClick: it.a }, it.l)))))),
+                cur.promo ? React.createElement("div", { className: "mega-promo" },
+                    React.createElement("p", { className: "mega-promo-t" }, cur.promo.t),
+                    React.createElement("p", null, cur.promo.s),
+                    React.createElement("button", { type: "button", className: "btn btn-primary btn-sm", onClick: cur.promo.a }, cur.promo.b)) : null)) : null);
+}
+function HeaderSearch({ onNavigate }) {
+    const [q, setQ] = React.useState('');
+    return React.createElement("form", { className: "hdr-search", role: "search", onSubmit: (e) => { e.preventDefault(); openCatalog(onNavigate, { q: q.trim() }); } },
+        React.createElement("input", { type: "search", value: q, onChange: (e) => setQ(e.target.value), placeholder: "O que voc\u00EA procura?", "aria-label": "Buscar arma\u00E7\u00E3o" }),
+        React.createElement("button", { type: "submit", "aria-label": "Buscar" }, React.createElement(Icon_1.Icon, { name: "search", size: 20 })));
+}
 function AppShell({ route, onNavigate, children }) {
-    const { tenant } = (0, AppState_1.useApp)();
+    const { tenant, favorites } = (0, AppState_1.useApp)();
     const WA = 'https://wa.me/5588988788536';
     return (React.createElement("div", { className: "shell" },
         route === 'admin' ? null : React.createElement("div", { className: "promo" },
@@ -1028,13 +1168,19 @@ function AppShell({ route, onNavigate, children }) {
             React.createElement("div", { className: "topbar-in" },
                 React.createElement("button", { type: "button", className: "logo-btn", onClick: () => onNavigate('inicio'), "aria-label": "Ir para o in\u00EDcio" },
                     React.createElement("img", { className: "logo-full-head", src: require("../assets/images").FRAME_IMAGES['logo-completo'], alt: "Nossa \u00D3tica" })),
-                React.createElement("nav", { className: "topnav", "aria-label": "Principal" }, routes_1.ROUTES.map((r) => (React.createElement("button", { key: r.id, type: "button", className: (0, routes_1.navItemOf)(route) === r.id ? 'is-on' : '', "aria-current": (0, routes_1.navItemOf)(route) === r.id ? 'page' : undefined, onClick: () => onNavigate(r.id) }, r.label)))),
-                React.createElement("div", { className: "hdr-actions" },
-                    React.createElement("a", { className: "hdr-whats", href: WA, target: "_blank", rel: "noopener noreferrer" }, "WhatsApp")),
+                route === 'admin' ? null : React.createElement(HeaderSearch, { onNavigate: onNavigate }),
+                route === 'admin' ? null : React.createElement("div", { className: "hdr-actions" },
+                    React.createElement("button", { type: "button", className: "hdr-link", onClick: () => window.open(STORE.mapa, '_blank', 'noopener') },
+                        React.createElement(Icon_1.Icon, { name: "store", size: 22 }), React.createElement("span", null, "Nossa loja")),
+                    React.createElement("button", { type: "button", className: "hdr-link", onClick: () => openCatalog(onNavigate, { fav: true }) },
+                        React.createElement("span", { className: "hdr-ico" }, React.createElement(Icon_1.Icon, { name: "heart", size: 22 }), favorites.length ? React.createElement("b", { className: "hdr-badge" }, favorites.length) : null),
+                        React.createElement("span", null, "Favoritos")),
+                    React.createElement("a", { className: "hdr-whats", href: WA, target: "_blank", rel: "noopener noreferrer" }, React.createElement(Icon_1.Icon, { name: "whatsapp", size: 18 }), " WhatsApp")),
                 route !== 'admin' ? null : React.createElement("span", { className: "tenant-chip", title: "Empresa ativa" },
                     React.createElement(Icon_1.Icon, { name: "store", size: 14 }),
                     " ",
-                    tenant.nome))),
+                    tenant.nome)),
+            route === 'admin' ? null : React.createElement(CategoryBar, { onNavigate: onNavigate, route: route })),
         React.createElement("main", { className: "page" }, children),
         route === 'admin' ? null : React.createElement("a", { className: "wa-float", href: WA, target: "_blank", rel: "noopener noreferrer", "aria-label": "Falar no WhatsApp" }, React.createElement(Icon_1.Icon, { name: "whatsapp", size: 28 })),
         route === 'admin' ? null : React.createElement("footer", { className: "site-footer", id: "contato" },
@@ -1707,7 +1853,7 @@ function FrameCard({ frame, favorite, onToggleFavorite, onTry }) {
             React.createElement("h3", { className: "h3" }, frame.model),
             React.createElement("p", { className: "fc-color" }, "Arma\u00E7\u00E3o de grau", frame.colorName ? `, ${frame.colorName.toLowerCase()}` : ''),
             frame.price > 0 ? React.createElement(PriceBlock, { price: frame.price }) : React.createElement("p", { className: "price" }, 'Em teste'),
-            stock.tone === 'ok' ? null : React.createElement(Pill_1.Pill, { tone: stock.tone }, stock.label),
+            stock.tone === 'ok' ? null : React.createElement(Pill_1.Pill, { tone: stock.tone }, frame.stock <= 0 ? 'Esgotado' : frame.stock === 1 ? '\u00DAltima unidade' : `\u00DAltimas ${frame.stock} unidades`),
             React.createElement("button", { type: "button", className: "btn btn-ghost fc-try", onClick: () => onTry(frame.id) },
                 React.createElement(Icon_1.Icon, { name: "glasses", size: 18 }),
                 " Provar no rosto"),
@@ -2865,6 +3011,11 @@ const PATHS = {
     camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7',
     upload: 'M12 16V4M7 9l5-5 5 5M4 20h16',
     check: 'M5 12l5 5L20 7',
+    sun: 'M2 11h20M3 11c0 4 1.5 6 4 6s4-2 4-6M13 11c0 4 1.5 6 4 6s4-2 4-6M11 12.5h2',
+    lens: 'M3 14c2-6 16-6 18 0M5 14c2.5 2.5 11.5 2.5 14 0',
+    search: 'M10.5 18a7.5 7.5 0 1 0 0-15a7.5 7.5 0 0 0 0 15M16 16l5 5',
+    chevron: 'M6 9l6 6l6-6',
+    rx: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4',
     heart: 'M12 20s-7-4.4-9-9.2C1.8 7.3 4 4 7.2 4c1.9 0 3.6 1 4.8 2.7C13.2 5 14.9 4 16.8 4 20 4 22.2 7.3 21 10.8 19 15.6 12 20 12 20z',
     whatsapp: 'M4 20l1.3-4.2A8 8 0 1 1 8.4 19zM9 9c.5 2.5 2.5 4.5 5 5l1.2-1.2-2-1-1 .8c-.8-.4-1.6-1.2-2-2l.8-1-1-2z',
     info: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18M12 11v6M12 7.5v.5',
@@ -5866,11 +6017,23 @@ const format_1 = require("../lib/format");
 const AppState_1 = require("../state/AppState");
 function Catalog({ go }) {
     const { activeFrames, favorites, toggleFavorite, selectFrame, labFrames, labEnabled, backend } = (0, AppState_1.useApp)();
-    const [query, setQuery] = (0, react_1.useState)(() => { try { const v = sessionStorage.getItem('noi.q'); sessionStorage.removeItem('noi.q'); return v || ''; } catch { return ''; } });
-    const [shape, setShape] = (0, react_1.useState)(() => { try { const v = sessionStorage.getItem('noi.shape'); sessionStorage.removeItem('noi.shape'); return v || 'todos'; } catch { return 'todos'; } });
+    const [query, setQuery] = (0, react_1.useState)('');
+    const [shape, setShape] = (0, react_1.useState)('todos');
     const [material, setMaterial] = (0, react_1.useState)('todos');
     const [onlyFav, setOnlyFav] = (0, react_1.useState)(false);
     const [sort, setSort] = (0, react_1.useState)('relevancia');
+    (0, react_1.useEffect)(() => {
+        const apply = () => {
+            let f = null;
+            try { f = JSON.parse(sessionStorage.getItem('noi.filtro') || 'null'); sessionStorage.removeItem('noi.filtro'); } catch { }
+            if (!f) return;
+            setQuery(f.q || ''); setShape(f.shape || 'todos'); setMaterial(f.material || 'todos'); setOnlyFav(Boolean(f.fav)); setPriceMin(null); setPriceMax(null);
+            try { window.scrollTo(0, 0); } catch { }
+        };
+        apply();
+        window.addEventListener('noi-filtro', apply);
+        return () => window.removeEventListener('noi-filtro', apply);
+    }, []);
     const [showFilters, setShowFilters] = (0, react_1.useState)(false);
     // faixa de preço: limites arredondados a partir do próprio catálogo (acompanha novos modelos e preços)
     const bounds = (0, react_1.useMemo)(() => {
@@ -5917,7 +6080,7 @@ function Catalog({ go }) {
             (material === 'todos' || f.material === material) &&
             (!(f.price > 0) || !priceOn || (f.price >= pMin && f.price <= pMax)) &&
             (!onlyFav || favorites.includes(f.id)) &&
-            (!q || `${f.brand} ${f.model} ${f.colorName}`.toLowerCase().includes(q)));
+            (!q || `${f.brand} ${f.model} ${f.colorName} ${f.material} ${f.rim === 'sem-aro' ? 'sem aro' : ''}`.toLowerCase().includes(q)));
         if (sort === 'menor')
             out.sort((a, b) => a.price - b.price);
         if (sort === 'maior')
@@ -5927,7 +6090,17 @@ function Catalog({ go }) {
     const shapes = [...new Set(activeFrames.map((f) => f.shape))];
     const materials = [...new Set(activeFrames.map((f) => f.material))];
     return (React.createElement(React.Fragment, null,
-        React.createElement(SectionHeader_1.SectionHeader, { as: "h1", title: "Cat\u00E1logo de arma\u00E7\u00F5es", subtitle: list.length === activeFrames.filter((f) => f.price > 0).length ? `${activeFrames.filter((f) => f.price > 0).length} modelos` : `${list.length} de ${activeFrames.filter((f) => f.price > 0).length} modelos` }),
+        React.createElement("nav", { className: "crumbs", "aria-label": "Voc\u00EA est\u00E1 em" }, React.createElement("button", { type: "button", onClick: () => go('inicio') }, "In\u00EDcio"), React.createElement("span", null, "/"), React.createElement("span", null, "Arma\u00E7\u00F5es")),
+        React.createElement("div", { className: "cat-head" },
+            React.createElement("h1", { className: "sec-title" }, onlyFav ? 'Meus favoritos' : query ? `Arma\u00E7\u00F5es: ${query}` : material !== 'todos' ? `Arma\u00E7\u00F5es em ${material.toLowerCase()}` : shape !== 'todos' ? `Arma\u00E7\u00F5es ${(faceShapes_1.SHAPE_LABEL[shape] || shape).toLowerCase()}` : 'Arma\u00E7\u00F5es de grau'),
+            React.createElement("div", { className: "cat-tools" },
+                React.createElement("span", { className: "muted" }, `${list.length} ${list.length === 1 ? 'produto' : 'produtos'}`),
+                (query || shape !== 'todos' || material !== 'todos' || onlyFav || priceOn) ? React.createElement("button", { type: "button", className: "cat-clear", onClick: clearAll }, "Limpar filtro \u00D7") : null,
+                React.createElement("label", { className: "cat-sort" }, "Ordenar por ",
+                    React.createElement("select", { value: sort, onChange: (e) => setSort(e.target.value) },
+                        React.createElement("option", { value: "relevancia" }, "Mais procurados"),
+                        React.createElement("option", { value: "menor" }, "Menor pre\u00E7o"),
+                        React.createElement("option", { value: "maior" }, "Maior pre\u00E7o"))))),
         activeFrames.length <= 6 ? null : React.createElement("button", { type: "button", className: "btn btn-ghost btn-sm filter-toggle", "aria-expanded": showFilters, onClick: () => setShowFilters(!showFilters) },
             React.createElement(Icon_1.Icon, { name: "sliders", size: 16 }),
             showFilters ? " Fechar filtros" : " Filtrar"),
@@ -6284,7 +6457,7 @@ function Banners({ go, shop }) {
     const pix = (f) => f ? (0, format_1.formatBRL)((0, format_1.pixPrice)(f.price)) : '';
     const sh = by('sh1918-g'), rnt = by('rnt-101-1'), bww = by('bww-premium-040');
     const slides = [
-        sh && T[sh.id] ? { id: 'leveza', cls: 'bn-sand', script: 'Leveza', sub: 'para o seu olhar.', imgs: [T[sh.id]], cta: 'Conheça agora', side: React.createElement(React.Fragment, null, 'Sem aro, quase invisível', React.createElement("br", null), React.createElement("em", null, `${pix(sh)} no Pix`)), act: () => { try { sessionStorage.setItem('noi.q', sh.brand); } catch { } go('catalogo'); } } : null,
+        sh && T[sh.id] ? { id: 'leveza', cls: 'bn-sand', script: 'Leveza', sub: 'para o seu olhar.', imgs: [T[sh.id]], cta: 'Conheça agora', side: React.createElement(React.Fragment, null, 'Sem aro, quase invisível', React.createElement("br", null), React.createElement("em", null, `${pix(sh)} no Pix`)), act: () => require("../components/AppShell").openCatalog(go, { q: sh.brand }) } : null,
         rnt && bww ? { id: 'pix', cls: 'bn-rose', title: 'Sua armação nova com 15% OFF', small: 'Pagando no Pix, em qualquer modelo do site.', chips: ['15% OFF no Pix', 'Até 6x sem juros', 'Retire na loja'], imgs: [T[rnt.id], T[bww.id]], cta: 'Ver armações', note: '*Condições válidas para compras pelo site.', act: () => go('catalogo') } : null,
         { id: 'provador', cls: 'bn-navy', script: 'Prove', sub: 'antes de comprar.', imgs: rnt && T[rnt.id] ? [T[rnt.id]] : [], cta: 'Provar agora', side: React.createElement(React.Fragment, null, 'Veja a armação no seu rosto', React.createElement("br", null), React.createElement("em", null, 'pela câmera do celular')), act: () => go('provador') },
     ].filter(Boolean);
@@ -6324,6 +6497,7 @@ function Home({ go }) {
     const heroImg = hero ? models3d_1.MODEL_THUMBS[hero.id] : null;
     const tryOn = (id) => { selectFrame(id); go('provador'); };
     const brands = [...new Set(shop.map((f) => f.brand))];
+    const BrandTileInner = (b) => { const f = shop.find((x) => x.brand === b); const src = f && models3d_1.MODEL_THUMBS[f.id]; return React.createElement(React.Fragment, null, src ? React.createElement("img", { src: src, alt: "", loading: "lazy" }) : null, React.createElement("span", null, b)); };
     return (React.createElement(React.Fragment, null,
         React.createElement(Banners, { go: go, shop: shop }),
         React.createElement("ul", { className: "seals" },
@@ -6333,7 +6507,7 @@ function Home({ go }) {
             React.createElement("li", null, React.createElement(Icon_1.Icon, { name: "shield", size: 18 }), React.createElement("span", null, React.createElement("b", null, "15% off"), " no Pix"))),
         brands.length > 1 ? React.createElement("section", null,
             React.createElement("div", { className: "sec-head" }, React.createElement("h2", { className: "sec-title" }, "Explore por marcas")),
-            React.createElement("div", { className: "brands" }, brands.map((b) => React.createElement("button", { key: b, type: "button", className: "brand-tile", onClick: () => { try { sessionStorage.setItem('noi.q', b); } catch { } go('catalogo'); } }, b)))) : null,
+            React.createElement("div", { className: "brands" }, brands.map((b) => React.createElement("button", { key: b, type: "button", className: "brand-tile", onClick: () => require("../components/AppShell").openCatalog(go, { q: b }) }, BrandTileInner(b))))) : null,
         shop.length ? React.createElement("section", { className: "showcase" },
             React.createElement("div", { className: "sec-head" },
                 React.createElement("h2", { className: "sec-title" }, "Mais procurados"),
@@ -6341,13 +6515,11 @@ function Home({ go }) {
             React.createElement("div", { className: "grid" }, shop.slice(0, 6).map((f) => React.createElement(FrameCard_1.FrameCard, { key: f.id, frame: f, favorite: favorites.includes(f.id), onToggleFavorite: toggleFavorite, onTry: tryOn })))) : null,
         React.createElement("section", { className: "exam", id: "exame" },
             React.createElement("div", { className: "exam-in" },
-                React.createElement("div", { style: { background: 'var(--primary)', color: '#fff', borderRadius: 6, padding: '40px 32px', display: 'flex', flexDirection: 'column', gap: 6 } },
-                    React.createElement("span", { style: { fontSize: 'clamp(2.4rem,6vw,4rem)', fontWeight: 600, lineHeight: 1 } }, "Exame de vista"),
-                    React.createElement("span", { style: { fontSize: 'clamp(2.4rem,6vw,4rem)', fontWeight: 300, lineHeight: 1 } }, "grátis"),
-                    React.createElement("span", { style: { marginTop: 10, color: '#D9E3EE' } }, "De segunda a sexta \u00B7 Rua Pio X, 1020 \u2013 Salesianos.")),
+                React.createElement("div", { className: "snellen", "aria-hidden": "true" },
+                    [['E', 1], ['F P', 2], ['T O Z', 3], ['L P E D', 4], ['P E C F D', 5], ['E D F C Z P', 6], ['F E L O P Z D', 7]].map(([t, n]) => React.createElement("p", { key: n, style: { fontSize: `${[0, 2.6, 1.85, 1.4, 1.1, .9, .72, .6][n]}rem` } }, t))),
                 React.createElement("div", null,
-                    React.createElement("h2", { className: "sec-title" }, "Cuide da sua visão com a gente"),
-                    React.createElement("p", null, "Faça o exame na loja e já escolha a armação com a receita em mãos. Agende pelo WhatsApp."),
+                    React.createElement("h2", { className: "sec-title" }, "Exame de vista gr\u00E1tis"),
+                    React.createElement("p", null, "De segunda a sexta, na loja da Rua Pio X, 1020 \u2013 Salesianos. Fa\u00E7a o exame e j\u00E1 escolha a arma\u00E7\u00E3o com a receita em m\u00E3os."),
                     React.createElement("ul", null,
                         React.createElement("li", null, "Pressão ocular e fundo de olho"),
                         React.createElement("li", null, "Refração convencional e computadorizada")),
@@ -7633,7 +7805,7 @@ function drawDiagnostics(ctx, points, pose, w, h) {
     ctx.clearRect(0, 0, w, h);
     if (!points)
         return;
-    ctx.font = '12px Jost, Futura, sans-serif';
+    ctx.font = '12px Poppins, Arial, sans-serif';
     for (const [name, p] of Object.entries(points)) {
         const x = (1 - p.x) * w, y = p.y * h;
         ctx.fillStyle = name.startsWith('olho') ? '#19d3c5' : name === 'ponte' ? '#ffd24a' : '#ffffff';
