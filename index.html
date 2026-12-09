@@ -233,6 +233,17 @@ ul, ol { padding: 0; list-style: none; }
 
 
 /* ===== visual de loja (modelo aprovado) ===== */
+.bn-deal { display: flex; flex-direction: column; line-height: 1; color: #5a2a1c; }
+.bn-deal-pre { font-size: 1.15rem; font-weight: 500; }
+.bn-deal-num { font-size: clamp(4.6rem, 9vw, 6.4rem); font-weight: 700; letter-spacing: -.04em; color: #123f6e; display: flex; align-items: flex-start; gap: 2px; margin: 4px 0 0; }
+.bn-deal-num small { font-size: .45em; margin-top: .2em; }
+.bn-deal-num em { font-style: normal; font-size: .3em; font-weight: 700; letter-spacing: .04em; align-self: flex-end; margin: 0 0 .55em 8px; }
+.bn-deal-pos { font-size: 1.25rem; font-weight: 600; }
+.bn-perks { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; border-top: 1px solid rgba(90,42,28,.18); padding-top: 12px; }
+.bn-perks li { display: flex; align-items: center; gap: 8px; font-size: .95rem; color: #4a2a1d; }
+.bn-perks svg { color: #123f6e; flex: none; }
+@media (min-width: 900px) { .bn-slide { padding-left: 72px !important; } }
+
 .sec-title, .display, .h1, .h2, .bn-plain, .mega-t { font-family: var(--font-display); letter-spacing: -.005em; }
 .h3, .price, .pb-pix b, .btn, .bn-btn, .cat-btn, .brand, .frame-card .h3 { font-family: var(--font-body); }
 .sec-title { font-weight: 600; letter-spacing: -.01em; }
@@ -3018,6 +3029,7 @@ const PATHS = {
     camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7a3.5 3.5 0 0 0 0 7',
     upload: 'M12 16V4M7 9l5-5 5 5M4 20h16',
     check: 'M5 12l5 5L20 7',
+    card: 'M3 6h18v12H3zM3 10h18M7 15h4',
     sun: 'M2 11h20M3 11c0 4 1.5 6 4 6s4-2 4-6M13 11c0 4 1.5 6 4 6s4-2 4-6M11 12.5h2',
     lens: 'M3 14c2-6 16-6 18 0M5 14c2.5 2.5 11.5 2.5 14 0',
     search: 'M10.5 18a7.5 7.5 0 1 0 0-15a7.5 7.5 0 0 0 0 15M16 16l5 5',
@@ -6465,7 +6477,7 @@ function Banners({ go, shop }) {
     const sh = by('sh1918-g'), rnt = by('rnt-101-1'), bww = by('bww-premium-040');
     const slides = [
         sh && T[sh.id] ? { id: 'leveza', cls: 'bn-sand', script: 'Leveza', sub: 'para o seu olhar.', imgs: [T[sh.id]], cta: 'Conheça agora', side: React.createElement(React.Fragment, null, 'Sem aro, quase invisível', React.createElement("br", null), React.createElement("em", null, `${pix(sh)} no Pix`)), act: () => require("../components/AppShell").openCatalog(go, { q: sh.brand }) } : null,
-        rnt && bww ? { id: 'pix', cls: 'bn-rose', title: 'Sua armação nova com 15% OFF', small: 'Pagando no Pix, em qualquer modelo do site.', chips: ['15% OFF no Pix', 'Até 6x sem juros', 'Retire na loja'], imgs: [T[rnt.id], T[bww.id]], cta: 'Ver armações', note: '*Condições válidas para compras pelo site.', act: () => go('catalogo') } : null,
+        rnt && bww ? { id: 'pix', cls: 'bn-rose', big: true, chips: [['card', 'ou até 6x sem juros no cartão'], ['store', 'retire na loja em Juazeiro']], imgs: [T[rnt.id], T[bww.id]], cta: 'Ver armações', note: '*Condições válidas para compras pelo site.', act: () => go('catalogo') } : null,
         { id: 'provador', cls: 'bn-navy', script: 'Prove', sub: 'antes de comprar.', imgs: rnt && T[rnt.id] ? [T[rnt.id]] : [], cta: 'Provar agora', side: React.createElement(React.Fragment, null, 'Veja a armação no seu rosto', React.createElement("br", null), React.createElement("em", null, 'pela câmera do celular')), act: () => go('provador') },
     ].filter(Boolean);
     const [i, setI] = (0, react_1.useState)(0);
@@ -6484,9 +6496,11 @@ function Banners({ go, shop }) {
             React.createElement("div", { className: "bn-beams", "aria-hidden": "true" }),
             React.createElement("div", { className: "bn-text" },
                 sl.script ? React.createElement("h2", { className: "bn-title" }, React.createElement("span", { className: "bn-script" }, sl.script), React.createElement("span", { className: "bn-sub" }, sl.sub)) : null,
-                sl.title ? React.createElement("h2", { className: "bn-title bn-plain" }, sl.title) : null,
-                sl.small ? React.createElement("p", { className: "bn-small" }, sl.small) : null,
-                sl.chips ? React.createElement("ul", { className: "bn-chips" }, sl.chips.map((c) => React.createElement("li", { key: c }, c))) : null),
+                sl.big ? React.createElement("h2", { className: "bn-deal" },
+                    React.createElement("span", { className: "bn-deal-pre" }, "Sua armação com"),
+                    React.createElement("span", { className: "bn-deal-num" }, "15", React.createElement("small", null, "%"), React.createElement("em", null, "OFF")),
+                    React.createElement("span", { className: "bn-deal-pos" }, "pagando no Pix")) : null,
+                sl.chips ? React.createElement("ul", { className: "bn-perks" }, sl.chips.map(([ic, t]) => React.createElement("li", { key: t }, React.createElement(Icon_1.Icon, { name: ic, size: 18 }), t))) : null),
             React.createElement("div", { className: `bn-imgs n${sl.imgs.length}`, "aria-hidden": "true" }, sl.imgs.map((src, n) => React.createElement("img", { key: n, src: src, alt: "", draggable: false }))),
             React.createElement("div", { className: "bn-cta" },
                 React.createElement("button", { type: "button", className: "bn-btn", tabIndex: k === i ? 0 : -1, onClick: sl.act }, sl.cta),
