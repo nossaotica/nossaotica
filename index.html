@@ -1076,6 +1076,28 @@ details.tips[open] summary { margin-bottom: 8px; }
 .cad-mais .cad-dados { margin-top: 10px; }
 .cad-go { min-height: 52px; font-size: 1rem; }
 .cad-drop .busy { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--petrol); }
+
+.frame-card-media{position:relative}
+.fc-fotos{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:999px;border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.92);color:#1d1d1f;font:600 12.5px/1 inherit;font-family:inherit;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.fc-fotos:hover{background:#fff}
+.gal{position:fixed;inset:0;z-index:1000;background:rgba(12,12,14,.72);display:flex;align-items:center;justify-content:center;padding:16px;animation:galIn .18s ease-out}
+@keyframes galIn{from{opacity:0}to{opacity:1}}
+.gal-box{background:#fff;border-radius:16px;width:min(760px,100%);max-height:100%;overflow:auto;padding:16px 16px 18px;display:flex;flex-direction:column;gap:12px}
+.gal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.gal-top .h3{margin:2px 0 0}
+.gal-x{border:0;background:#f2f2f4;width:36px;height:36px;border-radius:50%;font-size:24px;line-height:1;cursor:pointer;color:#333;flex:none}
+.gal-main{position:relative;aspect-ratio:4/3;max-height:58vh;width:100%;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden;border:1px solid #eee}
+.gal-main img{width:100%;height:100%;object-fit:contain;display:block}
+.gal-nav{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.18);font-size:28px;line-height:1;cursor:pointer;color:#222}
+.gal-prev{left:10px}.gal-next{right:10px}
+.gal-count{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:4px 9px;border-radius:999px}
+.gal-tag{position:absolute;left:10px;bottom:10px;background:rgba(255,255,255,.92);color:#333;font-size:12px;padding:4px 9px;border-radius:999px}
+.gal-thumbs{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.gal-thumbs button{flex:none;width:84px;aspect-ratio:4/3;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;background:#fff;cursor:pointer;opacity:.75}
+.gal-thumbs button.is-on{border-color:#1d1d1f;opacity:1}
+.gal-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.gal-try{align-self:stretch}
+@media (max-width:560px){.gal{padding:0;align-items:flex-end}.gal-box{border-radius:16px 16px 0 0;padding:14px}.gal-nav{width:36px;height:36px;font-size:24px}.gal-thumbs button{width:68px}}
 </style>
 </head>
   <body>
@@ -2156,14 +2178,57 @@ function PriceBlock({ price, compact }) {
         React.createElement("p", { className: "pb-full" }, `${(0, format_1.formatBRL)(price)} no cart\u00E3o`));
 }
 exports.PriceBlock = PriceBlock;
+/** Fotos reais extras de cada armação (tiradas na loja), em img/armacoes/galeria/<id>-N.jpg. */
+const GALERIA = {"aviador-dourado": 4, "latitude-isa15007": 3, "bamam-redondo-preto": 3, "bamam-retangular-cinza": 3, "flex-metal-retangular": 3, "latitude-meio-aro-preto": 3, "latitude-premium-retangular": 3, "latitude-acetato-preto": 2, "wayfarer-preto": 3, "esportivo-mascara": 2, "latitude-meio-aro-grafite": 4, "designers-meio-aro-azul": 3, "flex-retangular-preto": 3, "flex-gold-fx0001": 4, "flex-redondo-metal": 2, "esportivo-meio-aro": 2, "flex-gold-fx2321": 5};
+function fotosDe(frame) {
+    const n = GALERIA[frame.id] || 0;
+    const lista = [];
+    if (frame.imageUrl) lista.push(frame.imageUrl);
+    for (let i = 1; i <= n; i++) lista.push(`img/armacoes/galeria/${frame.id}-${i}.jpg`);
+    return lista;
+}
+exports.fotosDe = fotosDe;
+function Galeria({ frame, onClose }) {
+    const fotos = fotosDe(frame);
+    const [i, setI] = React.useState(0);
+    const ir = (d) => setI((v) => (v + d + fotos.length) % fotos.length);
+    React.useEffect(() => {
+        const k = (e) => { if (e.key === 'Escape') onClose(); else if (e.key === 'ArrowRight') ir(1); else if (e.key === 'ArrowLeft') ir(-1); };
+        window.addEventListener('keydown', k);
+        const ov = document.body.style.overflow; document.body.style.overflow = 'hidden';
+        return () => { window.removeEventListener('keydown', k); document.body.style.overflow = ov; };
+    }, []);
+    const toque = React.useRef(null);
+    return React.createElement("div", { className: "gal", role: "dialog", "aria-modal": true, "aria-label": `Fotos de ${frame.brand} ${frame.model}`, onClick: onClose },
+        React.createElement("div", { className: "gal-box", onClick: (e) => e.stopPropagation() },
+            React.createElement("div", { className: "gal-top" },
+                React.createElement("div", null,
+                    React.createElement("p", { className: "brand" }, frame.brand),
+                    React.createElement("h3", { className: "h3" }, frame.model)),
+                React.createElement("button", { type: "button", className: "gal-x", "aria-label": "Fechar", onClick: onClose }, "\u00D7")),
+            React.createElement("div", { className: "gal-main", onTouchStart: (e) => { toque.current = e.touches[0].clientX; }, onTouchEnd: (e) => { const d = e.changedTouches[0].clientX - (toque.current ?? 0); if (Math.abs(d) > 40) ir(d < 0 ? 1 : -1); } },
+                React.createElement("img", { key: fotos[i], src: fotos[i], alt: `${frame.brand} ${frame.model}, foto ${i + 1} de ${fotos.length}` }),
+                fotos.length > 1 ? React.createElement("button", { type: "button", className: "gal-nav gal-prev", "aria-label": "Foto anterior", onClick: () => ir(-1) }, "\u2039") : null,
+                fotos.length > 1 ? React.createElement("button", { type: "button", className: "gal-nav gal-next", "aria-label": "Pr\u00F3xima foto", onClick: () => ir(1) }, "\u203A") : null,
+                React.createElement("span", { className: "gal-count" }, `${i + 1} / ${fotos.length}`),
+                i > 0 ? React.createElement("span", { className: "gal-tag" }, "Foto real na loja") : null),
+            React.createElement("div", { className: "gal-thumbs" }, fotos.map((f, j) => React.createElement("button", { key: f, type: "button", className: j === i ? 'is-on' : '', "aria-label": `Ver foto ${j + 1}`, onClick: () => setI(j) },
+                React.createElement("img", { src: f, alt: "", loading: "lazy" })))),
+            React.createElement("button", { type: "button", className: "btn btn-primary gal-try", onClick: () => { onClose(); frame.__try && frame.__try(); } }, "Provar no rosto")));
+}
 /** Card de vitrine: foto grande, marca, modelo, cor, preço e "Provar no rosto". Medidas ficam no provador. */
 function FrameCard({ frame, favorite, onToggleFavorite, onTry }) {
     const stock = (0, format_1.stockStatus)(frame);
+    const [gal, setGal] = React.useState(false);
+    const nFotos = fotosDe(frame).length;
     return (React.createElement("article", { className: "card frame-card" },
         React.createElement("div", { className: "frame-card-media" },
             React.createElement("div", { onClick: () => onTry(frame.id), role: "presentation" }, React.createElement(FrameThumb_1.FrameThumb, { frame: frame })),
             React.createElement("button", { type: "button", className: `icon-btn fav ${favorite ? 'is-on' : ''}`, "aria-pressed": favorite, "aria-label": favorite ? `Remover ${frame.model} dos favoritos` : `Favoritar ${frame.model}`, onClick: () => onToggleFavorite(frame.id) },
-                React.createElement(Icon_1.Icon, { name: "heart", size: 18 }))),
+                React.createElement(Icon_1.Icon, { name: "heart", size: 18 })),
+            nFotos > 1 ? React.createElement("button", { type: "button", className: "fc-fotos", onClick: () => setGal(true), "aria-label": `Ver ${nFotos} fotos de ${frame.model}` },
+                React.createElement(Icon_1.Icon, { name: "camera", size: 15 }), ` ${nFotos} fotos`) : null),
+        gal ? React.createElement(Galeria, { frame: Object.assign({}, frame, { __try: () => onTry(frame.id) }), onClose: () => setGal(false) }) : null,
         React.createElement("div", { className: "frame-card-body" },
             React.createElement("p", { className: "brand" }, frame.brand),
             React.createElement("h3", { className: "h3" }, frame.model),
