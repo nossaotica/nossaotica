@@ -1416,17 +1416,23 @@ function CategoryBar({ onNavigate, route }) {
     const [open, setOpen] = React.useState(null);
     const shop = activeFrames.filter((f) => f.price > 0);
     const uniq = (k) => [...new Set(shop.map((f) => f[k]).filter(Boolean))];
+    const tipoF = (f) => f.tipo === 'sol' ? 'sol' : (f.tipo === 'esportivo' || /esportivo/i.test(f.model || '')) ? 'esportivo' : 'grau';
+    const grauF = shop.filter((f) => tipoF(f) === 'grau');
+    const solF = shop.filter((f) => tipoF(f) === 'sol');
+    const espF = shop.filter((f) => tipoF(f) === 'esportivo');
+    const famDe = (b) => String(b || '').replace(/\s+(premium|eyewear|gold)$/i, '').trim();
     const LBL = { retangular: 'Retangular', redondo: 'Redondo', quadrado: 'Quadrado', gatinho: 'Gatinho', aviador: 'Aviador', oval: 'Oval', hexagonal: 'Hexagonal' };
     const cat = (filtro) => () => { setOpen(null); openCatalog(onNavigate, filtro); };
     const wa = (t) => () => { setOpen(null); window.open(waMsg(t), '_blank', 'noopener'); };
     const MENUS = [
         { id: 'armacoes', icon: 'glasses', label: 'Arma\u00E7\u00F5es', cols: [
-            { t: 'Marcas', items: [{ l: 'Todas as marcas', a: cat({}), strong: true }, ...(() => { const fam = {}; shop.forEach((f) => { const b = String(f.brand || '').replace(/\s+(premium|eyewear|gold)$/i, '').trim(); if (b) fam[b] = (fam[b] || 0) + 1; }); return Object.keys(fam).sort((x, y) => fam[y] - fam[x] || x.localeCompare(y)).map((b) => ({ l: b, a: cat({ q: b }) })); })()] },
-            { t: 'Material', items: uniq('material').map((m) => ({ l: m, a: cat({ material: m }) })) },
-            { t: 'Formato', items: [...uniq('shape').map((sh) => ({ l: LBL[sh] || sh, a: cat({ shape: sh }) })), ...(shop.some((f) => f.rim === 'sem-aro') ? [{ l: 'Sem aro', a: cat({ q: 'sem aro' }) }] : [])] },
+            { t: 'Marcas', items: [{ l: 'Todas as marcas', a: cat({ tipo: 'grau' }), strong: true }, ...(() => { const fam = {}; grauF.forEach((f) => { const b = String(f.brand || '').replace(/\s+(premium|eyewear|gold)$/i, '').trim(); if (b) fam[b] = (fam[b] || 0) + 1; }); return Object.keys(fam).sort((x, y) => fam[y] - fam[x] || x.localeCompare(y)).map((b) => ({ l: b, a: cat({ q: b, tipo: 'grau' }) })); })()] },
+            { t: 'Material', items: [...new Set(grauF.map((f) => f.material).filter(Boolean))].map((m) => ({ l: m, a: cat({ material: m, tipo: 'grau' }) })) },
+            { t: 'Formato', items: [...[...new Set(grauF.map((f) => f.shape).filter(Boolean))].map((sh) => ({ l: LBL[sh] || sh, a: cat({ shape: sh, tipo: 'grau' }) })), ...(grauF.some((f) => f.rim === 'sem-aro') ? [{ l: 'Sem aro', a: cat({ q: 'sem aro', tipo: 'grau' }) }] : [])] },
             ], promo: { img: 'img/modelo-loja.webp', t: 'Prove no rosto', s: 'Veja a arma\u00E7\u00E3o em voc\u00EA pela c\u00E2mera do celular.', b: 'Abrir o provador', a: () => { setOpen(null); onNavigate('provador'); } } },
         { id: 'sol', icon: 'sun', label: '\u00D3culos de Sol', cols: [
-            { t: 'Na loja', items: [{ l: 'Ver modelos pelo WhatsApp', a: wa('Olá! Quero ver os modelos de óculos de sol que vocês têm.') }, { l: '\u00D3culos de sol com grau', a: wa('Olá! Quero orçamento de óculos de sol com grau.') }, { l: 'Clip-on para arma\u00E7\u00E3o', a: wa('Olá! Vocês têm clip-on de sol?') }] },
+            ...(solF.length || espF.length ? [{ t: 'No site', items: [...(solF.length ? [{ l: `Todos os \u00F3culos de sol (${solF.length})`, a: cat({ tipo: 'sol' }), strong: true }] : []), ...[...new Set(solF.map((f) => famDe(f.brand)).filter(Boolean))].map((b) => ({ l: b, a: cat({ q: b, tipo: 'sol' }) })), ...(espF.length ? [{ l: `Esportivos (${espF.length})`, a: cat({ tipo: 'esportivo' }) }] : [])] }] : []),
+            { t: 'Na loja', items: [{ l: 'Ver mais modelos pelo WhatsApp', a: wa('Olá! Quero ver os modelos de óculos de sol que vocês têm.') }, { l: '\u00D3culos de sol com grau', a: wa('Olá! Quero orçamento de óculos de sol com grau.') }, { l: 'Clip-on para arma\u00E7\u00E3o', a: wa('Olá! Vocês têm clip-on de sol?') }] },
             { t: 'Visite a loja', items: [{ l: 'Rua Pio X, 1020 \u2013 Salesianos', a: () => { setOpen(null); window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rua Pio X, 1020, Salesianos, Juazeiro do Norte - CE'), '_blank', 'noopener'); } }, { l: 'Como chegar', a: () => { setOpen(null); window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rua Pio X, 1020, Salesianos, Juazeiro do Norte - CE'), '_blank', 'noopener'); }, strong: true }] },
             ] },
         { id: 'grau', icon: 'rx', label: 'Lentes de Grau', cols: [
@@ -6949,19 +6955,22 @@ const SectionHeader_1 = require("../components/SectionHeader");
 const faceShapes_1 = require("../data/faceShapes");
 const format_1 = require("../lib/format");
 const AppState_1 = require("../state/AppState");
+function tipoDe(f) { return f.tipo === 'sol' ? 'sol' : (f.tipo === 'esportivo' || /esportivo/i.test(f.model || '')) ? 'esportivo' : 'grau'; }
+exports.tipoDe = tipoDe;
 function Catalog({ go }) {
     const { activeFrames, favorites, toggleFavorite, selectFrame, labFrames, labEnabled, backend } = (0, AppState_1.useApp)();
     const [query, setQuery] = (0, react_1.useState)('');
     const [shape, setShape] = (0, react_1.useState)('todos');
     const [material, setMaterial] = (0, react_1.useState)('todos');
     const [onlyFav, setOnlyFav] = (0, react_1.useState)(false);
+    const [tipo, setTipo] = (0, react_1.useState)('todos');
     const [sort, setSort] = (0, react_1.useState)('relevancia');
     (0, react_1.useEffect)(() => {
         const apply = () => {
             let f = null;
             try { f = JSON.parse(sessionStorage.getItem('noi.filtro') || 'null'); sessionStorage.removeItem('noi.filtro'); } catch { }
             if (!f) return;
-            setQuery(f.q || ''); setShape(f.shape || 'todos'); setMaterial(f.material || 'todos'); setOnlyFav(Boolean(f.fav)); setPriceMin(null); setPriceMax(null);
+            setQuery(f.q || ''); setShape(f.shape || 'todos'); setMaterial(f.material || 'todos'); setOnlyFav(Boolean(f.fav)); setTipo(f.tipo || 'todos'); setPriceMin(null); setPriceMax(null);
             try { window.scrollTo(0, 0); } catch { }
         };
         apply();
@@ -7005,12 +7014,13 @@ function Catalog({ go }) {
         setShape('todos');
         setMaterial('todos');
         setOnlyFav(false);
+        setTipo('todos');
         setPriceMin(null);
         setPriceMax(null);
     };
     const list = (0, react_1.useMemo)(() => {
         const q = query.trim().toLowerCase();
-        const out = activeFrames.filter((f) => f.price > 0 && (shape === 'todos' || f.shape === shape) &&
+        const out = activeFrames.filter((f) => f.price > 0 && (tipo === 'todos' || tipoDe(f) === tipo) && (shape === 'todos' || f.shape === shape) &&
             (material === 'todos' || f.material === material) &&
             (!(f.price > 0) || !priceOn || (f.price >= pMin && f.price <= pMax)) &&
             (!onlyFav || favorites.includes(f.id)) &&
@@ -7020,16 +7030,16 @@ function Catalog({ go }) {
         if (sort === 'maior')
             out.sort((a, b) => b.price - a.price);
         return out;
-    }, [activeFrames, query, shape, material, onlyFav, sort, favorites, pMin, pMax]);
+    }, [activeFrames, query, shape, material, onlyFav, sort, favorites, pMin, pMax, tipo]);
     const shapes = [...new Set(activeFrames.map((f) => f.shape))];
     const materials = [...new Set(activeFrames.map((f) => f.material))];
     return (React.createElement(React.Fragment, null,
-        React.createElement("nav", { className: "crumbs", "aria-label": "Voc\u00EA est\u00E1 em" }, React.createElement("button", { type: "button", onClick: () => go('inicio') }, "In\u00EDcio"), React.createElement("span", null, "/"), React.createElement("span", null, "Arma\u00E7\u00F5es")),
+        React.createElement("nav", { className: "crumbs", "aria-label": "Voc\u00EA est\u00E1 em" }, React.createElement("button", { type: "button", onClick: () => go('inicio') }, "In\u00EDcio"), React.createElement("span", null, "/"), React.createElement("span", null, tipo === 'sol' ? "\u00D3culos de sol" : tipo === 'esportivo' ? "Esportivos" : "Arma\u00E7\u00F5es")),
         React.createElement("div", { className: "cat-head" },
-            React.createElement("h1", { className: "sec-title" }, onlyFav ? 'Meus favoritos' : query ? `Arma\u00E7\u00F5es: ${query}` : material !== 'todos' ? `Arma\u00E7\u00F5es em ${material.toLowerCase()}` : shape !== 'todos' ? `Arma\u00E7\u00F5es ${(faceShapes_1.SHAPE_LABEL[shape] || shape).toLowerCase()}` : 'Arma\u00E7\u00F5es de grau'),
+            React.createElement("h1", { className: "sec-title" }, onlyFav ? 'Meus favoritos' : tipo === 'sol' ? (query ? `\u00D3culos de sol: ${query}` : '\u00D3culos de sol') : tipo === 'esportivo' ? '\u00D3culos esportivos' : query ? `Arma\u00E7\u00F5es: ${query}` : material !== 'todos' ? `Arma\u00E7\u00F5es em ${material.toLowerCase()}` : shape !== 'todos' ? `Arma\u00E7\u00F5es ${(faceShapes_1.SHAPE_LABEL[shape] || shape).toLowerCase()}` : tipo === 'grau' ? 'Arma\u00E7\u00F5es de grau' : 'Todos os modelos'),
             React.createElement("div", { className: "cat-tools" },
                 React.createElement("span", { className: "muted" }, `${list.length} ${list.length === 1 ? 'produto' : 'produtos'}`),
-                (query || shape !== 'todos' || material !== 'todos' || onlyFav || priceOn) ? React.createElement("button", { type: "button", className: "cat-clear", onClick: clearAll }, "Limpar filtro \u00D7") : null,
+                (query || shape !== 'todos' || material !== 'todos' || onlyFav || priceOn || tipo !== 'todos') ? React.createElement("button", { type: "button", className: "cat-clear", onClick: clearAll }, "Limpar filtro \u00D7") : null,
                 React.createElement("label", { className: "cat-sort" }, "Ordenar por ",
                     React.createElement("select", { value: sort, onChange: (e) => setSort(e.target.value) },
                         React.createElement("option", { value: "relevancia" }, "Mais procurados"),
