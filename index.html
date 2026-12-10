@@ -1044,6 +1044,11 @@ details.tips[open] summary { margin-bottom: 8px; }
 .face-size .fs-bar { position: relative; height: 6px; margin: 10px 0 4px; border-radius: 3px; background: linear-gradient(90deg, #f1d3b5 0%, #cfe8d6 35%, #cfe8d6 65%, #f1d3b5 100%); }
 .face-size .fs-mark { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #1d1d1f; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .4s ease; }
 .face-size .fs-scale { display: flex; justify-content: space-between; font-size: 11px; color: #8a8a8a; }
+
+/* registro de acessos */
+.acc-alert { background: #fdecea; color: #8a1c12; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; font-weight: 600; }
+.acc-table tr.acc-bad td { background: #fdecea; }
+.acc-table tr.acc-warn td { background: #fff7e0; }
 </style>
 </head>
   <body>
@@ -1107,7 +1112,23 @@ function TeamLogin({ go }) {
         }
         setBusy(false);
     };
-    const leave = () => void backend_1.signOut().then(() => { window.location.hash = 'inicio'; });
+    const leave = () => void backend_1.logAcesso(tenant, 'saiu').then(() => backend_1.signOut()).then(() => { window.location.hash = 'inicio'; });
+    // registro de acessos: uma vez por sessão do navegador ("login" quando acabou de digitar a senha)
+    const sid = session && session.user ? session.user.id : null;
+    React.useEffect(() => {
+        if (!sid || !backend.role || !tenant.uuid)
+            return;
+        let agora = false, k = 'noi-acesso-' + sid;
+        try {
+            agora = window.sessionStorage.getItem('noi-login-agora') === '1';
+            window.sessionStorage.removeItem('noi-login-agora');
+            if (!agora && window.sessionStorage.getItem(k))
+                return;
+            window.sessionStorage.setItem(k, '1');
+        }
+        catch (e) { /* sem armazenamento: registra mesmo assim */ }
+        void backend_1.logAcesso(tenant, agora ? 'login' : 'abriu_painel');
+    }, [sid, backend.role, tenant.uuid]);
     if (session && mode !== 'nova-senha') {
         if (backend.status === 'erro')
             return React.createElement("div", { className: "card login-card" },
@@ -1132,7 +1153,18 @@ function TeamLogin({ go }) {
         if (busy)
             return;
         if (mode === 'entrar')
-            void run(() => backend_1.signIn(email.trim(), pw));
+            void run(async () => {
+                try { window.sessionStorage.setItem('noi-login-agora', '1'); } catch (e) { /* segue */ }
+                try {
+                    await backend_1.signIn(email.trim(), pw);
+                }
+                catch (e) {
+                    try { window.sessionStorage.removeItem('noi-login-agora'); } catch (er) { /* segue */ }
+                    if (e && e.status && e.status !== 429 && e.status < 500)
+                        void backend_1.logAcesso(tenant, 'senha_errada', email.trim());
+                    throw e;
+                }
+            });
         else if (mode === 'esqueci')
             void run(async () => { await backend_1.recoverPassword(email.trim()); setMsg('Se o e-mail estiver cadastrado, enviamos um link para criar uma nova senha.'); });
         else
@@ -5775,6 +5807,9 @@ exports.loadResumo = async (tenant) => {
     ]);
     return { vendasMes: pagos.reduce((s, o) => s + Number(o.valor), 0), pedidosMes: pagos.length, pendentes: pend.length, clientes: cli.length, clientesMes: cli.filter((c) => c.created_at >= ini).length };
 };
+/** Registro de acessos ao painel (login, painel aberto, senha errada, saída). Nunca atrapalha o uso: erros são ignorados. */
+exports.logAcesso = (tenant, evento, email) => tenant && tenant.uuid ? fn('acesso', { tenant: tenant.uuid, evento, email }).catch(() => { }) : Promise.resolve();
+exports.loadAcessos = (tenant) => rest(`admin_acessos?tenant_id=eq.${tenant.uuid}&select=id,email,evento,ip,dispositivo,created_at&order=created_at.desc&limit=200`);
 exports.loadClientes = (tenant) => rest(`clientes?tenant_id=eq.${tenant.uuid}&select=id,nome,whatsapp,email,cpf,nascimento,cidade,cupom,cupom_usado_em,created_at&order=created_at.desc&limit=1000`);
 exports.loadOrders = (tenant) => rest(`orders?tenant_id=eq.${tenant.uuid}&select=id,frame_nome,tipo,valor,desconto_cadastro,cliente_nome,cliente_telefone,status,invoice_url,created_at,pago_em,expira_em&order=created_at.desc&limit=100`);
 exports.countConsultas = async (tenant) => {
@@ -6033,6 +6068,67 @@ function SalesSection() {
                 })))))));
 }
 /** Clientes do cadastro com desconto (tabela "clientes" no Supabase). */
+const EVENTO_TXT = { login: 'Entrou com senha', abriu_painel: 'Abriu o painel', senha_errada: 'Senha errada', saiu: 'Saiu' };
+/** Registro de acessos ao painel: quem entrou, quando, de qual aparelho e IP. Marca o que foge do normal. */
+function AcessosSection() {
+    const { tenant } = (0, AppState_1.useApp)();
+    const [rows, setRows] = React.useState(null);
+    const [err, setErr] = React.useState('');
+    const [so, setSo] = React.useState('todos');
+    const load = React.useCallback(() => { setErr(''); backend_1.loadAcessos(tenant).then(setRows).catch((e) => setErr(e.message)); }, [tenant.uuid]);
+    React.useEffect(() => { load(); }, [load]);
+    const all = rows || [];
+    // aparelho novo: primeira vez que esse e-mail aparece nesse aparelho/IP dentro do registro
+    const vistos = new Set();
+    const novo = new Set();
+    [...all].reverse().forEach((r) => {
+        if (r.evento === 'senha_errada')
+            return;
+        const k = (r.email || '') + '|' + (r.dispositivo || '') + '|' + (r.ip || '');
+        if (!vistos.has(k)) {
+            if (vistos.size)
+                novo.add(r.id);
+            vistos.add(k);
+        }
+    });
+    const foraHora = (d) => { const h = d.getHours(), dia = d.getDay(); return dia === 0 || h < 7 || h >= 20; };
+    const alerta = (r) => r.evento === 'senha_errada' || novo.has(r.id) || foraHora(new Date(r.created_at));
+    const dia = 24 * 3600 * 1000;
+    const erradas24 = all.filter((r) => r.evento === 'senha_errada' && Date.now() - new Date(r.created_at).getTime() < dia).length;
+    const list = all.filter((r) => so === 'todos' || (so === 'alertas' ? alerta(r) : r.evento === 'senha_errada'));
+    const fmt = (iso) => { const d = new Date(iso); return d.toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' }) + ' · ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+    return React.createElement("section", { className: "block", id: "adm-acessos" },
+        React.createElement(SectionHeader_1.SectionHeader, { title: "Registro de acessos", subtitle: "Cada entrada no painel fica registrada com data, hora, aparelho e IP. Confira se reconhece todos." }),
+        React.createElement("div", { className: "card block" },
+            erradas24 >= 3 ? React.createElement("p", { className: "acc-alert", role: "alert" }, `Atenção: ${erradas24} tentativas de senha errada nas últimas 24 horas. Se não foi alguém da equipe, troque a senha.`) : null,
+            React.createElement("div", { className: "adm-tools" },
+                React.createElement("label", { className: "field", style: { maxWidth: 240 } },
+                    React.createElement("span", null, "Mostrar"),
+                    React.createElement("select", { value: so, onChange: (e) => setSo(e.target.value) },
+                        React.createElement("option", { value: "todos" }, "Todos os acessos"),
+                        React.createElement("option", { value: "alertas" }, "S\u00F3 os que merecem aten\u00E7\u00E3o"),
+                        React.createElement("option", { value: "erradas" }, "S\u00F3 senhas erradas"))),
+                React.createElement("button", { type: "button", className: "btn btn-ghost btn-sm", onClick: load }, React.createElement(Icon_1.Icon, { name: "refresh", size: 14 }), " Atualizar")),
+            err ? React.createElement("p", { className: "error" }, err) : null,
+            rows === null ? (err ? null : React.createElement("p", { className: "muted small" }, "Carregando\u2026")) : list.length === 0 ? React.createElement("p", { className: "muted small" }, all.length ? "Nada nesse filtro." : "Nenhum acesso registrado ainda. O pr\u00F3ximo login j\u00E1 aparece aqui.") :
+                React.createElement("div", { className: "adm-table-wrap" }, React.createElement("table", { className: "adm-table acc-table" },
+                    React.createElement("thead", null, React.createElement("tr", null, ["Quando", "Quem", "O que aconteceu", "Aparelho", "IP", "Aten\u00E7\u00E3o"].map((h) => React.createElement("th", { key: h, scope: "col" }, h)))),
+                    React.createElement("tbody", null, list.map((r) => {
+                        const d = new Date(r.created_at);
+                        const tags = [];
+                        if (r.evento === 'senha_errada') tags.push('senha errada');
+                        if (novo.has(r.id)) tags.push('aparelho ou rede nova');
+                        if (foraHora(d)) tags.push('fora do hor\u00E1rio');
+                        return React.createElement("tr", { key: r.id, className: r.evento === 'senha_errada' ? 'acc-bad' : tags.length ? 'acc-warn' : '' },
+                            React.createElement("td", { style: { whiteSpace: 'nowrap' } }, fmt(r.created_at)),
+                            React.createElement("td", null, r.email || '\u2014'),
+                            React.createElement("td", null, EVENTO_TXT[r.evento] || r.evento),
+                            React.createElement("td", null, r.dispositivo || '\u2014'),
+                            React.createElement("td", { style: { whiteSpace: 'nowrap' } }, r.ip || '\u2014'),
+                            React.createElement("td", null, tags.length ? tags.join(' \u00B7 ') : 'ok'));
+                    })))),
+            React.createElement("p", { className: "muted small", style: { marginTop: 10 } }, "Fora do hor\u00E1rio = domingo ou antes das 7h e depois das 20h. Viu um acesso que n\u00E3o reconhece? Troque a senha em \u201CEsqueci a senha\u201D e avise a equipe.")));
+}
 function ClientesSection() {
     const { tenant } = (0, AppState_1.useApp)();
     const [rows, setRows] = React.useState(null);
@@ -6392,7 +6488,7 @@ function Admin({ go }) {
                 React.createElement("span", null, "Provas hoje"),
                 React.createElement("b", null, "27"),
                 React.createElement("small", null, "n\u00FAmero fict\u00EDcio")))),
-        online ? React.createElement("nav", { className: "adm-nav", "aria-label": "Ir para" }, [["adm-pedidos", "Pedidos"], ["adm-clientes", "Clientes"], ["adm-estoque", "Estoque e pre\u00E7os"]].map(([id, l]) => React.createElement("button", { key: id, type: "button", onClick: () => irPara(id) }, l))) : null,
+        online ? React.createElement("nav", { className: "adm-nav", "aria-label": "Ir para" }, [["adm-pedidos", "Pedidos"], ["adm-clientes", "Clientes"], ["adm-estoque", "Estoque e pre\u00E7os"], ["adm-acessos", "Acessos"]].map(([id, l]) => React.createElement("button", { key: id, type: "button", onClick: () => irPara(id) }, l))) : null,
         React.createElement("section", { className: "block", id: "adm-estoque" },
             React.createElement(SectionHeader_1.SectionHeader, { title: "Estoque", subtitle: "Ajuste as quantidades e ative ou oculte modelos do cat\u00E1logo.", right: online ? React.createElement(Pill_1.Pill, { tone: "ok" }, "Salvo no banco") : React.createElement(Pill_1.SimBadge, null, "Some ao recarregar") }),
             backend.syncError ? React.createElement("p", { className: "error", role: "alert" }, backend.syncError) : null,
@@ -6483,6 +6579,7 @@ function Admin({ go }) {
                     React.createElement(Pill_1.SimBadge, null, "Em projeto")))),
         online ? React.createElement(SalesSection, null) : React.createElement(OfflineSalesSection, null),
         online ? React.createElement(ClientesSection, null) : null,
+        online ? React.createElement(AcessosSection, null) : null,
         online && backend.role === 'dono' ? React.createElement(SubscriptionSection, null) : null,
         React.createElement(LiveTestAdmin, { go: go }),
         online ? null : React.createElement("section", { className: "block" },
