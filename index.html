@@ -998,6 +998,40 @@ details.tips[open] summary { margin-bottom: 8px; }
 .adm-nav { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 5; background: #fff; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .adm-nav button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: .85rem; color: var(--petrol); }
 .adm-wa { white-space: nowrap; text-decoration: none; }
+
+/* consultoria */
+.cs-hero { display: grid; gap: 20px; align-items: center; background: linear-gradient(110deg, #f3e3d6, #f7ece3 55%, #e9cfae); border-radius: 14px; overflow: hidden; }
+.cs-hero-txt { padding: 26px 22px; }
+.cs-hero-txt p { margin-top: 10px; color: #4a2a1d; max-width: 52ch; line-height: 1.6; }
+.cs-hero-img { display: none; }
+@media (min-width: 900px) { .cs-hero { grid-template-columns: 1.3fr 1fr; } .cs-hero-txt { padding: 34px 40px; } .cs-hero-img { display: block; width: 100%; height: 300px; object-fit: cover; object-position: center 22%; } }
+.cs-steps { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 16px; }
+.cs-steps li { display: flex; align-items: center; gap: 8px; font-weight: 600; color: #123f6e; font-size: .92rem; }
+.cs-steps b, .cs-q b, .cs-n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #123f6e; color: #fff; font-size: .8rem; font-weight: 700; margin-right: 8px; flex: none; }
+.cs-steps b { margin-right: 0; }
+.cs-q { display: flex; align-items: center; }
+.cs-sum { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.cs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cs-chips span { background: var(--surface-2); border-radius: 999px; padding: 4px 12px; font-size: .85rem; font-weight: 500; }
+.cs-summary { font-size: 1.02rem; line-height: 1.6; color: #2a3340; }
+.cs-picks { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+.cs-pick { position: relative; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.cs-pick.is-top { border: 2px solid var(--turq); }
+.cs-badge { position: absolute; top: -11px; left: 12px; background: var(--turq-ink); color: #fff; font-size: .72rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; z-index: 1; }
+.cs-pick-img { border: 0; padding: 0; background: none; cursor: pointer; }
+.cs-pick-body { display: flex; flex-direction: column; gap: 4px; }
+.cs-why { margin-top: 8px; font-weight: 600; font-size: .85rem; color: var(--petrol); }
+.cs-pick .ticks li::before { margin-top: .55em; }
+.cs-try { margin-top: 10px; width: 100%; }
+.cs-ctas { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.cs-cta { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 16px; text-align: left; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--fg); cursor: pointer; font: inherit; }
+.cs-cta b { color: var(--petrol); font-size: 1.05rem; }
+.cs-cta span { color: var(--muted); font-size: .88rem; }
+.cs-cta-deal { background: #123f6e; border-color: #123f6e; }
+.cs-cta-deal b { color: #fff; font-size: 1.4rem; } .cs-cta-deal span { color: #d9e3ee; }
+.cs-tips summary { cursor: pointer; }
+.cs-tips .advice-sec { margin-top: 14px; }
+@media (max-width: 899px) { .cs-picks { grid-template-columns: 1fr; } }
 </style>
 </head>
   <body>
@@ -6709,10 +6743,18 @@ function Consult({ go }) {
         catch (e) { /* sem rolagem */ } }, 50);
     };
     return (React.createElement(React.Fragment, null,
-        React.createElement(SectionHeader_1.SectionHeader, { as: "h1", title: "Consultoria de estilo", subtitle: "4 perguntas rápidas. Veja o que combina com você.", right: null }),
+        React.createElement("section", { className: "cs-hero" },
+            React.createElement("div", { className: "cs-hero-txt" },
+                React.createElement("h1", { className: "sec-title" }, "Qual arma\u00E7\u00E3o combina com voc\u00EA?"),
+                React.createElement("p", null, "Responda 4 perguntas r\u00E1pidas e veja as arma\u00E7\u00F5es do nosso cat\u00E1logo que valorizam o seu rosto. Depois, prove no rosto pelo celular."),
+                React.createElement("ol", { className: "cs-steps" },
+                    React.createElement("li", null, React.createElement("b", null, "1"), "Responda"),
+                    React.createElement("li", null, React.createElement("b", null, "2"), "Veja as sugest\u00F5es"),
+                    React.createElement("li", null, React.createElement("b", null, "3"), "Prove no rosto"))),
+            React.createElement("img", { className: "cs-hero-img", src: "img/modelo-cristal.webp", alt: "", loading: "eager" })),
         React.createElement("section", { className: "card form" },
             React.createElement("fieldset", null,
-                React.createElement("legend", { className: "h3" }, "Formato do rosto"),
+                React.createElement("legend", { className: "h3 cs-q" }, React.createElement("b", null, "1"), "Formato do rosto"),
                 React.createElement("div", { className: "faces" }, [...faceShapes_1.FACE_SHAPES, { id: 'nao-sei', label: 'Não sei' }].map((f) => (React.createElement("button", { key: f.id, type: "button", className: `face ${input.face === f.id ? 'is-on' : ''}`, "aria-pressed": input.face === f.id, onClick: () => set({ face: f.id }) },
                     React.createElement("svg", { viewBox: "0 0 40 48", width: "34", height: "40", "aria-hidden": "true" },
                         React.createElement("path", { d: OUTLINE[f.id], fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinejoin: "round", strokeLinecap: "round" })),
@@ -6730,10 +6772,10 @@ function Consult({ go }) {
                     React.createElement("b", null, inferredLabel),
                     ".",
                     React.createElement("button", { type: "button", className: "btn btn-quiet btn-sm", onClick: () => set({ face: inferred }) }, "Usar este formato"))) : React.createElement("p", { className: "muted small" }, "Responda as perguntas para descobrirmos o formato."))) : null,
-            React.createElement(ChipGroup, { label: "Estilo", items: STYLES, value: input.style, onPick: (v) => set({ style: v }) }),
-            React.createElement(ChipGroup, { label: "Uso principal", items: USAGES, value: input.usage, onPick: (v) => set({ usage: v }) }),
+            React.createElement(ChipGroup, { label: React.createElement(React.Fragment, null, React.createElement("b", { className: "cs-n" }, "2"), "Seu estilo"), items: STYLES, value: input.style, onPick: (v) => set({ style: v }) }),
+            React.createElement(ChipGroup, { label: React.createElement(React.Fragment, null, React.createElement("b", { className: "cs-n" }, "3"), "Uso principal"), items: USAGES, value: input.usage, onPick: (v) => set({ usage: v }) }),
             React.createElement("div", { className: "range-field" },
-                React.createElement("label", { htmlFor: "orcamento" }, "Orçamento máximo para a armação"),
+                React.createElement("label", { htmlFor: "orcamento", className: "h3 cs-q" }, React.createElement("b", null, "4"), "Quanto quer investir na arma\u00E7\u00E3o"),
                 React.createElement("output", { htmlFor: "orcamento" }, (0, format_1.formatBRL)(input.maxPrice)),
                 React.createElement("input", { id: "orcamento", type: "range", min: 150, max: priceTop, step: 10, value: input.maxPrice, onChange: (e) => set({ maxPrice: Number(e.target.value) }) })),
             ai ? (React.createElement("div", { className: "ai-photo" },
@@ -6760,7 +6802,7 @@ function Consult({ go }) {
             React.createElement("button", { type: "button", className: "btn btn-primary btn-lg", disabled: busy, onClick: () => void run() },
                 null,
                 " ",
-                busy ? 'Analisando…' : 'Ver minhas sugestões')),
+                busy ? 'Analisando\u2026' : 'Ver as arma\u00E7\u00F5es para mim')),
         busy ? React.createElement("p", { className: "busy", role: "status" },
             React.createElement("span", { className: "spin" }),
             ai ? (consent && photoSrc ? ' Analisando sua foto…' : ' Montando suas sugestões…') : " Analisando seu perfil…") : null,
@@ -6770,63 +6812,47 @@ function Consult({ go }) {
             note,
             " Mostramos a consultoria rápida, feita no aparelho.") : null,
         result ? (React.createElement("section", { className: "result", "aria-live": "polite", ref: resultRef },
-            React.createElement("div", { className: "card result-sum" },
-                React.createElement("div", { className: "section-head" },
-                    React.createElement("h2", { className: "h2" }, "Sua consultoria"),
-                    false ? null : React.createElement(Pill_1.Pill, { tone: "plan" }, "Consultoria rápida")),
-                React.createElement("p", null, result.summary),
-                result.photoNote ? React.createElement("p", { className: "muted small" }, result.photoNote) : null,
+            React.createElement("div", { className: "cs-sum" },
+                React.createElement("div", null,
+                    React.createElement("h2", { className: "sec-title" }, "Sua consultoria"),
+                    React.createElement("p", { className: "cs-chips" },
+                        React.createElement("span", null, "Rosto ", (result.faceLabel || (face ? face.label : '')).toLowerCase()),
+                        React.createElement("span", null, (STYLES.find((x) => x.id === input.style) || {}).label),
+                        React.createElement("span", null, (USAGES.find((x) => x.id === input.usage) || {}).label),
+                        React.createElement("span", null, "at\u00E9 ", (0, format_1.formatBRL)(input.maxPrice)))),
+                React.createElement("button", { type: "button", className: "btn btn-ghost btn-sm", onClick: () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch { } } }, "Refazer")),
+            React.createElement("p", { className: "cs-summary" }, result.summary),
+            result.photoNote ? React.createElement("p", { className: "muted small" }, result.photoNote) : null,
+            React.createElement("h2", { className: "h2", style: { marginTop: 8 } }, "Arma\u00E7\u00F5es que combinam com voc\u00EA"),
+            React.createElement("div", { className: "cs-picks" }, result.picks.map((p, i) => React.createElement("article", { className: `cs-pick ${i === 0 ? 'is-top' : ''}`, key: p.frame.id },
+                i === 0 ? React.createElement("span", { className: "cs-badge" }, "Mais indicada para voc\u00EA") : null,
+                React.createElement("button", { type: "button", className: "cs-pick-img", onClick: () => { selectFrame(p.frame.id); go('provador'); }, "aria-label": `Provar ${p.frame.model}` }, React.createElement(FrameThumb_1.FrameThumb, { frame: p.frame })),
+                React.createElement("div", { className: "cs-pick-body" },
+                    React.createElement("p", { className: "brand" }, p.frame.brand),
+                    React.createElement("h3", { className: "h3" }, p.frame.model),
+                    p.frame.price > 0 ? React.createElement(require("../components/FrameCard").PriceBlock, { price: p.frame.price, compact: true }) : null,
+                    React.createElement("p", { className: "cs-why" }, "Por que combina"),
+                    React.createElement("ul", { className: "ticks small" }, (p.reasons.length ? p.reasons.slice(0, 3) : ['combina com o seu perfil']).map((r) => React.createElement("li", { key: r }, r[0].toUpperCase() + r.slice(1) + '.'))),
+                    p.cautions.length ? React.createElement("ul", { className: "cautions small" }, p.cautions.slice(0, 1).map((r) => React.createElement("li", { key: r }, React.createElement(Icon_1.Icon, { name: "warning", size: 14 }), " ", r[0].toUpperCase() + r.slice(1) + '.'))) : null,
+                    React.createElement("button", { type: "button", className: "btn btn-primary btn-sm cs-try", onClick: () => { selectFrame(p.frame.id); go('provador'); } }, React.createElement(Icon_1.Icon, { name: "glasses", size: 16 }), " Provar no rosto"),
+                    React.createElement("a", { className: "fc-grau", style: { display: 'block' }, href: 'https://wa.me/5588988788536?text=' + encodeURIComponent(`Olá! Fiz a consultoria no site e gostei da ${p.frame.brand} ${p.frame.model}. Quero com lentes de grau.`), target: "_blank", rel: "noopener noreferrer" }, "Comprar com grau"))))),
+            result.missing.length ? (React.createElement("p", { className: "muted small" },
+                "Tamb\u00E9m combinam com voc\u00EA arma\u00E7\u00F5es ",
+                result.missing.length > 1 ? 'nos formatos ' : 'no formato ',
+                result.missing.join(' e '),
+                ". Temos outros modelos na loja: pergunte pelo WhatsApp.")) : null,
+            React.createElement("div", { className: "cs-ctas" },
+                require("../components/Signup").lerCadastro() ? null : React.createElement("button", { type: "button", className: "cs-cta cs-cta-deal", onClick: require("../components/Signup").abrirCadastro },
+                    React.createElement("b", null, "at\u00E9 55% OFF"), React.createElement("span", null, "40% OFF na primeira compra + 15% no Pix. Cadastre-se em 1 minuto.")),
+                React.createElement("a", { className: "cs-cta", href: 'https://wa.me/5588988788536?text=' + encodeURIComponent('Olá! Fiz a consultoria no site e quero agendar o exame de vista gratuito.'), target: "_blank", rel: "noopener noreferrer" },
+                    React.createElement("b", null, "Exame de vista gr\u00E1tis"), React.createElement("span", null, "Ainda n\u00E3o tem receita? Agende pelo WhatsApp.")),
+                React.createElement("button", { type: "button", className: "cs-cta", onClick: () => setMsgOpen(true) },
+                    React.createElement("b", null, "Falar com a \u00F3tica"), React.createElement("span", null, "Envie a sua consultoria e tire d\u00FAvidas pelo WhatsApp."))),
+            React.createElement("details", { className: "card cs-tips" },
+                React.createElement("summary", { className: "h3" }, "Dicas do consultor para o seu rosto"),
                 result.sections.map((s) => (React.createElement("div", { key: s.title, className: "advice-sec" },
                     React.createElement("h3", { className: "h3" }, s.title),
-                    React.createElement("ul", { className: "ticks" }, s.items.map((t) => (React.createElement("li", { key: t },
-                        React.createElement(Icon_1.Icon, { name: "check", size: 16 }),
-                        " ",
-                        t))))))),
-                result.missing.length ? (React.createElement("p", { className: "muted small" },
-                    "O catálogo on-line ainda não tem armações ",
-                    result.missing.length > 1 ? 'nos formatos ' : 'no formato ',
-                    result.missing.join(' e '),
-                    ". Pergunte à ótica: a loja pode ter outros modelos.")) : null),
-            React.createElement("h2", { className: "h2" }, "Do catálogo para você"),
-            result.picks.map((p, i) => (React.createElement("article", { className: "card pick", key: p.frame.id },
-                React.createElement(FrameThumb_1.FrameThumb, { frame: p.frame }),
-                React.createElement("div", { className: "pick-body" },
-                    React.createElement("p", { className: "brand" }, i === 0 ? 'Mais indicada para você' : ''),
-                    React.createElement("h3", { className: "h3" },
-                        p.frame.brand,
-                        " ",
-                        p.frame.model),
-                    React.createElement("p", { className: "spec" },
-                        (0, format_1.specLabel)(p.frame),
-                        " · ",
-                        p.frame.material,
-                        " · ",
-                        p.frame.colorName,
-                        " · ",
-                        (0, format_1.formatBRL)(p.frame.price)),
-                    React.createElement("div", { className: "score", role: "img", "aria-label": `Compatibilidade ${p.score} por cento` },
-                        React.createElement("span", { style: { width: `${p.score}%` } }),
-                        React.createElement("b", null,
-                            p.score,
-                            "%")),
-                    React.createElement("ul", { className: "ticks small" }, (p.reasons.length ? p.reasons.slice(0, 4) : ['combinação geral com o seu perfil']).map((r) => (React.createElement("li", { key: r },
-                        React.createElement(Icon_1.Icon, { name: "check", size: 14 }),
-                        " ",
-                        r[0].toUpperCase() + r.slice(1),
-                        ".")))),
-                    p.cautions.length ? (React.createElement("ul", { className: "cautions small" }, p.cautions.slice(0, 2).map((r) => (React.createElement("li", { key: r },
-                        React.createElement(Icon_1.Icon, { name: "warning", size: 14 }),
-                        " ",
-                        r[0].toUpperCase() + r.slice(1),
-                        "."))))) : null,
-                    React.createElement("button", { type: "button", className: "btn btn-primary btn-sm", onClick: () => { selectFrame(p.frame.id); go('provador'); } },
-                        React.createElement(Icon_1.Icon, { name: "glasses", size: 16 }),
-                        " Provar"))))),
-            React.createElement("div", { className: "card callout" },
-                React.createElement("p", null, "Quer ajuda para decidir? Envie a sua consultoria para a ótica e receba atendimento pelo WhatsApp."),
-                React.createElement("button", { type: "button", className: "btn btn-whats", onClick: () => setMsgOpen(true) },
-                    React.createElement(Icon_1.Icon, { name: "whatsapp", size: 18 }),
-                    " Enviar consultoria à ótica")))) : null,
+                    React.createElement("ul", { className: "ticks" }, s.items.map((t) => React.createElement("li", { key: t }, t)))))))) ) : null,
         msgOpen && result ? React.createElement(WhatsSend_1.WhatsSend, { tenant: tenant, text: (0, advisor_1.adviceMessage)(tenant, result, fullInput), onClose: () => setMsgOpen(false) }) : null,
         !ai ? null : React.createElement(SimNotice_1.SimNotice, { title: "Inteligência artificial" }, ai ? "As sugestões são geradas pela IA da OpenAI, pelo servidor da ótica, a partir das suas respostas, do catálogo e (só se você autorizar) da sua foto, que não é guardada. Se a IA não responder, usamos as regras de visagismo do aparelho. A decisão final é sempre sua, com apoio da ótica." : "As sugestões vêm de regras de visagismo e de proporção entre rosto e armação, rodando neste aparelho, sem chamar a API da OpenAI. As dicas orientam, e a decisão final é sempre sua, com apoio da ótica.")));
 }
