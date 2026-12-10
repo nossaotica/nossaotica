@@ -2301,6 +2301,7 @@ vec3 env(vec3 r){
   return c;
 }
 void main(){
+  if (vM > 8.5) { gl_FragColor = vec4(0.0); return; } // cabeça/orelhas: só profundidade
   vec3 N = normalize(vN); vec3 V = normalize(vV);
   if (dot(N, V) < 0.0) N = -N;
   float ndv = clamp(dot(N, V), 0.0, 1.0);
@@ -2489,7 +2490,7 @@ function buildMeshes(model, frame, rec) {
         }
     const lens = { start: lensStart, count: I.length - lensStart };
     // ---- hastes (volume, preto por fora com faixa branca embaixo, preto por dentro)
-    const opaqueStart = I.length;
+    const opaqueStart = I.length, templeV0 = P.length / 3;
     if (model.side && rec.side) {
         const sd = model.side, sp = rec.side, SW = sd.geo.w, SH = sd.geo.h, st = 2;
         const hs = (i, j) => (i < 0 || j < 0 || i >= SW || j >= SH) ? 0 : (sp[(j * SW + i) * 4] / 255) * sd.half;
@@ -2587,6 +2588,34 @@ function buildMeshes(model, frame, rec) {
         }
     }
     }
+    // hastes: descem levemente da dobradiça até a orelha (como no rosto), sem mexer na frente
+    const zHinge = z0(model.hingeX || halfSpan) - 1.5, dropTan = Math.tan(((model.templeDrop != null ? model.templeDrop : 6) * Math.PI) / 180);
+    for (let v = templeV0; v < P.length / 3; v++) {
+        const z = P[v * 3 + 2];
+        if (z < zHinge) P[v * 3 + 1] -= (zHinge - z) * dropTan;
+    }
+    // onde a haste dobra para baixo (a orelha): perfil de baixo da haste, de 4 em 4 mm
+    const lowAt = new Map();
+    let zMin = 0;
+    for (let v = templeV0; v < P.length / 3; v++) {
+        const z = P[v * 3 + 2], kz = Math.round(z / 4);
+        zMin = Math.min(zMin, z);
+        lowAt.set(kz, Math.min(lowAt.has(kz) ? lowAt.get(kz) : 1e9, P[v * 3 + 1]));
+    }
+    let zBend = null;
+    for (let kz = Math.round((zHinge - 40) / 4); kz * 4 > zMin; kz--) {
+        const a = lowAt.get(kz), b = lowAt.get(kz + 4);
+        if (a != null && b != null && a < b - (16 * dropTan) - 5) { zBend = kz * 4; break; }
+    }
+    if (zBend == null) zBend = Math.max(zMin + 28, zHinge - frame.temple * 0.8);
+    const zEar = zBend + 8;
+    let earX = 0, earTop = 1e9;
+    for (let v = templeV0; v < P.length / 3; v++) {
+        const z = P[v * 3 + 2];
+        if (z < zEar + 2 && z > zBend - 45) earX = Math.max(earX, Math.abs(P[v * 3]));
+        if (Math.abs(z - zEar) < 4) earTop = Math.min(earTop, P[v * 3 + 1]);
+    }
+    const templeV1 = P.length / 3;
     const opaque = { start: opaqueStart, count: I.length - opaqueStart };
     // ---- cabeça (só profundidade): superelipsoide
     const headStart = I.length, hr = { cx: 0, cy: -20, cz: model.headZ || -96, rx: model.headRx || halfSpan * 0.985, ry: 108, rz: 93 };
@@ -2605,6 +2634,18 @@ function buildMeshes(model, frame, rec) {
             const a = base + iv * (nu + 1) + iu, b = a + 1, c = a + nu + 1, d = c + 1;
             I.push(a, b, c, b, d, c);
         }
+    // orelhas invisíveis (só profundidade): a ponta da haste passa por trás delas, como na vida real
+    if (earX > 0 && earTop < 1e8) {
+        const yTop = earTop - 1.5;
+        for (const s of [-1, 1]) {
+            const xa = s * (earX + 1), xb = s * (earX + 24), za = zEar, zb = zEar - 46, y0 = yTop, y1 = yTop - 60;
+            const vs = [[xa, y0, za], [xb, y0, za], [xb, y1, za], [xa, y1, za], [xa, y0, zb], [xb, y0, zb], [xb, y1, zb], [xa, y1, zb]];
+            const b0 = P.length / 3;
+            for (const q of vs) push(q[0], q[1], q[2], 0, 0, 1, [0, 0, 0], 9);
+            for (const f of [[0, 1, 2, 3], [5, 4, 7, 6], [4, 0, 3, 7], [1, 5, 6, 2], [3, 2, 6, 7], [4, 5, 1, 0]])
+                I.push(b0 + f[0], b0 + f[1], b0 + f[2], b0 + f[0], b0 + f[2], b0 + f[3], b0 + f[2], b0 + f[1], b0 + f[0], b0 + f[3], b0 + f[2], b0 + f[0]); // as duas faces (sem descarte)
+        }
+    }
     const head = { start: headStart, count: I.length - headStart };
     return { UV: new Float32Array(UV), P: new Float32Array(P), N: new Float32Array(N), C: new Float32Array(C), M: new Float32Array(M), I: new Uint32Array(I), front, lens, opaque, head };
 }
@@ -2709,7 +2750,7 @@ function createRenderer(canvas) {
             g = upload(key, buildMeshes(model, frame, rec));
         const a = (Math.max(-75, Math.min(75, opts.yaw || 0)) * Math.PI) / 180, b = (Math.max(-35, Math.min(35, opts.pitch || 0)) * Math.PI) / 180;
         // mesma convenção do CSS: yaw+ afasta o lado direito; pitch+ afasta o topo
-        const mv = mat.mul(mat.tr(0, 0, -D), mat.mul(mat.rotX(b), mat.rotY(a)));
+        const mv = mat.mul(mat.tr(0, 0, -D), mat.mul(mat.rotY(a), mat.rotX(b))); // aceno no eixo das orelhas, depois o giro
         const S = opts.pxPerMm, n = D - 260, f = D + 420;
         const pr = new Float32Array([
             (2 * S * D) / W, 0, 0, 0,
@@ -2907,7 +2948,7 @@ function buildGeometry(m, frame) {
         const n = 34;
         for (let i = 0; i <= n; i++) {
             const d = (i / n) * L;
-            let y = hingeY, z = zf(hingeX) - 6 - Math.min(d, Ls), x = s * (hingeX + Math.min(d, Ls) * 0.035);
+            let y = hingeY - Math.min(d, Ls) * Math.tan((6 * Math.PI) / 180), z = zf(hingeX) - 6 - Math.min(d, Ls), x = s * (hingeX + Math.min(d, Ls) * 0.035);
             if (d > Ls) { // ponta curvada para baixo, atrás da orelha
                 const e = d - Ls, a = (e / (L - Ls)) * 0.62;
                 y -= Math.sin(a) * e * 0.95;
@@ -2980,14 +3021,14 @@ function drawFrame3D(ctx, model, frame, opts) {
     const g = geometry(model, frame);
     const a = (clamp(opts.yaw || 0, -50, 50) * Math.PI) / 180, b = (clamp(opts.pitch || 0, -35, 35) * Math.PI) / 180;
     const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
-    const rot = (x, y, z) => { // yaw (eixo y) e depois pitch (eixo x)
-        const x1 = x * ca + z * sa, z1 = z * ca - x * sa;
-        return [x1, y * cb + z1 * sb, z1 * cb - y * sb];
+    const rot = (x, y, z) => { // pitch no eixo das orelhas e depois yaw (como a cabeça)
+        const y1 = y * cb + z * sb, z1 = z * cb - y * sb;
+        return [x * ca + z1 * sa, y1, z1 * ca - x * sa];
     };
     const S = opts.pxPerMm, CX = opts.cx, CY = opts.cy;
     const proj = (x, y, z) => { const [X, Y, Z] = rot(x, y, z); const f = D / (D - Z); return [CX + X * S * f, CY - Y * S * f, Z]; };
     // câmera no espaço da armação (para testar se algo está atrás da cabeça)
-    const cam = [-D * cb * sa, -D * sb, D * cb * ca]; // câmera no espaço da armação: inversa da rotação aplicada a (0, 0, D)
+    const cam = [-D * sa, -D * ca * sb, D * ca * cb]; // câmera no espaço da armação: inversa da rotação aplicada a (0, 0, D)
     // cabeça: superelipsoide (mais "quadrada" que uma bola, como um crânio visto por cima)
     const head = { cx: 0, cy: -20, cz: -100, rx: (frame.lensW + frame.bridge / 2) * 1.04, ry: 108, rz: 95 };
     const inside = (x, y, z) => (Math.abs(x - head.cx) / head.rx) ** 4 + ((y - head.cy) / head.ry) ** 2 + (Math.abs(z - head.cz) / head.rz) ** 4 < 1;
@@ -7223,7 +7264,7 @@ function LiveTryOn({ go }) {
                     const pz = out.pose;
                     const soft = (v) => Math.sign(v) * Math.max(0, Math.abs(v) - 1.5);
                     motion.current.T = { x: p.x, y: p.y, scale: p.scale, rot: p.rotation, p, tilt: r.tilt, is3d: Boolean((0, models3d_1.model3dFor)(f)),
-                        yaw: pz ? Math.max(-60, Math.min(60, -soft(pz.yaw))) : 0, pitch: pz ? Math.max(-30, Math.min(30, soft(pz.pitch))) : 0,
+                        yaw: pz ? Math.max(-60, Math.min(60, -soft(pz.yaw))) : 0, pitch: pz ? Math.max(-18, Math.min(18, soft(pz.pitch) * 0.65)) : 0,
                         op: out.opacity };
                 }
                 // enquadra uma única vez, quando o rosto está estável: a vista não "dança" com o movimento da cabeça
