@@ -7117,6 +7117,8 @@ function LiveTryOn({ go }) {
     const frame = selectedFrame;
     const asset = frame ? (0, assets_1.assetFor)(frame.id) : undefined;
     const latest = (0, react_1.useRef)({ frame, asset });
+    /** Camada de movimento: o rastreio define o alvo; a armação segue com suavização adaptativa a cada quadro de tela (60 fps). */
+    const motion = (0, react_1.useRef)({ T: null, S: null, last: 0, fid: null, popT: 0, ly: 0, lp: 0 });
     latest.current = { frame, asset };
     viewRef.current = view;
     diagOn.current = showDiag;
@@ -7125,6 +7127,7 @@ function LiveTryOn({ go }) {
         tracker.current.setKnownPd(pdMm);
     }, [pdMm]);
     const stop = (0, react_1.useCallback)((why) => {
+        motion.current = { T: null, S: null, last: 0, fid: null, popT: 0, ly: 0, lp: 0 };
         sessionRef.current++; // invalida qualquer abertura em andamento
         cancelAnimationFrame(rafRef.current);
         (0, camera_1.stopStream)(streamRef.current);
@@ -7148,6 +7151,43 @@ function LiveTryOn({ go }) {
         setPhase('parado');
         setMessage(why ?? '');
     }, []);
+    const renderMotion = (now) => {
+        const M = motion.current, el = frameRef.current, T = M.T;
+        if (!el || !T) return;
+        const dt = M.last ? Math.min(0.05, Math.max(0.001, (now - M.last) / 1000)) : 0.016;
+        M.last = now;
+        const fid = latest.current.frame ? latest.current.frame.id : null;
+        if (M.S && !M.S.hidden && fid !== M.fid) M.popT = now;
+        M.fid = fid;
+        if (!M.S || M.S.hidden) { if (T.op <= 0.01) return; M.S = { x: T.x, y: T.y, scale: T.scale, rot: T.rot, yaw: T.yaw, pitch: T.pitch, op: 0, hidden: false }; M.popT = now; }
+        const S = M.S;
+        const k = (rate) => 1 - Math.exp(-rate * dt);
+        // segue rápido quando a cabeça se move e fica firme quando está parada (sem tremer)
+        const ep = Math.hypot(T.x - S.x, T.y - S.y);
+        const kp = k(26 + 900 * ep);
+        S.x += (T.x - S.x) * kp; S.y += (T.y - S.y) * kp;
+        const es = Math.abs(T.scale - S.scale) / Math.max(S.scale, 1e-3);
+        S.scale += (T.scale - S.scale) * k(12 + 300 * es);
+        S.rot += (T.rot - S.rot) * k(18 + 3 * Math.abs(T.rot - S.rot));
+        S.yaw += (T.yaw - S.yaw) * k(16 + 1.5 * Math.abs(T.yaw - S.yaw));
+        S.pitch += (T.pitch - S.pitch) * k(16 + 1.5 * Math.abs(T.pitch - S.pitch));
+        S.op += (T.op - S.op) * k(T.op > S.op ? 9 : 14);
+        if (T.op <= 0.01 && S.op < 0.02) { S.op = 0; S.hidden = true; }
+        // entrada suave da armação (ao aparecer o rosto ou ao trocar de modelo)
+        let pop = 1, popOp = 1;
+        if (M.popT) { const u = Math.min(1, (now - M.popT) / 360); const e = 1 - Math.pow(1 - u, 3); pop = 0.93 + 0.07 * e; popOp = 0.15 + 0.85 * e; if (u >= 1) M.popT = 0; }
+        el.style.left = `${S.x * 100}%`;
+        el.style.top = `${S.y * 100}%`;
+        el.style.width = `${S.scale * pop * 100}%`;
+        if (T.is3d) {
+            el.style.transform = `translate(-50%, -50%) rotate(${S.rot.toFixed(3)}deg)`;
+            pose3dRef.current = { yaw: S.yaw, pitch: S.pitch };
+            // o 3D é redesenhado no máximo a cada ~30 ms (leve em celular simples); posição e tamanho seguem a 60 fps
+            if (el.__noiPose && now - (M.ld || 0) > 28 && (Math.abs(S.yaw - M.ly) > 0.04 || Math.abs(S.pitch - M.lp) > 0.04 || M.popT)) { M.ly = S.yaw; M.lp = S.pitch; M.ld = now; el.__noiPose(pose3dRef.current); }
+        }
+        else el.style.transform = (0, perspective_1.frameTransform)({ ...T.p, x: S.x, y: S.y, scale: S.scale * pop, rotation: S.rot }, T.tilt, (innerRef.current?.clientWidth ?? 0) * S.scale * pop);
+        el.style.opacity = (S.op * popOp).toFixed(3);
+    };
     const loop = (0, react_1.useCallback)((detector, session) => {
         let lastTime = -1;
         let frames = 0;
@@ -7157,6 +7197,7 @@ function LiveTryOn({ go }) {
                 return;
             rafRef.current = requestAnimationFrame(tick);
             const v = videoRef.current;
+            renderMotion(performance.now());
             if (!v || v.readyState < 2 || v.videoWidth === 0 || v.currentTime === lastTime)
                 return;
             lastTime = v.currentTime;
@@ -7177,23 +7218,13 @@ function LiveTryOn({ go }) {
                 placementRef.current = r.display;
                 tiltRef.current = r.tilt;
                 conf = r.fit.confidence.level;
-                const el = frameRef.current;
-                if (el) {
+                {
                     const p = r.display;
-                    el.style.left = `${p.x * 100}%`;
-                    el.style.top = `${p.y * 100}%`;
-                    el.style.width = `${p.scale * 100}%`;
-                    if ((0, models3d_1.model3dFor)(f)) {
-                        // armação 3D: a perspectiva é desenhada no próprio modelo; o CSS só posiciona e inclina no plano
-                        const pz = out.pose;
-                        const soft = (v) => Math.sign(v) * Math.max(0, Math.abs(v) - 1.5);
-                        pose3dRef.current = pz ? { yaw: Math.max(-60, Math.min(60, -soft(pz.yaw))), pitch: Math.max(-30, Math.min(30, soft(pz.pitch))) } : { yaw: 0, pitch: 0 };
-                        el.style.transform = `translate(-50%, -50%) rotate(${p.rotation.toFixed(3)}deg)`;
-                        if (el.__noiPose)
-                            el.__noiPose(pose3dRef.current);
-                    }
-                    else
-                        el.style.transform = (0, perspective_1.frameTransform)(p, r.tilt, (innerRef.current?.clientWidth ?? 0) * p.scale);
+                    const pz = out.pose;
+                    const soft = (v) => Math.sign(v) * Math.max(0, Math.abs(v) - 1.5);
+                    motion.current.T = { x: p.x, y: p.y, scale: p.scale, rot: p.rotation, p, tilt: r.tilt, is3d: Boolean((0, models3d_1.model3dFor)(f)),
+                        yaw: pz ? Math.max(-60, Math.min(60, -soft(pz.yaw))) : 0, pitch: pz ? Math.max(-30, Math.min(30, soft(pz.pitch))) : 0,
+                        op: out.opacity };
                 }
                 // enquadra uma única vez, quando o rosto está estável: a vista não "dança" com o movimento da cabeça
                 if (!framedRef.current && out.status === 'seguindo' && out.hint === 'ok') {
@@ -7207,8 +7238,8 @@ function LiveTryOn({ go }) {
             else {
                 placementRef.current = null;
             }
-            if (frameRef.current)
-                frameRef.current.style.opacity = out.visible && f ? out.opacity.toFixed(3) : '0';
+            if (!(out.visible && f) && motion.current.T)
+                motion.current.T.op = 0;
             if (shownRef.current !== out.visible) {
                 shownRef.current = out.visible;
                 setShown(out.visible);
