@@ -2193,12 +2193,12 @@ function PriceBlock({ price, compact }) {
 }
 exports.PriceBlock = PriceBlock;
 /** Fotos reais extras de cada armação (tiradas na loja), em img/armacoes/galeria/<id>-N.jpg. */
-const GALERIA = {"aviador-dourado": 1, "bamam-redondo-preto": 2, "bamam-retangular-cinza": 1, "esportivo-mascara": 2, "esportivo-meio-aro": 1, "flex-gold-fx0001": 2, "flex-gold-fx2321": 1, "flex-metal-retangular": 1, "flex-retangular-preto": 2, "latitude-acetato-preto": 2, "latitude-isa15007": 1, "latitude-meio-aro-grafite": 2, "latitude-premium-retangular": 1, "wayfarer-preto": 2};
+const GALERIA = {"aviador-dourado": 1, "bamam-redondo-preto": 2, "bamam-retangular-cinza": 1, "esportivo-mascara": 2, "esportivo-meio-aro": 1, "flex-gold-fx0001": 2, "flex-gold-fx2321": 1, "flex-metal-retangular": 1, "flex-retangular-preto": 2, "latitude-acetato-preto": 1, "latitude-isa15007": 1, "latitude-meio-aro-grafite": 2, "latitude-premium-retangular": 1, "wayfarer-preto": 2};
 function fotosDe(frame) {
     const n = GALERIA[frame.id] || 0;
     const lista = [];
-    if (frame.imageUrl) lista.push(/^img\//.test(frame.imageUrl) ? frame.imageUrl + '?v=4' : frame.imageUrl);
-    for (let i = 1; i <= n; i++) lista.push(`img/armacoes/galeria/${frame.id}-${i}.jpg?v=4`);
+    if (frame.imageUrl) lista.push(/^img\//.test(frame.imageUrl) ? frame.imageUrl + '?v=5' : frame.imageUrl);
+    for (let i = 1; i <= n; i++) lista.push(`img/armacoes/galeria/${frame.id}-${i}.jpg?v=5`);
     return lista;
 }
 exports.fotosDe = fotosDe;
@@ -3435,7 +3435,7 @@ const models3d_1 = require("../data/models3d");
  * Sem imagem, mostra o desenho vetorial (modelos de demonstração, não usados no catálogo atual).
  */
 function FrameThumb({ frame, className }) {
-    const src = models3d_1.MODEL_THUMBS[frame.id] || (frame.imageKey ? (frame.src || images_1.FRAME_IMAGES[frame.imageKey]) : undefined) || (frame.imageUrl && /^img\//.test(frame.imageUrl) ? frame.imageUrl + '?v=4' : frame.imageUrl);
+    const src = models3d_1.MODEL_THUMBS[frame.id] || (frame.imageKey ? (frame.src || images_1.FRAME_IMAGES[frame.imageKey]) : undefined) || (frame.imageUrl && /^img\//.test(frame.imageUrl) ? frame.imageUrl + '?v=5' : frame.imageUrl);
     if (!src && (0, models3d_1.model3dFor)(frame))
         return React.createElement("div", { className: `thumb thumb-photo thumb-3d ${className ?? ''}`.trim() }, React.createElement(Frame3D_1.Frame3D, { frame: frame, variant: "thumb" }));
     return (React.createElement("div", { className: `thumb ${src ? 'thumb-photo' : 'thumb-glyph'} ${className ?? ''}`.trim() }, src ? (React.createElement("img", { src: src, alt: `Armação ${frame.brand} ${frame.model}`, loading: "lazy", decoding: "async" })) : (React.createElement(FrameGlyph_1.FrameGlyph, { frame: frame }))));
