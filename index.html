@@ -1104,8 +1104,9 @@ details.tips[open] summary { margin-bottom: 8px; }
 .brand-tile{min-height:120px;justify-content:center}
 .brand-tile .brand-name{font-size:1.15rem;letter-spacing:.16em}
 .brand-tile .brand-qtd{display:block;font-size:.72rem;letter-spacing:.04em;text-transform:none;font-weight:500;color:#6b7280}
-.brand-tile .brand-logo{max-width:170px;height:64px;object-fit:contain}
+.brand-tile .brand-logo{width:auto;max-width:78%;height:62px;object-fit:contain;mix-blend-mode:normal}
 @media (max-width:520px){.brand-tile{min-height:92px}.brand-tile .brand-name{font-size:.9rem;letter-spacing:.1em}}
+@media (max-width:520px){.frame-card .fc-buy .buy-btn,.frame-card .fc-try{font-size:.74rem;letter-spacing:.03em;padding-left:6px;padding-right:6px;gap:4px;white-space:nowrap}.frame-card .fc-buy .buy-btn svg,.frame-card .fc-try svg{width:15px;height:15px;flex:none}}
 </style>
 </head>
   <body>
@@ -7510,8 +7511,8 @@ function Home({ go }) {
     const famCount = {}; shop.forEach((f) => { const b = famDe(f.brand); if (b) famCount[b] = (famCount[b] || 0) + 1; });
     const brands = Object.keys(famCount).sort((x, y) => famCount[y] - famCount[x] || x.localeCompare(y));
     /** Logos oficiais das marcas: arquivos em img/marcas/<marca>.png (enviados pela loja). Sem arquivo, mostra o nome. */
-    const MARCA_LOGOS = {};
-    const BrandTileInner = (b) => { const src = MARCA_LOGOS[b]; return src ? React.createElement("img", { src: src, alt: b, loading: "lazy", className: "brand-logo" }) : React.createElement(React.Fragment, null, React.createElement("span", { className: "brand-name" }, b), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)); };
+    const MARCA_LOGOS = { 'FLEX': 'img/marcas/flex.png', 'Latitude': 'img/marcas/latitude.png', 'BAMAM': 'img/marcas/bamam.png', 'Designers': 'img/marcas/designers.png', 'Red Nose': 'img/marcas/rednose.png', 'Nossa \u00D3tica': require("../assets/images").FRAME_IMAGES['logo-completo'] };
+    const BrandTileInner = (b) => { const src = MARCA_LOGOS[b]; return src ? React.createElement(React.Fragment, null, React.createElement("img", { src: src, alt: b, loading: "lazy", className: "brand-logo" }), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)) : React.createElement(React.Fragment, null, React.createElement("span", { className: "brand-name" }, b), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)); };
     return (React.createElement(React.Fragment, null,
         React.createElement(Banners, { go: go, shop: shop }),
         React.createElement("ul", { className: "seals" },
