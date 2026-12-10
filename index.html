@@ -1032,6 +1032,18 @@ details.tips[open] summary { margin-bottom: 8px; }
 .cs-tips summary { cursor: pointer; }
 .cs-tips .advice-sec { margin-top: 14px; }
 @media (max-width: 899px) { .cs-picks { grid-template-columns: 1fr; } }
+
+/* tamanho da armação x rosto (provador ao vivo) */
+.face-size { margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--line, #e3e3e3); border-radius: 10px; background: #fafafa; }
+.face-size.is-wait { font-size: 13px; color: #666; }
+.face-size .fs-top { display: flex; flex-direction: column; gap: 2px; }
+.face-size .fs-top strong { font-size: 15px; font-weight: 600; }
+.face-size .fs-top span { font-size: 12px; color: #6b6b6b; }
+.face-size.is-good .fs-top strong { color: #1f7a3d; }
+.face-size.is-warn .fs-top strong { color: #a5520b; }
+.face-size .fs-bar { position: relative; height: 6px; margin: 10px 0 4px; border-radius: 3px; background: linear-gradient(90deg, #f1d3b5 0%, #cfe8d6 35%, #cfe8d6 65%, #f1d3b5 100%); }
+.face-size .fs-mark { position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #1d1d1f; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .4s ease; }
+.face-size .fs-scale { display: flex; justify-content: space-between; font-size: 11px; color: #8a8a8a; }
 </style>
 </head>
   <body>
@@ -2183,7 +2195,7 @@ function Frame3D({ frame, pose, variant = 'overlay' }) {
         if (variant === 'thumb')
             (0, frame3d_1.drawFrame3D)(ctx, model, f, { yaw: 34, pitch: 9, pxPerMm: Math.min(W / (box * 1.62), H / (box * 0.62)), cx: W * 0.55, cy: H * 0.47, occlude: false, onReady: draw });
         else
-            (0, frame3d_1.drawFrame3D)(ctx, model, f, { yaw: poseRef.current.yaw, pitch: poseRef.current.pitch, pxPerMm: W / 2 / box, cx: W / 2, cy: H / 2, occlude: true, onReady: draw });
+            (0, frame3d_1.drawFrame3D)(ctx, model, f, { yaw: poseRef.current.yaw, pitch: poseRef.current.pitch, headMm: poseRef.current.headMm || 0, pxPerMm: W / 2 / box, cx: W / 2, cy: H / 2, occlude: true, onReady: draw });
     }, [model, variant]);
     (0, react_1.useEffect)(() => {
         poseRef.current = pose || { yaw: 0, pitch: 0 };
@@ -2284,9 +2296,9 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const D = 520;
 const VS = `
 attribute vec3 aP; attribute vec3 aN; attribute vec3 aC; attribute float aM; attribute vec2 aT;
-uniform mat4 uMV; uniform mat4 uPR;
+uniform mat4 uMV; uniform mat4 uPR; uniform float uSpl; uniform float uZH;
 varying vec3 vN; varying vec3 vV; varying vec3 vC; varying float vM; varying float vY; varying vec2 vT; varying float vFl;
-void main(){ vec4 e = uMV * vec4(aP, 1.0); vT = aT; vFl = aM > 4.5 ? dot(normalize(mat3(uMV) * vec3(aC.x, 0.0, 0.0)), normalize(-e.xyz)) : (aM > 0.5 && aM < 1.5 ? dot(normalize(mat3(uMV) * vec3(sign(aP.x), 0.0, 0.0)), normalize(-e.xyz)) : 1.0); vN = mat3(uMV) * aN; vV = -e.xyz; vC = aC; vM = aM; vY = aP.y; gl_Position = uPR * e; }`;
+void main(){ vec3 pp = aP; if (aM < 8.5 && aP.z < uZH) pp.x += sign(aP.x) * (uZH - aP.z) * uSpl; vec4 e = uMV * vec4(pp, 1.0); vT = aT; vFl = aM > 4.5 ? dot(normalize(mat3(uMV) * vec3(aC.x, 0.0, 0.0)), normalize(-e.xyz)) : (aM > 0.5 && aM < 1.5 ? dot(normalize(mat3(uMV) * vec3(sign(aP.x), 0.0, 0.0)), normalize(-e.xyz)) : 1.0); vN = mat3(uMV) * aN; vV = -e.xyz; vC = aC; vM = aM; vY = aP.y; gl_Position = uPR * e; }`;
 const FS = `
 precision highp float;
 varying vec3 vN; varying vec3 vV; varying vec3 vC; varying float vM; varying float vY; varying vec2 vT;
@@ -2647,7 +2659,7 @@ function buildMeshes(model, frame, rec) {
         }
     }
     const head = { start: headStart, count: I.length - headStart };
-    return { UV: new Float32Array(UV), P: new Float32Array(P), N: new Float32Array(N), C: new Float32Array(C), M: new Float32Array(M), I: new Uint32Array(I), front, lens, opaque, head };
+    return { UV: new Float32Array(UV), P: new Float32Array(P), N: new Float32Array(N), C: new Float32Array(C), M: new Float32Array(M), I: new Uint32Array(I), front, lens, opaque, head, meta: { headRx: hr.rx, zH: zHinge, earX, zEar } };
 }
 
 function compile(gl, vs, fs) {
@@ -2691,7 +2703,7 @@ function createRenderer(canvas) {
         const ib = gl.createBuffer();
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, m.I, gl.STATIC_DRAW);
-        const g = { uv: buf(m.UV), p: buf(m.P), n: buf(m.N), c: buf(m.C), m: buf(m.M), ib, front: m.front, lens: m.lens, opaque: m.opaque, head: m.head };
+        const g = { uv: buf(m.UV), p: buf(m.P), n: buf(m.N), c: buf(m.C), m: buf(m.M), ib, front: m.front, lens: m.lens, opaque: m.opaque, head: m.head, meta: m.meta };
         meshes.set(key, g);
         return g;
     };
@@ -2808,9 +2820,17 @@ function createRenderer(canvas) {
         gl.enable(gl.DEPTH_TEST);
         gl.depthFunc(gl.LEQUAL);
         gl.depthMask(true);
+        // largura real da cabeça do cliente (mm, medida pela câmera): a cabeça invisível, as orelhas e as hastes acompanham
+        const mt = g.meta || {};
+        const sx = opts.headMm > 0 && mt.headRx ? Math.max(0.85, Math.min(1.3, (opts.headMm / 2) * 0.95 / mt.headRx)) : 1;
+        const spl = sx !== 1 && mt.earX > 0 && mt.zH - mt.zEar > 20 ? (mt.earX * (sx - 1)) / (mt.zH - mt.zEar) : 0;
+        gl.uniform1f(gl.getUniformLocation(prog, 'uSpl'), spl);
+        gl.uniform1f(gl.getUniformLocation(prog, 'uZH'), mt.zH != null ? mt.zH : -1e4);
         if (opts.occlude) { // cabeça invisível: só escreve profundidade
             gl.colorMask(false, false, false, false);
+            gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uMV'), false, mat.mul(mv, new Float32Array([sx, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])));
             part(g.head);
+            gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uMV'), false, mv);
             gl.colorMask(true, true, true, true);
         }
         gl.disable(gl.CULL_FACE);
@@ -2860,7 +2880,7 @@ function glDraw(ctx, model, frame, opts, boxMm) {
     if (shared.c.height !== H) shared.c.height = H;
     let ok = false;
     try {
-        ok = shared.r.draw(model, frame, { yaw: opts.yaw, pitch: opts.pitch, pxPerMm: opts.pxPerMm * k, cx: W / 2, cy: H / 2, shadow: !!opts.occlude, occlude: !!opts.occlude, onReady: opts.onReady });
+        ok = shared.r.draw(model, frame, { yaw: opts.yaw, pitch: opts.pitch, pxPerMm: opts.pxPerMm * k, cx: W / 2, cy: H / 2, shadow: !!opts.occlude, occlude: !!opts.occlude, headMm: opts.headMm || 0, onReady: opts.onReady });
     }
     catch {
         sharedFailed = true;
@@ -7121,6 +7141,23 @@ const CONFIDENCE_TONE = { boa: 'ok', media: 'warn', baixa: 'danger' };
 const TARGET_PD = 0.36;
 const MAX_ZOOM = 2.4;
 /** Provador ao vivo: câmera frontal + MediaPipe no modo VIDEO. Tudo roda no aparelho; nada é enviado nem gravado. */
+/** Tamanho da armação comparado à largura do rosto medida pela câmera (estimativa; a ótica confirma na loja). */
+function FaceSize({ faceMm, frame }) {
+    if (!faceMm)
+        return React.createElement("p", { className: "face-size is-wait" }, "Medindo o seu rosto\u2026 olhe de frente por alguns segundos.");
+    const fm = require("../lib/format").frameWidthMm(frame);
+    const d = fm - faceMm;
+    const pos = Math.max(5, Math.min(95, 50 + d * 3));
+    const [txt, tone] = d > 12 ? ['Grande para o seu rosto', 'warn'] : d > 6 ? ['Um pouco maior que o seu rosto', 'ok'] : d < -12 ? ['Pequena para o seu rosto', 'warn'] : d < -6 ? ['Um pouco menor que o seu rosto', 'ok'] : ['Tamanho ideal para o seu rosto', 'good'];
+    return (React.createElement("div", { className: `face-size is-${tone}` },
+        React.createElement("div", { className: "fs-top" },
+            React.createElement("strong", null, txt),
+            React.createElement("span", null, `rosto ${faceMm} mm \u00B7 arma\u00E7\u00E3o ${Math.round(fm)} mm`)),
+        React.createElement("div", { className: "fs-bar", "aria-hidden": "true" },
+            React.createElement("span", { className: "fs-mark", style: { left: `${pos}%` } })),
+        React.createElement("div", { className: "fs-scale", "aria-hidden": "true" },
+            React.createElement("span", null, "Pequena"), React.createElement("span", null, "Ideal"), React.createElement("span", null, "Grande"))));
+}
 function LiveTryOn({ go }) {
     const { activeFrames, labFrames, labEnabled, selectedFrame, selectFrame, pdMm, tenant } = (0, AppState_1.useApp)();
     const [msgOpen, setMsgOpen] = (0, react_1.useState)(false);
@@ -7160,6 +7197,13 @@ function LiveTryOn({ go }) {
     const latest = (0, react_1.useRef)({ frame, asset });
     /** Camada de movimento: o rastreio define o alvo; a armação segue com suavização adaptativa a cada quadro de tela (60 fps). */
     const motion = (0, react_1.useRef)({ T: null, S: null, last: 0, fid: null, popT: 0, ly: 0, lp: 0 });
+    const faceSamples = (0, react_1.useRef)([]);
+    const faceMmRef = (0, react_1.useRef)(0);
+    const [faceMm, setFaceMm] = (0, react_1.useState)(0);
+    (0, react_1.useEffect)(() => {
+        const t = setInterval(() => setFaceMm((old) => (Math.abs(faceMmRef.current - old) >= 2 || (!old && faceMmRef.current) ? faceMmRef.current : old)), 800);
+        return () => clearInterval(t);
+    }, []);
     latest.current = { frame, asset };
     viewRef.current = view;
     diagOn.current = showDiag;
@@ -7169,6 +7213,7 @@ function LiveTryOn({ go }) {
     }, [pdMm]);
     const stop = (0, react_1.useCallback)((why) => {
         motion.current = { T: null, S: null, last: 0, fid: null, popT: 0, ly: 0, lp: 0 };
+        faceSamples.current = []; faceMmRef.current = 0; setFaceMm(0);
         sessionRef.current++; // invalida qualquer abertura em andamento
         cancelAnimationFrame(rafRef.current);
         (0, camera_1.stopStream)(streamRef.current);
@@ -7222,9 +7267,9 @@ function LiveTryOn({ go }) {
         el.style.width = `${S.scale * pop * 100}%`;
         if (T.is3d) {
             el.style.transform = `translate(-50%, -50%) rotate(${S.rot.toFixed(3)}deg)`;
-            pose3dRef.current = { yaw: S.yaw, pitch: S.pitch };
+            pose3dRef.current = { yaw: S.yaw, pitch: S.pitch, headMm: faceMmRef.current };
             // o 3D é redesenhado no máximo a cada ~30 ms (leve em celular simples); posição e tamanho seguem a 60 fps
-            if (el.__noiPose && now - (M.ld || 0) > 28 && (Math.abs(S.yaw - M.ly) > 0.04 || Math.abs(S.pitch - M.lp) > 0.04 || M.popT)) { M.ly = S.yaw; M.lp = S.pitch; M.ld = now; el.__noiPose(pose3dRef.current); }
+            if (el.__noiPose && now - (M.ld || 0) > 28 && (Math.abs(S.yaw - M.ly) > 0.04 || Math.abs(S.pitch - M.lp) > 0.04 || M.popT || M.lh !== faceMmRef.current)) { M.ly = S.yaw; M.lp = S.pitch; M.lh = faceMmRef.current; M.ld = now; el.__noiPose(pose3dRef.current); }
         }
         else el.style.transform = (0, perspective_1.frameTransform)({ ...T.p, x: S.x, y: S.y, scale: S.scale * pop, rotation: S.rot }, T.tilt, (innerRef.current?.clientWidth ?? 0) * S.scale * pop);
         el.style.opacity = (S.op * popOp).toFixed(3);
@@ -7252,6 +7297,17 @@ function LiveTryOn({ go }) {
             }
             inferStats.current.push(performance.now() - now);
             const out = tracker.current.update(lm, now, v.videoWidth, v.videoHeight);
+            // largura do rosto do cliente em mm (bordas do rosto ÷ escala da íris/DP), só com o rosto de frente; mediana para não oscilar
+            if (out.visible && out.points && out.scale && out.scale.fracPerMm > 0 && out.hint === 'ok' && (!out.pose || Math.abs(out.pose.yaw) < 12)) {
+                const ea = out.points.bordaD, eb = out.points.bordaE;
+                const mm = Math.hypot((ea.x - eb.x) * v.videoWidth, (ea.y - eb.y) * v.videoHeight) / v.videoWidth / out.scale.fracPerMm / Math.cos(((out.pose?.yaw) || 0) * Math.PI / 180);
+                if (mm > 95 && mm < 190) {
+                    const fs = faceSamples.current;
+                    fs.push(mm);
+                    if (fs.length > 90) fs.shift();
+                    if (fs.length >= 12) { const so = [...fs].sort((p, q) => p - q); faceMmRef.current = Math.round(so[so.length >> 1]); }
+                }
+            }
             const { frame: f, asset: a } = latest.current;
             let conf = null;
             if (out.visible && out.metrics && f) {
@@ -7427,7 +7483,7 @@ function LiveTryOn({ go }) {
                 ctx.save();
                 ctx.translate(c3.x * ow, c3.y * oh);
                 ctx.rotate((p.rotation * Math.PI) / 180);
-                (0, frame3d_1.drawFrame3D)(ctx, m3d, f, { yaw: pose3dRef.current.yaw, pitch: pose3dRef.current.pitch, pxPerMm: fw3 / (0, frame3d_1.boxMm)(f), cx: 0, cy: 0, occlude: true });
+                (0, frame3d_1.drawFrame3D)(ctx, m3d, f, { yaw: pose3dRef.current.yaw, pitch: pose3dRef.current.pitch, headMm: pose3dRef.current.headMm || 0, pxPerMm: fw3 / (0, frame3d_1.boxMm)(f), cx: 0, cy: 0, occlude: true });
                 ctx.restore();
                 const blob3 = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.92));
                 if (!blob3)
@@ -7553,6 +7609,7 @@ function LiveTryOn({ go }) {
                         frame.experimental ? React.createElement(Pill_1.Pill, { tone: "warn" }, "Modelo experimental \u00B7 medidas estimadas") : null,
                         live && confidence ? React.createElement(Pill_1.Pill, { tone: CONFIDENCE_TONE[confidence] }, CONFIDENCE_TEXT[confidence]) : null),
                     frame.price > 0 ? React.createElement(require("../components/FrameCard").PriceBlock, { price: frame.price, compact: true }) : null,
+                    live ? React.createElement(FaceSize, { faceMm: faceMm, frame: frame }) : null,
                     React.createElement("p", { className: "muted" }, pdMm
                         ? `Tamanho ajustado pela sua DP (${String(pdMm).replace('.', ',')} mm).`
                         : "Tamanho aproximado. Informe sua DP para ficar mais fiel."),
