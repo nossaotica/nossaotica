@@ -1049,6 +1049,32 @@ details.tips[open] summary { margin-bottom: 8px; }
 .acc-alert { background: #fdecea; color: #8a1c12; border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; font-weight: 600; }
 .acc-table tr.acc-bad td { background: #fdecea; }
 .acc-table tr.acc-warn td { background: #fff7e0; }
+
+/* cadastro de armações */
+.cad { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .cad { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
+.cad-full { grid-column: 1 / -1; }
+.cad-foto { display: flex; flex-direction: column; gap: 10px; }
+.cad-drop { position: relative; display: grid; place-items: center; min-height: 220px; border: 2px dashed var(--line); border-radius: 10px; text-align: center; cursor: pointer; padding: 16px;
+  background-color: #fff; }
+.cad-drop.has { border-style: solid; background-image: linear-gradient(45deg, #eef1f4 25%, transparent 25%, transparent 75%, #eef1f4 75%), linear-gradient(45deg, #eef1f4 25%, transparent 25%, transparent 75%, #eef1f4 75%); background-size: 18px 18px; background-position: 0 0, 9px 9px; }
+.cad-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.cad-drop span { display: flex; flex-direction: column; align-items: center; gap: 6px; color: var(--petrol); }
+.cad-drop small { color: var(--muted); max-width: 30ch; }
+.cad-prev { width: 100%; pointer-events: none; }
+.cad-cut { width: 100%; height: auto; display: block; }
+.cad-dados { display: grid; gap: 10px 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+.cad-dados .field input, .cad-dados .field select, .cad-dados .field textarea { width: 100%; max-width: 100%; }
+.cad-wide { grid-column: 1 / -1; }
+.cad-ok { background: #e7f6ec; color: #17603a; border-radius: 8px; padding: 10px 12px; font-weight: 600; }
+.cad-feitos ul { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; padding: 0; margin: 6px 0 0; }
+.cad-feitos li { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 120px; font-size: .78rem; text-align: center; }
+.cad-feitos img { width: 120px; height: 48px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+@media (max-width: 520px) { .cad-dados { grid-template-columns: minmax(0, 1fr); } }
+.cad-mais { border-top: 1px solid var(--line); padding-top: 8px; }
+.cad-mais summary { cursor: pointer; font-weight: 600; color: var(--petrol); padding: 6px 0; }
+.cad-mais .cad-dados { margin-top: 10px; }
+.cad-go { min-height: 52px; font-size: 1rem; }
 </style>
 </head>
   <body>
@@ -2078,7 +2104,7 @@ function CompareTable({ a, b }) {
         { label: 'Largura frontal', value: (f) => `${(0, fit_1.frameFrontMm)(f)} mm` },
         { label: 'Formato', value: (f) => faceShapes_1.SHAPE_LABEL[f.shape] },
         { label: 'Material', value: (f) => f.material },
-        { label: 'Aro', value: (f) => (f.rim === 'sem-aro' ? 'Sem aro' : 'Aro completo') },
+        { label: 'Aro', value: (f) => (f.rim === 'sem-aro' ? 'Sem aro' : f.rim === 'meio-aro' ? 'Meio aro' : 'Aro completo') },
         { label: 'Cor', value: (f) => f.colorName },
         { label: 'Preço', value: (f) => (0, format_1.formatBRL)(f.price) },
         { label: 'Estoque', value: (f) => (0, format_1.stockStatus)(f).label },
@@ -2140,7 +2166,7 @@ function FrameCard({ frame, favorite, onToggleFavorite, onTry }) {
         React.createElement("div", { className: "frame-card-body" },
             React.createElement("p", { className: "brand" }, frame.brand),
             React.createElement("h3", { className: "h3" }, frame.model),
-            React.createElement("p", { className: "fc-color" }, /esportivo/i.test(frame.model) ? "\u00D3culos esportivo" : "Arma\u00E7\u00E3o de grau", frame.colorName ? `, ${frame.colorName.toLowerCase()}` : ''),
+            React.createElement("p", { className: "fc-color" }, frame.tipo === 'sol' ? "\u00D3culos de sol" : (frame.tipo === 'esportivo' || /esportivo/i.test(frame.model)) ? "\u00D3culos esportivo" : "Arma\u00E7\u00E3o de grau", frame.colorName ? `, ${frame.colorName.toLowerCase()}` : ''),
             frame.price > 0 ? React.createElement(PriceBlock, { price: frame.price }) : React.createElement("p", { className: "price" }, 'Em teste'),
             stock.tone === 'ok' ? null : React.createElement(Pill_1.Pill, { tone: stock.tone }, frame.stock <= 0 ? 'Esgotado' : frame.stock === 1 ? '\u00DAltima unidade' : `\u00DAltimas ${frame.stock} unidades`),
             React.createElement("button", { type: "button", className: "btn btn-ghost fc-try", onClick: () => onTry(frame.id) },
@@ -3328,7 +3354,7 @@ const models3d_1 = require("../data/models3d");
  * Sem imagem, mostra o desenho vetorial (modelos de demonstração, não usados no catálogo atual).
  */
 function FrameThumb({ frame, className }) {
-    const src = models3d_1.MODEL_THUMBS[frame.id] || (frame.imageKey ? images_1.FRAME_IMAGES[frame.imageKey] : undefined) || frame.imageUrl;
+    const src = models3d_1.MODEL_THUMBS[frame.id] || (frame.imageKey ? (frame.src || images_1.FRAME_IMAGES[frame.imageKey]) : undefined) || frame.imageUrl;
     if (!src && (0, models3d_1.model3dFor)(frame))
         return React.createElement("div", { className: `thumb thumb-photo thumb-3d ${className ?? ''}`.trim() }, React.createElement(Frame3D_1.Frame3D, { frame: frame, variant: "thumb" }));
     return (React.createElement("div", { className: `thumb ${src ? 'thumb-photo' : 'thumb-glyph'} ${className ?? ''}`.trim() }, src ? (React.createElement("img", { src: src, alt: `Armação ${frame.brand} ${frame.model}`, loading: "lazy", decoding: "async" })) : (React.createElement(FrameGlyph_1.FrameGlyph, { frame: frame }))));
@@ -4205,7 +4231,7 @@ function TryOnStage({ src, width, height, frame, asset, placement, showFrame, gu
                     top: `${placement.y * 100}%`,
                     width: `${placement.scale * 100}%`,
                     transform: `translate(-50%, -50%) rotate(${placement.rotation}deg)`,
-                }, onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp }, asset ? (React.createElement("img", { src: images_1.FRAME_IMAGES[asset.imageKey], alt: `Armação ${frame.brand} ${frame.model}`, draggable: false })) : (((0, models3d_1.model3dFor)(frame) ? React.createElement(Frame3D_1.Frame3D, { frame: frame }) : React.createElement(FrameGlyph_1.FrameGlyph, { frame: frame }))))) : null,
+                }, onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp }, asset ? (React.createElement("img", { src: (asset.src || images_1.FRAME_IMAGES[asset.imageKey]), alt: `Armação ${frame.brand} ${frame.model}`, draggable: false })) : (((0, models3d_1.model3dFor)(frame) ? React.createElement(Frame3D_1.Frame3D, { frame: frame }) : React.createElement(FrameGlyph_1.FrameGlyph, { frame: frame }))))) : null,
             guides && !onTap ? (React.createElement(React.Fragment, null,
                 dot(guides.eyes.lx, guides.eyes.ly, 'l', 'guide-eye'),
                 dot(guides.eyes.rx, guides.eyes.ry, 'r', 'guide-eye'),
@@ -4353,8 +4379,11 @@ function assetFor(id) {
             return undefined;
     }
     catch { }
-    return frameAssets_1.FRAME_ASSETS[id] ?? labFrames_1.LAB_ASSETS[id];
+    return frameAssets_1.FRAME_ASSETS[id] ?? labFrames_1.LAB_ASSETS[id] ?? DB_ASSETS[id];
 }
+/** Recortes de armações cadastradas pelo painel (vêm do banco, com o endereço da imagem em "src"). */
+const DB_ASSETS = {};
+exports.registerAsset = (id, a) => { DB_ASSETS[id] = a; };
 
 },
 "data/faceShapes":function(module,exports,require){
@@ -4911,6 +4940,7 @@ async function detectFace(img) {
 function loadImage(src) {
     return new Promise((resolve, reject) => {
         const img = new Image();
+        if (/^https?:/.test(src)) img.crossOrigin = 'anonymous';
         img.onload = () => resolve(img);
         img.onerror = () => reject(new Error('Não foi possível abrir a imagem.'));
         img.src = src;
@@ -5770,7 +5800,7 @@ function toFrame(row, slug) {
         material: row.material, rim: row.rim, colorName: row.color_name || '', colorHex: row.color_hex || '#15191C',
         lensW: row.lens_w, bridge: row.bridge, temple: row.temple, price: Number(row.price), stock: row.stock, minStock: row.min_stock,
         active: row.active, imageKey: row.image_key || undefined, imageUrl: row.image_url || undefined, fromPhoto: Boolean(row.from_photo),
-        description: row.description || '',
+        description: row.description || '', tipo: row.tipo || 'grau', hasAsset: Boolean(row.asset),
     };
 }
 function toTenant(row) {
@@ -5788,6 +5818,7 @@ exports.loadTenant = async (slug = exports.tenantSlug) => {
 };
 exports.loadFrames = async (tenant) => {
     const rows = await rest(`frames?tenant_id=eq.${tenant.uuid}&select=*&order=price.desc`);
+    (rows || []).forEach((r) => { if (r.asset && r.asset.src) require('../data/assets').registerAsset(r.id, r.asset); });
     return (rows || []).map((r) => toFrame(r, tenant.id));
 };
 exports.myRole = async (tenant) => {
@@ -5796,6 +5827,22 @@ exports.myRole = async (tenant) => {
     const rows = await rest(`members?tenant_id=eq.${tenant.uuid}&user_id=eq.${session.user.id}&select=papel`);
     return rows && rows[0] ? rows[0].papel : null;
 };
+/** Envia o recorte (PNG) da armação para o armazenamento público e devolve o endereço. */
+exports.uploadFrameImage = async (tenant, id, blob) => {
+    const t = await token();
+    const path = `${tenant.uuid}/${id}.png`;
+    const r = await fetch(`${BASE}/storage/v1/object/armacoes/${path}`, {
+        method: 'POST',
+        headers: { apikey: ANON, ...authHeader(t), 'Content-Type': 'image/png', 'x-upsert': 'true', 'cache-control': '31536000' },
+        body: blob,
+    });
+    if (!r.ok) {
+        const d = await r.json().catch(() => ({}));
+        throw new Error(d.message || d.error || `Erro ${r.status} ao enviar a foto.`);
+    }
+    return `${BASE}/storage/v1/object/public/armacoes/${path}`;
+};
+exports.createFrame = (tenant, row) => rest('frames', { method: 'POST', body: { tenant_id: tenant.uuid, ...row } });
 exports.updateFrame = (tenant, id, patch) => rest(`frames?tenant_id=eq.${tenant.uuid}&id=eq.${enc(id)}`, { method: 'PATCH', body: patch });
 exports.updateTenant = (tenant, patch) => rest(`tenants?id=eq.${tenant.uuid}`, { method: 'PATCH', body: patch });
 exports.loadResumo = async (tenant) => {
@@ -6435,6 +6482,187 @@ function LiveTestAdmin({ go }) {
                     " Testar neste aparelho")),
             note ? React.createElement("p", { className: "small muted", role: "status" }, note) : null)));
 }
+/** Recorte automático da armação: fundo claro vira transparente (lentes também), corta nas bordas e mede a cor. */
+function recortarArmacao(img, forca) {
+    const max = 1400, s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const W = Math.round(img.naturalWidth * s), H = Math.round(img.naturalHeight * s);
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, W, H);
+    const id = ctx.getImageData(0, 0, W, H), d = id.data;
+    // cor do fundo: mediana da borda da foto
+    const rs = [], gs = [], bs = [];
+    const take = (x, y) => { const i = (y * W + x) * 4; rs.push(d[i]); gs.push(d[i + 1]); bs.push(d[i + 2]); };
+    for (let x = 0; x < W; x += 2) { take(x, 0); take(x, 1); take(x, H - 1); take(x, H - 2); }
+    for (let y = 0; y < H; y += 2) { take(0, y); take(1, y); take(W - 1, y); take(W - 2, y); }
+    const med = (a) => a.sort((p, q) => p - q)[a.length >> 1];
+    const br = med(rs), bg = med(gs), bb = med(bs);
+    const tol = 8 + forca * 0.9, soft = 10 + forca * 0.5;
+    const colsN = new Uint32Array(W), rowsN = new Uint32Array(H);
+    let sr = 0, sg = 0, sb = 0, sn = 0;
+    for (let y = 0; y < H; y++)
+        for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            const dist = Math.sqrt((d[i] - br) ** 2 + (d[i + 1] - bg) ** 2 + (d[i + 2] - bb) ** 2);
+            const a = Math.max(0, Math.min(1, (dist - tol) / soft));
+            d[i + 3] = Math.round(a * 255);
+            if (a > 0.6) { colsN[x]++; rowsN[y]++; }
+            if (a > 0.95) { sr += d[i]; sg += d[i + 1]; sb += d[i + 2]; sn++; }
+        }
+    ctx.putImageData(id, 0, 0);
+    // corte: ignora pontinhos soltos (linhas e colunas com poucos pixels da armação)
+    const minC = Math.max(2, H * 0.01), minR = Math.max(2, W * 0.004);
+    let x0 = 0, x1 = W - 1, y0 = 0, y1 = H - 1;
+    while (x0 < W - 1 && colsN[x0] < minC) x0++;
+    while (x1 > x0 && colsN[x1] < minC) x1--;
+    while (y0 < H - 1 && rowsN[y0] < minR) y0++;
+    while (y1 > y0 && rowsN[y1] < minR) y1--;
+    if (x1 - x0 < 40 || y1 - y0 < 15)
+        return null;
+    const pad = Math.round((x1 - x0) * 0.01);
+    x0 = Math.max(0, x0 - pad); x1 = Math.min(W - 1, x1 + pad); y0 = Math.max(0, y0 - pad); y1 = Math.min(H - 1, y1 + pad);
+    const cw = x1 - x0 + 1, ch = y1 - y0 + 1, out = document.createElement('canvas');
+    const k = Math.min(1, 1000 / cw);
+    out.width = Math.round(cw * k); out.height = Math.round(ch * k);
+    out.getContext('2d').drawImage(c, x0, y0, cw, ch, 0, 0, out.width, out.height);
+    const hex = sn ? '#' + [sr / sn, sg / sn, sb / sn].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('') : '#15191C';
+    return { canvas: out, hex, ratio: ch / cw };
+}
+/** Nome de cor sugerido a partir da cor média da armação. */
+function nomeDaCor(hex) {
+    const n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 510, sat = mx === mn ? 0 : (mx - mn) / (255 - Math.abs(mx + mn - 255));
+    if (l < 0.3) return 'Preto';
+    if (sat < 0.15) return l > 0.75 ? 'Cristal' : l > 0.5 ? 'Prata' : 'Grafite';
+    const h = (() => { const d = mx - mn; let x = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; x *= 60; return x < 0 ? x + 360 : x; })();
+    if (h < 20 || h >= 340) return 'Vermelho';
+    if (h < 45) return l < 0.45 ? 'Marrom' : 'Tartaruga';
+    if (h < 65) return 'Dourado';
+    if (h < 170) return 'Verde';
+    if (h < 260) return 'Azul';
+    return 'Rosa';
+}
+/** "54-17-140", "54□17 140", "54 17 140" -> [54, 17, 140] */
+function lerMedidas(v) {
+    const m = String(v || '').match(/(\d{2})\D+(\d{1,2})\D+(\d{3})/);
+    return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
+}
+const CAD_VAZIO = { brand: 'Nossa Ótica', model: '', code: '', medidas: '', shape: 'retangular', material: 'Acetato', rim: 'aro-completo', tipo: 'grau', colorName: '', price: '', stock: '1', description: '' };
+/** Cadastro de armações por foto: foto -> recorte automático -> dados -> salva no catálogo e no provador. */
+function CadastroArmacoes() {
+    const { tenant, frames, backend } = (0, AppState_1.useApp)();
+    const dono = backend.role === 'dono';
+    const [f, setF] = React.useState(() => { try { return { ...CAD_VAZIO, ...JSON.parse(window.localStorage.getItem('noi-cad-ultimo') || '{}'), model: '', code: '', medidas: '', colorName: '', description: '' }; } catch (e) { return CAD_VAZIO; } });
+    const [img, setImg] = React.useState(null);
+    const [forca, setForca] = React.useState(40);
+    const [cut, setCut] = React.useState(null);
+    const [msg, setMsg] = React.useState('');
+    const [busy, setBusy] = React.useState(false);
+    const [feitos, setFeitos] = React.useState([]);
+    const fileRef = React.useRef(null);
+    const prevRef = React.useRef(null);
+    const set = (k) => (e) => setF((o) => ({ ...o, [k]: e.target.value }));
+    React.useEffect(() => {
+        if (!img) { setCut(null); return; }
+        const r = recortarArmacao(img, forca);
+        setCut(r);
+        if (r) setF((o) => (o.colorName ? o : { ...o, colorName: nomeDaCor(r.hex) }));
+    }, [img, forca]);
+    React.useEffect(() => {
+        const box = prevRef.current;
+        if (!box) return;
+        box.innerHTML = '';
+        if (cut) { cut.canvas.className = 'cad-cut'; box.appendChild(cut.canvas); }
+    }, [cut]);
+    const abrir = (file) => {
+        if (!file) return;
+        setMsg('');
+        const url = URL.createObjectURL(file);
+        const im = new Image();
+        im.onload = () => setImg(im);
+        im.onerror = () => setMsg('Não consegui abrir essa foto. Tente outra (JPG ou PNG).');
+        im.src = url;
+    };
+    // só a foto é obrigatória: o resto tem valor padrão (dá para ajustar depois no estoque)
+    const med = lerMedidas(f.medidas) || [53, 18, 140];
+    const precoDigitado = Number(String(f.price).replace(/\./g, '').replace(',', '.'));
+    const preco = precoDigitado > 0 ? precoDigitado : 300;
+    const numero = frames.length + feitos.length + 1;
+    const modelo = f.model.trim() || `Modelo ${String(numero).padStart(3, '0')}`;
+    const falta = !cut ? 'a foto da armação' : '';
+    const salvar = async () => {
+        if (falta || busy) return;
+        setBusy(true); setMsg('');
+        try {
+            const slug = (f.brand + '-' + modelo + '-' + (f.code || '')).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+            const id = slug + '-' + Math.random().toString(36).slice(2, 6);
+            const blob = await new Promise((res) => cut.canvas.toBlob(res, 'image/png'));
+            const url = await backend_1.uploadFrameImage(tenant, id, blob);
+            const frameMm = med[0] * 2 + med[1] + 6;
+            const asset = { src: url, widthPx: cut.canvas.width, heightPx: cut.canvas.height, pxPerMm: cut.canvas.width / frameMm, bridgeX: 0.5, lensCenterY: 0.5, quality: 'provisoria', note: 'Recorte automático pelo painel.' };
+            await backend_1.createFrame(tenant, {
+                id, brand: f.brand.trim() || 'Nossa Ótica', model: modelo, code: (f.code.trim() || modelo), shape: f.shape, material: f.material, rim: f.rim, tipo: f.tipo,
+                color_name: f.colorName.trim() || nomeDaCor(cut.hex), color_hex: cut.hex, lens_w: med[0], bridge: med[1], temple: med[2], price: preco, stock: Math.max(0, parseInt(f.stock, 10) || 0), min_stock: 1,
+                active: true, image_url: url, from_photo: true, description: f.description.trim(), asset,
+            });
+            try { window.localStorage.setItem('noi-cad-ultimo', JSON.stringify({ brand: f.brand, shape: f.shape, material: f.material, rim: f.rim, tipo: f.tipo, price: f.price, stock: f.stock })); } catch (e) { /* segue */ }
+            setFeitos((o) => [{ id, nome: modelo, src: url }, ...o].slice(0, 24));
+            setF((o) => ({ ...o, model: '', code: '', colorName: '', description: '' }));
+            setImg(null);
+            if (fileRef.current) fileRef.current.value = '';
+            setMsg('ok');
+            void backend.reload();
+        }
+        catch (e) {
+            setMsg('Não foi possível salvar: ' + (e instanceof Error ? e.message : String(e)));
+        }
+        setBusy(false);
+    };
+    const sel = (k, label, opts) => React.createElement("label", { className: "field" }, React.createElement("span", null, label),
+        React.createElement("select", { value: f[k], onChange: set(k) }, opts.map(([v, l]) => React.createElement("option", { key: v, value: v }, l))));
+    const inp = (k, label, extra) => React.createElement("label", { className: "field" }, React.createElement("span", null, label), React.createElement("input", { value: f[k], onChange: set(k), ...extra }));
+    return React.createElement("section", { className: "block", id: "adm-cadastro" },
+        React.createElement(SectionHeader_1.SectionHeader, { title: "Cadastrar armação", subtitle: `Tire a foto, confira o recorte e toque em Publicar. ${frames.length} armações no site.` }),
+        !dono ? React.createElement("p", { className: "muted" }, "Só o dono da ótica pode cadastrar armações.") :
+            React.createElement("div", { className: "card cad" },
+                React.createElement("div", { className: "cad-foto" },
+                    React.createElement("label", { className: "cad-drop" + (cut ? ' has' : '') },
+                        React.createElement("input", { ref: fileRef, type: "file", accept: "image/*", capture: "environment", onChange: (e) => abrir(e.target.files && e.target.files[0]) }),
+                        cut ? React.createElement("div", { ref: prevRef, className: "cad-prev" }) : React.createElement("span", null,
+                            React.createElement(Icon_1.Icon, { name: "camera", size: 22 }),
+                            React.createElement("b", null, "Tirar foto da armação"),
+                            React.createElement("small", null, "Fundo branco ou claro, boa luz, celular reto e a armação inteira na foto."))),
+                    img && !cut ? React.createElement("p", { className: "error small" }, "Não achei a armação na foto. Use um fundo branco liso ou diminua o recorte.") : null,
+                    img ? React.createElement("label", { className: "field" },
+                        React.createElement("span", null, `Recorte do fundo: ${forca < 30 ? 'leve' : forca > 60 ? 'forte' : 'médio'}`),
+                        React.createElement("input", { type: "range", min: 5, max: 90, value: forca, onChange: (e) => setForca(Number(e.target.value)) }),
+                        React.createElement("small", { className: "muted" }, "Sobrou fundo? Aumente. A armação ficou falhada? Diminua.")) : null,
+                    img ? React.createElement("button", { type: "button", className: "btn btn-ghost btn-sm", onClick: () => fileRef.current && fileRef.current.click() }, "Trocar foto") : null),
+                React.createElement("div", { className: "cad-dados" },
+                    inp('price', 'Preço cheio (R$)', { inputMode: 'decimal', placeholder: '300' }),
+                    inp('stock', 'Quantidade', { inputMode: 'numeric' }),
+                    React.createElement("details", { className: "cad-wide cad-mais" },
+                        React.createElement("summary", null, "Mais detalhes (opcional)"),
+                        React.createElement("div", { className: "cad-dados" },
+                            inp('model', 'Nome do modelo', { placeholder: modelo, autoComplete: 'off' }),
+                            inp('medidas', 'Medidas da haste (lente-ponte-haste)', { placeholder: '53-18-140', inputMode: 'numeric' }),
+                            inp('brand', 'Marca', { autoComplete: 'off' }),
+                            inp('code', 'Código da etiqueta', { autoComplete: 'off' }),
+                            sel('tipo', 'Tipo', [['grau', 'Armação de grau'], ['sol', 'Óculos de sol'], ['esportivo', 'Esportivo']]),
+                            sel('shape', 'Formato', Object.entries(require("../data/faceShapes").SHAPE_LABEL)),
+                            sel('material', 'Material', [['Acetato', 'Acetato'], ['Metal', 'Metal'], ['Titânio', 'Titânio'], ['Plástico', 'Plástico / TR90']]),
+                            sel('rim', 'Aro', [['aro-completo', 'Aro completo'], ['meio-aro', 'Meio aro (fio)'], ['sem-aro', 'Sem aro']]),
+                            inp('colorName', 'Cor', { placeholder: cut ? nomeDaCor(cut.hex) : 'Ex.: Preto fosco' }),
+                            React.createElement("label", { className: "field cad-wide" }, React.createElement("span", null, "Descrição"), React.createElement("textarea", { rows: 2, value: f.description, onChange: set('description') })),
+                            React.createElement("p", { className: "muted small cad-wide" }, "Sem medidas, usamos 53-18-140, o tamanho mais comum. Pode corrigir depois."))),
+                    cut ? React.createElement("p", { className: "muted small cad-wide" }, `Vai entrar como "${modelo}" por ${(0, format_1.formatBRL)(preco)} (${(0, format_1.formatBRL)((0, format_1.pixPrice)(preco))} no Pix).`) : null,
+                    msg === 'ok' ? React.createElement("p", { className: "cad-ok cad-wide", role: "status" }, "Pronto, já está no site! Tire a foto da próxima.") : msg ? React.createElement("p", { className: "error cad-wide", role: "alert" }, msg) : null,
+                    React.createElement("button", { type: "button", className: "btn btn-primary cad-wide cad-go", disabled: Boolean(falta) || busy, onClick: () => void salvar() }, busy ? 'Publicando…' : falta ? 'Tire a foto primeiro' : 'Publicar no site')),
+                feitos.length ? React.createElement("div", { className: "cad-feitos cad-full" },
+                    React.createElement("p", { className: "small" }, React.createElement("b", null, `Cadastradas agora (${feitos.length})`)),
+                    React.createElement("ul", null, feitos.map((x) => React.createElement("li", { key: x.id }, React.createElement("img", { src: x.src, alt: '' }), React.createElement("span", null, x.nome))))) : null));
+}
 function Admin({ go }) {
     const { tenants, tenant, setTenantId, frames, adjustStock, toggleActive, setPrice, labFrames, labEnabled, setLabEnabled, backend } = (0, AppState_1.useApp)();
     const online = backend.enabled && backend.status === 'online';
@@ -6488,7 +6716,7 @@ function Admin({ go }) {
                 React.createElement("span", null, "Provas hoje"),
                 React.createElement("b", null, "27"),
                 React.createElement("small", null, "n\u00FAmero fict\u00EDcio")))),
-        online ? React.createElement("nav", { className: "adm-nav", "aria-label": "Ir para" }, [["adm-pedidos", "Pedidos"], ["adm-clientes", "Clientes"], ["adm-estoque", "Estoque e pre\u00E7os"], ["adm-acessos", "Acessos"]].map(([id, l]) => React.createElement("button", { key: id, type: "button", onClick: () => irPara(id) }, l))) : null,
+        online ? React.createElement("nav", { className: "adm-nav", "aria-label": "Ir para" }, [["adm-pedidos", "Pedidos"], ["adm-cadastro", "Cadastrar arma\u00E7\u00E3o"], ["adm-clientes", "Clientes"], ["adm-estoque", "Estoque e pre\u00E7os"], ["adm-acessos", "Acessos"]].map(([id, l]) => React.createElement("button", { key: id, type: "button", onClick: () => irPara(id) }, l))) : null,
         React.createElement("section", { className: "block", id: "adm-estoque" },
             React.createElement(SectionHeader_1.SectionHeader, { title: "Estoque", subtitle: "Ajuste as quantidades e ative ou oculte modelos do cat\u00E1logo.", right: online ? React.createElement(Pill_1.Pill, { tone: "ok" }, "Salvo no banco") : React.createElement(Pill_1.SimBadge, null, "Some ao recarregar") }),
             backend.syncError ? React.createElement("p", { className: "error", role: "alert" }, backend.syncError) : null,
@@ -6544,6 +6772,7 @@ function Admin({ go }) {
                     React.createElement("input", { id: "lab-ativar", type: "checkbox", checked: labEnabled, onChange: (e) => setLabEnabled(e.target.checked) }),
                     " Mostrar modelos experimentais no provador e no cat\u00E1logo (s\u00F3 nesta sess\u00E3o)"),
                 React.createElement("p", { className: "muted small" }, "A imagem veio da internet e mostra uma marca de terceiros. Uso apenas interno: pe\u00E7a autoriza\u00E7\u00E3o antes de qualquer uso p\u00FAblico."))),
+        online ? React.createElement(CadastroArmacoes, null) :
         React.createElement("section", { className: "block" },
             React.createElement(SectionHeader_1.SectionHeader, { title: "Cadastro de arma\u00E7\u00F5es por foto", subtitle: "Como novos modelos entrar\u00E3o no cat\u00E1logo e no provador.", right: React.createElement(Pill_1.Pill, { tone: "plan" }, "Em projeto") }),
             React.createElement("div", { className: "card intake" },
@@ -7588,7 +7817,7 @@ function LiveTryOn({ go }) {
                 setShot({ blob: blob3, url: URL.createObjectURL(blob3) });
                 return;
             }
-            const img = await (0, faceDetect_1.loadImage)(images_1.FRAME_IMAGES[a.imageKey]);
+            const img = await (0, faceDetect_1.loadImage)((a.src || images_1.FRAME_IMAGES[a.imageKey]));
             const c = (0, capture_1.toOutput)(d, p);
             const fw = p.scale * (vw / w.sw) * ow;
             const fh = fw * (img.naturalHeight / img.naturalWidth);
@@ -7645,7 +7874,7 @@ function LiveTryOn({ go }) {
                     React.createElement("div", { className: `stage live-stage ${live ? '' : 'is-off'}`, style: { aspectRatio: String(aspect), '--aspect': String(aspect), '--cap': 58 } },
                         React.createElement("div", { ref: innerRef, className: "stage-inner", style: { transform: `translate(${tx * 100}%, ${ty * 100}%) scale(${view.z})`, '--z': String(view.z) } },
                             React.createElement("video", { ref: videoRef, className: "stage-photo live-video", playsInline: true, muted: true, autoPlay: true, "aria-label": "Imagem da c\u00E2mera frontal" }),
-                            React.createElement("div", { ref: frameRef, className: "stage-frame live-frame", style: { opacity: 0 } }, asset ? React.createElement("img", { src: images_1.FRAME_IMAGES[asset.imageKey], alt: `Armação ${frame.brand} ${frame.model}`, draggable: false }) : ((0, models3d_1.model3dFor)(frame) ? React.createElement(Frame3D_1.Frame3D, { frame: frame }) : React.createElement(FrameGlyph_1.FrameGlyph, { frame: frame }))),
+                            React.createElement("div", { ref: frameRef, className: "stage-frame live-frame", style: { opacity: 0 } }, asset ? React.createElement("img", { src: (asset.src || images_1.FRAME_IMAGES[asset.imageKey]), alt: `Armação ${frame.brand} ${frame.model}`, draggable: false }) : ((0, models3d_1.model3dFor)(frame) ? React.createElement(Frame3D_1.Frame3D, { frame: frame }) : React.createElement(FrameGlyph_1.FrameGlyph, { frame: frame }))),
                             React.createElement("canvas", { ref: diagCanvas, className: "live-diag-canvas", "aria-hidden": "true" })),
                         live && hint !== 'ok' ? (React.createElement("p", { className: `live-banner ${hint === 'sem-rosto' ? '' : 'is-warn'}`, role: "status", "aria-live": "polite" },
                             React.createElement(Icon_1.Icon, { name: hint === 'sem-rosto' ? 'user' : 'warning', size: 16 }),
@@ -7924,11 +8153,12 @@ function TryOn({ go }) {
         try {
             const load = (src) => new Promise((resolve, reject) => {
                 const im = new Image();
+                if (/^https?:/.test(src)) im.crossOrigin = 'anonymous';
                 im.onload = () => resolve(im);
                 im.onerror = () => reject(new Error('imagem'));
                 im.src = src;
             });
-            const [base, fr] = await Promise.all([load(photo.src), load(images_1.FRAME_IMAGES[focus.asset.imageKey])]);
+            const [base, fr] = await Promise.all([load(photo.src), load((focus.asset.src || images_1.FRAME_IMAGES[focus.asset.imageKey]))]);
             const W = Math.min(1080, base.naturalWidth);
             const H = Math.round((W * base.naturalHeight) / base.naturalWidth);
             const canvas = document.createElement('canvas');
