@@ -969,6 +969,14 @@ details.tips[open] summary { margin-bottom: 8px; }
   .sec-title { font-size: 1.45rem; }
   .mode-switch button { font-size: .8rem !important; padding: 10px 4px !important; }
 }
+
+.bn-imgs img { mix-blend-mode: normal !important; filter: none !important; }
+
+/* sem "multiply" (falha em alguns celulares e deixa caixa branca): fotos sobre fundo branco */
+.thumb, .thumb-photo { background: #fff !important; }
+.thumb-photo img, .brand-tile img, .hero2-media img { mix-blend-mode: normal !important; }
+.brand-tile { background: #fff !important; border: 1px solid var(--line) !important; }
+.frame-card-media .thumb { border: 1px solid var(--line); }
 </style>
 </head>
   <body>
@@ -6730,8 +6738,8 @@ function Banners({ go, shop }) {
     const sh = by('sh1918-g'), rnt = by('rnt-101-1'), bww = by('bww-premium-040');
     const slides = [
         { id: 'provador', cls: 'bn-photo', bg: 'img/modelo-armacao-preta.webp', script: 'Prove', sub: 'antes de comprar.', imgs: [], cta: 'Provar agora', side: React.createElement(React.Fragment, null, 'Veja a armação no seu rosto', React.createElement("br", null), React.createElement("em", null, 'pela câmera do celular')), act: () => go('provador') },
-        sh && T[sh.id] ? { id: 'leveza', cls: 'bn-sand', script: 'Leveza', sub: 'para o seu olhar.', imgs: [T[sh.id]], cta: 'Conheça agora', side: React.createElement(React.Fragment, null, 'Sem aro, quase invisível', React.createElement("br", null), React.createElement("em", null, `${pix(sh)} no Pix`)), act: () => require("../components/AppShell").openCatalog(go, { q: sh.brand }) } : null,
-        rnt && bww ? { id: 'pix', cls: 'bn-rose', big: true, chips: [['card', 'ou até 6x sem juros no cartão'], ['store', 'retire na loja em Juazeiro']], imgs: [T[rnt.id], T[bww.id]], cta: 'Ver armações', note: '*Condições válidas para compras pelo site.', act: () => go('catalogo') } : null,
+        sh && T[sh.id] ? { id: 'leveza', cls: 'bn-sand', script: 'Leveza', sub: 'para o seu olhar.', imgs: ['img/banner-sh1918g.webp'], cta: 'Conheça agora', side: React.createElement(React.Fragment, null, 'Sem aro, quase invisível', React.createElement("br", null), React.createElement("em", null, `${pix(sh)} no Pix`)), act: () => require("../components/AppShell").openCatalog(go, { q: sh.brand }) } : null,
+        rnt && bww ? { id: 'pix', cls: 'bn-rose', big: true, chips: [['card', 'ou até 6x sem juros no cartão'], ['store', 'retire na loja em Juazeiro']], imgs: ['img/banner-rnt1011.webp', 'img/banner-bww040.webp'], cta: 'Ver armações', note: '*Condições válidas para compras pelo site.', act: () => go('catalogo') } : null,
     ].filter(Boolean);
     const [i, setI] = (0, react_1.useState)(0);
     const [hold, setHold] = (0, react_1.useState)(false);
