@@ -977,6 +977,11 @@ details.tips[open] summary { margin-bottom: 8px; }
 .thumb-photo img, .brand-tile img, .hero2-media img { mix-blend-mode: normal !important; }
 .brand-tile { background: #fff !important; border: 1px solid var(--line) !important; }
 .frame-card-media .thumb { border: 1px solid var(--line); }
+
+.showcase-row > *, .rail2, .rail2-track { min-width: 0; }
+.showcase-row { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1100px) { .showcase-row { grid-template-columns: 300px minmax(0, 1fr); } }
+.rail2-track { scroll-snap-type: x proximity; scroll-padding-left: 2px; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 </style>
 </head>
   <body>
