@@ -994,6 +994,10 @@ details.tips[open] summary { margin-bottom: 8px; }
 .adm-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .adm-price { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: .85rem; margin: 6px 0; }
 .adm-price input { width: 110px; border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font: inherit; }
+
+.adm-nav { display: flex; flex-wrap: wrap; gap: 8px; position: sticky; top: 0; z-index: 5; background: #fff; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.adm-nav button { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: .85rem; color: var(--petrol); }
+.adm-wa { white-space: nowrap; text-decoration: none; }
 </style>
 </head>
   <body>
@@ -5667,8 +5671,17 @@ exports.myRole = async (tenant) => {
 };
 exports.updateFrame = (tenant, id, patch) => rest(`frames?tenant_id=eq.${tenant.uuid}&id=eq.${enc(id)}`, { method: 'PATCH', body: patch });
 exports.updateTenant = (tenant, patch) => rest(`tenants?id=eq.${tenant.uuid}`, { method: 'PATCH', body: patch });
+exports.loadResumo = async (tenant) => {
+    const d = new Date(); const ini = new Date(d.getFullYear(), d.getMonth(), 1).toISOString();
+    const [pagos, pend, cli] = await Promise.all([
+        rest(`orders?tenant_id=eq.${tenant.uuid}&status=in.(pago,pago_sem_estoque)&pago_em=gte.${ini}&select=valor`),
+        rest(`orders?tenant_id=eq.${tenant.uuid}&status=eq.pendente&select=id`),
+        rest(`clientes?tenant_id=eq.${tenant.uuid}&select=id,created_at`).catch(() => []),
+    ]);
+    return { vendasMes: pagos.reduce((s, o) => s + Number(o.valor), 0), pedidosMes: pagos.length, pendentes: pend.length, clientes: cli.length, clientesMes: cli.filter((c) => c.created_at >= ini).length };
+};
 exports.loadClientes = (tenant) => rest(`clientes?tenant_id=eq.${tenant.uuid}&select=id,nome,whatsapp,email,cpf,nascimento,cidade,cupom,cupom_usado_em,created_at&order=created_at.desc&limit=1000`);
-exports.loadOrders = (tenant) => rest(`orders?tenant_id=eq.${tenant.uuid}&select=id,frame_nome,tipo,valor,desconto_cadastro,cliente_nome,cliente_telefone,status,invoice_url,created_at,pago_em&order=created_at.desc&limit=30`);
+exports.loadOrders = (tenant) => rest(`orders?tenant_id=eq.${tenant.uuid}&select=id,frame_nome,tipo,valor,desconto_cadastro,cliente_nome,cliente_telefone,status,invoice_url,created_at,pago_em,expira_em&order=created_at.desc&limit=100`);
 exports.countConsultas = async (tenant) => {
     const rows = await rest(`consultas?tenant_id=eq.${tenant.uuid}&select=usou_foto&created_at=gte.${new Date(Date.now() - 30 * 864e5).toISOString()}&limit=1000`);
     return { total: rows.length, comFoto: rows.filter((r) => r.usou_foto).length };
@@ -5856,9 +5869,10 @@ function SalesSection() {
         backend_1.loadOrders(tenant).then(setOrders).catch((e) => setErr(e.message));
     }, [tenant.uuid]);
     React.useEffect(() => { load(); }, [load]);
+    const [fs, setFs] = React.useState('todos');
     const paid = (orders || []).filter((o) => o.status === 'pago');
     const total = paid.reduce((s, o) => s + Number(o.valor), 0);
-    return (React.createElement("section", { className: "block" },
+    return (React.createElement("section", { className: "block", id: "adm-pedidos" },
         React.createElement(SectionHeader_1.SectionHeader, { title: "Vendas on-line", subtitle: "Pix com 15% OFF, cartão em até 6x sem juros (até 10x com juros) ou boleto, pelo Asaas. Cliente cadastrado: 40% OFF na 1ª compra (55% no Pix).", right: React.createElement(Pill_1.Pill, { tone: tenant.pagamentosAtivos ? 'ok' : 'plan' }, tenant.pagamentosAtivos ? 'Recebendo' : 'Desligado') }),
         React.createElement("div", { className: "card block" },
             owner ? (React.createElement(React.Fragment, null,
@@ -5894,7 +5908,13 @@ function SalesSection() {
                     " pago(s) · ",
                     (0, format_1.formatBRL)(total),
                     " recebidos nesta lista"),
-                React.createElement("ul", { className: "orders" }, orders.map((o) => {
+                React.createElement("div", { className: "adm-tools" },
+                    React.createElement("select", { value: fs, onChange: (e) => setFs(e.target.value), "aria-label": "Filtrar pedidos" },
+                        React.createElement("option", { value: "todos" }, "Todos os pedidos"),
+                        React.createElement("option", { value: "pago" }, "Pagos"),
+                        React.createElement("option", { value: "pendente" }, "Aguardando pagamento"),
+                        React.createElement("option", { value: "outros" }, "Vencidos, cancelados e estornados"))),
+                React.createElement("ul", { className: "orders" }, orders.filter((o) => fs === 'todos' || (fs === 'outros' ? !['pago', 'pendente', 'pago_sem_estoque'].includes(o.status) : fs === 'pago' ? o.status.startsWith('pago') : o.status === fs)).map((o) => {
                     const st = STATUS_PEDIDO[o.status] || [o.status, 'plan'];
                     return (React.createElement("li", { key: o.id },
                         React.createElement("div", null,
@@ -5911,7 +5931,9 @@ function SalesSection() {
                                 when(o.created_at),
                                 o.cliente_telefone ? React.createElement(React.Fragment, null,
                                     " · ",
-                                    React.createElement("a", { href: `https://wa.me/55${o.cliente_telefone}`, target: "_blank", rel: "noopener noreferrer" }, "WhatsApp do cliente")) : null)),
+                                    React.createElement("a", { href: `https://wa.me/55${o.cliente_telefone}`, target: "_blank", rel: "noopener noreferrer" }, "WhatsApp do cliente")) : null,
+                                o.invoice_url ? React.createElement(React.Fragment, null, " \u00B7 ", React.createElement("a", { href: o.invoice_url, target: "_blank", rel: "noopener noreferrer" }, "Ver cobran\u00E7a")) : null,
+                                o.status === 'pendente' && o.expira_em ? ` \u00B7 reserva at\u00E9 ${new Date(o.expira_em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : null)),
                         React.createElement(Pill_1.Pill, { tone: st[1] }, st[0])));
                 })))))));
 }
@@ -5939,7 +5961,7 @@ function ClientesSection() {
         const txt = '﻿' + [head, ...lin].map((l) => l.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = `clientes-nossa-otica-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
     };
-    return React.createElement("section", { className: "block" },
+    return React.createElement("section", { className: "block", id: "adm-clientes" },
         React.createElement(SectionHeader_1.SectionHeader, { title: "Clientes cadastrados", subtitle: "Quem fez o cadastro de 40% OFF no site. Use para campanhas e aniversários.", right: rows ? React.createElement(Pill_1.Pill, { tone: "ok" }, `${all.length} cadastro(s)`) : null }),
         React.createElement("div", { className: "card block" },
             React.createElement("div", { className: "kpis adm-kpis" },
@@ -5957,16 +5979,23 @@ function ClientesSection() {
                 React.createElement("button", { type: "button", className: "btn btn-ghost btn-sm", onClick: load }, React.createElement(Icon_1.Icon, { name: "refresh", size: 14 }), " Atualizar"),
                 React.createElement("button", { type: "button", className: "btn btn-primary btn-sm", disabled: !list.length, onClick: csv }, "Baixar planilha")),
             err ? React.createElement("p", { className: "error" }, err) : null,
-            rows === null ? React.createElement("p", { className: "muted small" }, "Carregando…") : list.length === 0 ? React.createElement("p", { className: "muted small" }, all.length ? "Nenhum cliente com esse filtro." : "Ainda ninguém se cadastrou.") :
+            rows === null ? (err ? null : React.createElement("p", { className: "muted small" }, "Carregando\u2026")) : list.length === 0 ? React.createElement("p", { className: "muted small" }, all.length ? "Nenhum cliente com esse filtro." : "Ainda ninguém se cadastrou.") :
                 React.createElement("div", { className: "adm-table-wrap" }, React.createElement("table", { className: "adm-table" },
-                    React.createElement("thead", null, React.createElement("tr", null, ["Nome", "WhatsApp", "Cidade/bairro", "Nascimento", "Desconto", "Cadastro"].map((h) => React.createElement("th", { key: h }, h)))),
+                    React.createElement("thead", null, React.createElement("tr", null, ["Nome", "WhatsApp", "Cidade/bairro", "Nascimento", "Desconto", "Cadastro", ""].map((h) => React.createElement("th", { key: h }, h)))),
                     React.createElement("tbody", null, list.map((r) => React.createElement("tr", { key: r.id },
                         React.createElement("td", null, React.createElement("b", null, r.nome), r.email ? React.createElement("div", { className: "muted small" }, r.email) : null),
                         React.createElement("td", null, React.createElement("a", { href: `https://wa.me/55${dig(r.whatsapp)}`, target: "_blank", rel: "noopener noreferrer" }, fmtTel(r.whatsapp))),
                         React.createElement("td", null, r.cidade),
                         React.createElement("td", null, fmtData(r.nascimento), aniv(r) ? React.createElement("b", { className: "adm-tag" }, "aniversário") : null),
                         React.createElement("td", null, r.cupom_usado_em ? React.createElement(Pill_1.Pill, { tone: "ok" }, `Usado em ${fmtData(r.cupom_usado_em)}`) : React.createElement(Pill_1.Pill, { tone: "info" }, "Disponível")),
-                        React.createElement("td", { className: "muted small" }, new Date(r.created_at).toLocaleDateString('pt-BR')))))))));
+                        React.createElement("td", { className: "muted small" }, new Date(r.created_at).toLocaleDateString('pt-BR')),
+                        React.createElement("td", null, (() => {
+                            const p1 = String(r.nome || '').split(' ')[0];
+                            const msg = aniv(r) ? `Oi, ${p1}! A Nossa Ótica deseja um feliz aniversário! Passe na loja (Rua Pio X, 1020 – Salesianos) ou veja as armações no site: https://nossaotica.github.io/nossaotica/`
+                                : !r.cupom_usado_em ? `Oi, ${p1}! Aqui é da Nossa Ótica. Seu desconto de 40% na primeira compra pelo site continua ativo (55% pagando no Pix). É só comprar com o seu CPF: https://nossaotica.github.io/nossaotica/`
+                                : `Oi, ${p1}! Aqui é da Nossa Ótica. Tudo certo com a sua armação? Qualquer ajuste, é só chamar.`;
+                            return React.createElement("a", { className: "btn btn-ghost btn-sm adm-wa", href: `https://wa.me/55${dig(r.whatsapp)}?text=${encodeURIComponent(msg)}`, target: "_blank", rel: "noopener noreferrer" }, React.createElement(Icon_1.Icon, { name: "whatsapp", size: 14 }), aniv(r) ? ' Parab\u00E9ns' : !r.cupom_usado_em ? ' Lembrar desconto' : ' P\u00F3s-venda');
+                        })()))))))));
 }
 /** Assinatura da ótica no sistema (cobrada pelo Asaas). Só o dono. */
 function SubscriptionSection() {
@@ -6104,7 +6133,7 @@ function OfflineSalesSection() {
         setTesting(on);
         setNote(on ? 'Teste ligado só neste aparelho. Abra o provador e toque em "Comprar ou reservar".' : 'Teste desligado. Este aparelho volta a usar a configuração do index.html.');
     };
-    return (React.createElement("section", { className: "block" },
+    return (React.createElement("section", { className: "block", id: "adm-pedidos" },
         React.createElement(SectionHeader_1.SectionHeader, { title: "Vendas on-line", subtitle: "Clientes pagam a armação ou um sinal por PIX, cartão ou boleto. Funciona sem o Supabase.", right: React.createElement(Pill_1.Pill, { tone: liveOn ? 'ok' : testing ? 'warn' : 'plan' }, liveOn ? 'Ativo no site' : testing ? 'Em teste neste aparelho' : 'Desligado') }),
         React.createElement("div", { className: "card block" },
             React.createElement("label", { className: "check" },
@@ -6221,6 +6250,10 @@ function Admin({ go }) {
     const [consultas, setConsultas] = React.useState(null);
     React.useEffect(() => { if (online)
         backend_1.countConsultas(tenant).then(setConsultas).catch(() => setConsultas(null)); }, [online, tenant.uuid]);
+    const [resumo, setResumo] = React.useState(null);
+    React.useEffect(() => { if (online)
+        backend_1.loadResumo(tenant).then(setResumo).catch(() => setResumo(null)); }, [online, tenant.uuid]);
+    const irPara = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     const active = frames.filter((f) => f.active).length;
     const low = frames.filter((f) => f.stock <= f.minStock).length;
     const value = frames.reduce((s, f) => s + f.price * f.stock, 0);
@@ -6245,6 +6278,18 @@ function Admin({ go }) {
                 React.createElement("span", null, "Valor em estoque"),
                 React.createElement("b", null, (0, format_1.formatBRL)(value)),
                 online ? null : React.createElement("small", null, "pre\u00E7os fict\u00EDcios")),
+            online ? React.createElement("div", { className: "card kpi" },
+                React.createElement("span", null, "Vendas no m\u00EAs"),
+                React.createElement("b", null, resumo ? (0, format_1.formatBRL)(resumo.vendasMes) : '\u2014'),
+                React.createElement("small", null, resumo ? `${resumo.pedidosMes} pedido(s) pago(s)` : '')) : null,
+            online ? React.createElement("div", { className: "card kpi" },
+                React.createElement("span", null, "Aguardando pagamento"),
+                React.createElement("b", { className: resumo && resumo.pendentes ? 'warn' : '' }, resumo ? resumo.pendentes : '\u2014'),
+                React.createElement("small", null, "reservas abertas")) : null,
+            online ? React.createElement("div", { className: "card kpi" },
+                React.createElement("span", null, "Clientes cadastrados"),
+                React.createElement("b", null, resumo ? resumo.clientes : '\u2014'),
+                React.createElement("small", null, resumo ? `${resumo.clientesMes} neste m\u00EAs` : '')) : null,
             online ? (React.createElement("div", { className: "card kpi" },
                 React.createElement("span", null, "Consultorias (30 dias)"),
                 React.createElement("b", null, consultas ? consultas.total : '—'),
@@ -6252,7 +6297,8 @@ function Admin({ go }) {
                 React.createElement("span", null, "Provas hoje"),
                 React.createElement("b", null, "27"),
                 React.createElement("small", null, "n\u00FAmero fict\u00EDcio")))),
-        React.createElement("section", { className: "block" },
+        online ? React.createElement("nav", { className: "adm-nav", "aria-label": "Ir para" }, [["adm-pedidos", "Pedidos"], ["adm-clientes", "Clientes"], ["adm-estoque", "Estoque e pre\u00E7os"]].map(([id, l]) => React.createElement("button", { key: id, type: "button", onClick: () => irPara(id) }, l))) : null,
+        React.createElement("section", { className: "block", id: "adm-estoque" },
             React.createElement(SectionHeader_1.SectionHeader, { title: "Estoque", subtitle: "Ajuste as quantidades e ative ou oculte modelos do cat\u00E1logo.", right: online ? React.createElement(Pill_1.Pill, { tone: "ok" }, "Salvo no banco") : React.createElement(Pill_1.SimBadge, null, "Some ao recarregar") }),
             backend.syncError ? React.createElement("p", { className: "error", role: "alert" }, backend.syncError) : null,
             frames.length === 0 ? (React.createElement("div", { className: "card empty" },
