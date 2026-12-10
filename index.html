@@ -1098,6 +1098,14 @@ details.tips[open] summary { margin-bottom: 8px; }
 .gal-thumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .gal-try{align-self:stretch}
 @media (max-width:560px){.gal{padding:0;align-items:flex-end}.gal-box{border-radius:16px 16px 0 0;padding:14px}.gal-nav{width:36px;height:36px;font-size:24px}.gal-thumbs button{width:68px}}
+
+.fc-buy .buy-btn{width:100%;justify-content:center;padding:12px 10px;font-size:.88rem;min-height:0;margin:6px 0 0;white-space:nowrap}
+.fc-buy + .fc-try{margin-top:8px}
+.brand-tile{min-height:120px;justify-content:center}
+.brand-tile .brand-name{font-size:1.15rem;letter-spacing:.16em}
+.brand-tile .brand-qtd{display:block;font-size:.72rem;letter-spacing:.04em;text-transform:none;font-weight:500;color:#6b7280}
+.brand-tile .brand-logo{max-width:170px;height:64px;object-fit:contain}
+@media (max-width:520px){.brand-tile{min-height:92px}.brand-tile .brand-name{font-size:.9rem;letter-spacing:.1em}}
 </style>
 </head>
   <body>
@@ -1732,7 +1740,7 @@ const maskPhone = (v) => {
     return d.length > 10 ? d.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, '($1) $2-$3') : d.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, '($1) $2-$3').replace(/\($/, '');
 };
 /** Comprar ou reservar (sinal) a armação. A cobrança é criada no servidor; o cliente paga na fatura do Asaas. */
-function OnlineBuy({ frame }) {
+function OnlineBuy({ frame, label }) {
     const { tenant, backend } = (0, AppState_1.useApp)();
     const [open, setOpen] = (0, react_1.useState)(false);
     const [tipo, setTipo] = (0, react_1.useState)('sinal');
@@ -1806,7 +1814,7 @@ function OnlineBuy({ frame }) {
     return (React.createElement(React.Fragment, null,
         React.createElement("button", { type: "button", className: "btn btn-primary btn-lg buy-btn", disabled: semEstoque, onClick: () => { setOpen(true); setDone(null); setMsg(''); } },
             React.createElement(Icon_1.Icon, { name: "lock", size: 18 }),
-            semEstoque ? ' Esgotado' : ' Comprar ou reservar'),
+            semEstoque ? ' Esgotado' : (label || ' Comprar ou reservar')),
         open ? (React.createElement(Modal_1.Modal, { title: done ? 'Pagamento' : 'Comprar ou reservar', onClose: () => setOpen(false) }, done ? (expirou ? (React.createElement("div", { className: "reserva-fim", role: "alert" },
             React.createElement("p", null,
                 React.createElement("b", null, "O tempo da reserva acabou."),
@@ -1895,7 +1903,7 @@ const savedReserva = (frameId) => {
 };
 const hhmm = (t) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const mmss = (ms) => { const t = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
-function OfflineBuy({ frame, tenant, cfg }) {
+function OfflineBuy({ frame, tenant, cfg, label }) {
     const [open, setOpen] = (0, react_1.useState)(false);
     const [now, setNow] = (0, react_1.useState)(() => Date.now());
     const [step, setStep] = (0, react_1.useState)('dados');
@@ -2016,7 +2024,7 @@ function OfflineBuy({ frame, tenant, cfg }) {
     return (React.createElement(React.Fragment, null,
         React.createElement("button", { type: "button", className: "btn btn-primary btn-lg buy-btn", disabled: semEstoque, onClick: abrir },
             React.createElement(Icon_1.Icon, { name: semEstoque ? "x" : "lock", size: 18 }),
-            semEstoque ? ' Esgotado' : ' Comprar ou reservar'),
+            semEstoque ? ' Esgotado' : (label || ' Comprar ou reservar')),
         open ? (React.createElement(Modal_1.Modal, { title: step === 'pagar' ? 'Pagamento' : 'Comprar ou reservar', onClose: () => setOpen(false) }, step === 'pagar' && pedido ? (React.createElement("div", { className: "buy-form" },
             React.createElement("p", null,
                 "Pedido ",
@@ -2106,16 +2114,16 @@ function OfflineBuy({ frame, tenant, cfg }) {
             React.createElement("p", { className: "muted small" }, `Formas aceitas: ${formas}. A arma\u00E7\u00E3o fica reservada por ${reservaMin()} minutos esperando o pagamento.`))))) : null));
 }
 /** Escolhe o fluxo: com Supabase, cobrança pelo servidor (Asaas API); sem ele, PIX e link de pagamento. */
-function BuyBox({ frame }) {
+function BuyBox({ frame, label }) {
     const { tenant, backend } = (0, AppState_1.useApp)();
     if (!frame || frame.experimental || !(frame.price > 0))
         return null;
     if (backend.enabled && backend.status === 'online')
-        return tenant.pagamentosAtivos ? React.createElement(OnlineBuy, { frame: frame }) : null;
+        return tenant.pagamentosAtivos ? React.createElement(OnlineBuy, { frame: frame, label: label }) : null;
     if (backend.enabled && backend.status !== 'erro')
         return null;
     const cfg = payments_1.get();
-    return payments_1.available(cfg, frame) ? React.createElement(OfflineBuy, { frame: frame, tenant: tenant, cfg: cfg }) : null;
+    return payments_1.available(cfg, frame) ? React.createElement(OfflineBuy, { frame: frame, tenant: tenant, cfg: cfg, label: label }) : null;
 }
 
 },
@@ -2185,12 +2193,12 @@ function PriceBlock({ price, compact }) {
 }
 exports.PriceBlock = PriceBlock;
 /** Fotos reais extras de cada armação (tiradas na loja), em img/armacoes/galeria/<id>-N.jpg. */
-const GALERIA = {"aviador-dourado": 2, "bamam-redondo-preto": 2, "bamam-retangular-cinza": 1, "esportivo-mascara": 2, "esportivo-meio-aro": 2, "flex-gold-fx0001": 2, "flex-gold-fx2321": 2, "flex-metal-retangular": 1, "flex-retangular-preto": 2, "latitude-acetato-preto": 2, "latitude-isa15007": 2, "latitude-meio-aro-grafite": 2, "latitude-meio-aro-preto": 1, "latitude-premium-retangular": 1, "wayfarer-preto": 2};
+const GALERIA = {"aviador-dourado": 1, "bamam-redondo-preto": 2, "bamam-retangular-cinza": 1, "esportivo-mascara": 2, "esportivo-meio-aro": 1, "flex-gold-fx0001": 2, "flex-gold-fx2321": 1, "flex-metal-retangular": 1, "flex-retangular-preto": 2, "latitude-acetato-preto": 2, "latitude-isa15007": 1, "latitude-meio-aro-grafite": 2, "latitude-premium-retangular": 1, "wayfarer-preto": 2};
 function fotosDe(frame) {
     const n = GALERIA[frame.id] || 0;
     const lista = [];
-    if (frame.imageUrl) lista.push(/^img\//.test(frame.imageUrl) ? frame.imageUrl + '?v=3' : frame.imageUrl);
-    for (let i = 1; i <= n; i++) lista.push(`img/armacoes/galeria/${frame.id}-${i}.jpg?v=3`);
+    if (frame.imageUrl) lista.push(/^img\//.test(frame.imageUrl) ? frame.imageUrl + '?v=4' : frame.imageUrl);
+    for (let i = 1; i <= n; i++) lista.push(`img/armacoes/galeria/${frame.id}-${i}.jpg?v=4`);
     return lista;
 }
 exports.fotosDe = fotosDe;
@@ -2241,6 +2249,7 @@ function FrameCard({ frame, favorite, onToggleFavorite, onTry }) {
             React.createElement("p", { className: "fc-color" }, frame.tipo === 'sol' ? "\u00D3culos de sol" : (frame.tipo === 'esportivo' || /esportivo/i.test(frame.model)) ? "\u00D3culos esportivo" : "Arma\u00E7\u00E3o de grau", frame.colorName ? `, ${frame.colorName.toLowerCase()}` : ''),
             frame.price > 0 ? React.createElement(PriceBlock, { price: frame.price }) : React.createElement("p", { className: "price" }, 'Em teste'),
             stock.tone === 'ok' ? null : React.createElement(Pill_1.Pill, { tone: stock.tone }, frame.stock <= 0 ? 'Esgotado' : frame.stock === 1 ? '\u00DAltima unidade' : `\u00DAltimas ${frame.stock} unidades`),
+            frame.price > 0 && stock.tone !== 'out' ? React.createElement("div", { className: "fc-buy" }, React.createElement(require("./BuyBox").BuyBox, { frame: frame, label: " Comprar" })) : null,
             React.createElement("button", { type: "button", className: "btn btn-ghost fc-try", onClick: () => onTry(frame.id) },
                 React.createElement(Icon_1.Icon, { name: "glasses", size: 18 }),
                 " Provar no rosto"),
@@ -3426,7 +3435,7 @@ const models3d_1 = require("../data/models3d");
  * Sem imagem, mostra o desenho vetorial (modelos de demonstração, não usados no catálogo atual).
  */
 function FrameThumb({ frame, className }) {
-    const src = models3d_1.MODEL_THUMBS[frame.id] || (frame.imageKey ? (frame.src || images_1.FRAME_IMAGES[frame.imageKey]) : undefined) || (frame.imageUrl && /^img\//.test(frame.imageUrl) ? frame.imageUrl + '?v=3' : frame.imageUrl);
+    const src = models3d_1.MODEL_THUMBS[frame.id] || (frame.imageKey ? (frame.src || images_1.FRAME_IMAGES[frame.imageKey]) : undefined) || (frame.imageUrl && /^img\//.test(frame.imageUrl) ? frame.imageUrl + '?v=4' : frame.imageUrl);
     if (!src && (0, models3d_1.model3dFor)(frame))
         return React.createElement("div", { className: `thumb thumb-photo thumb-3d ${className ?? ''}`.trim() }, React.createElement(Frame3D_1.Frame3D, { frame: frame, variant: "thumb" }));
     return (React.createElement("div", { className: `thumb ${src ? 'thumb-photo' : 'thumb-glyph'} ${className ?? ''}`.trim() }, src ? (React.createElement("img", { src: src, alt: `Armação ${frame.brand} ${frame.model}`, loading: "lazy", decoding: "async" })) : (React.createElement(FrameGlyph_1.FrameGlyph, { frame: frame }))));
@@ -7490,8 +7499,12 @@ function Home({ go }) {
     const heroImg = hero ? models3d_1.MODEL_THUMBS[hero.id] : null;
     const tryOn = (id) => { selectFrame(id); go('provador'); };
     const card = (f) => React.createElement(FrameCard_1.FrameCard, { frame: f, favorite: favorites.includes(f.id), onToggleFavorite: toggleFavorite, onTry: tryOn });
-    const brands = [...new Set(shop.map((f) => f.brand))];
-    const BrandTileInner = (b) => { const f = shop.find((x) => x.brand === b); const src = f && models3d_1.MODEL_THUMBS[f.id]; return React.createElement(React.Fragment, null, src ? React.createElement("img", { src: src, alt: "", loading: "lazy" }) : null, React.createElement("span", null, b)); };
+    const famDe = (b) => String(b || '').replace(/\s+(premium|eyewear|gold)$/i, '').trim();
+    const famCount = {}; shop.forEach((f) => { const b = famDe(f.brand); if (b) famCount[b] = (famCount[b] || 0) + 1; });
+    const brands = Object.keys(famCount).sort((x, y) => famCount[y] - famCount[x] || x.localeCompare(y));
+    /** Logos oficiais das marcas: arquivos em img/marcas/<marca>.png (enviados pela loja). Sem arquivo, mostra o nome. */
+    const MARCA_LOGOS = {};
+    const BrandTileInner = (b) => { const src = MARCA_LOGOS[b]; return src ? React.createElement("img", { src: src, alt: b, loading: "lazy", className: "brand-logo" }) : React.createElement(React.Fragment, null, React.createElement("span", { className: "brand-name" }, b), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)); };
     return (React.createElement(React.Fragment, null,
         React.createElement(Banners, { go: go, shop: shop }),
         React.createElement("ul", { className: "seals" },
