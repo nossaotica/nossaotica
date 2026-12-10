@@ -933,6 +933,42 @@ details.tips[open] summary { margin-bottom: 8px; }
 .reserva-timer.is-low { background: var(--danger-bg); }
 .reserva-fim { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; border: 1px solid var(--danger); }
 .field.field-wide input { max-width: 100%; width: 100%; }
+
+/* ===== ajustes do celular ===== */
+@media (max-width: 899px) {
+  .topbar { position: relative; }
+  .catbar { position: sticky; top: 0; z-index: 19; }
+  .pct-float { display: none !important; }
+  .ftabs { justify-content: flex-start; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .frame-card .brand { font-size: .62rem; letter-spacing: .1em; }
+  .frame-card .h3 { font-size: .92rem; line-height: 1.25; }
+  .frame-card .fc-color, .frame-card .pb-full, .frame-card .fc-grau { display: none; }
+  .frame-card .pb { margin-top: 2px; }
+  .frame-card .pb-pix { gap: 4px; }
+  .frame-card .pb-pix b { font-size: 1.02rem; }
+  .frame-card .pb-pix span { font-size: .75rem; }
+  .frame-card .pb-pix em { font-size: .6rem; padding: 1px 4px; }
+  .frame-card .pb-parc { font-size: .74rem; }
+  .frame-card .fc-try { padding: 9px 6px; font-size: .68rem; letter-spacing: .03em; margin-top: 8px; gap: 4px; }
+  .frame-card .fc-try svg { width: 14px; height: 14px; }
+  .frame-card-media .fav { width: 32px; height: 32px; }
+  .frame-card .pill { font-size: .62rem; left: 6px; top: 6px; }
+  .rail2-track { grid-auto-columns: 46% !important; gap: 10px; }
+  .rail2-item > .frame-card { padding: 8px; }
+  .showcase { padding-top: 24px; padding-bottom: 26px; }
+  .brands { grid-template-columns: repeat(2, 1fr) !important; }
+  .stories { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 58%; overflow-x: auto; justify-content: start; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .stories::-webkit-scrollbar { display: none; }
+  .story { scroll-snap-align: start; }
+  .story-txt b { font-size: 1rem !important; } .story-txt { font-size: .78rem !important; }
+  .snellen { width: 260px !important; padding: 16px 10px 12px; zoom: .72; }
+  .exam { padding: 22px 16px; }
+  .visit-img { aspect-ratio: 4 / 3; }
+  .page { gap: 30px; padding-bottom: 96px; }
+  .sec-title { font-size: 1.45rem; }
+  .mode-switch button { font-size: .8rem !important; padding: 10px 4px !important; }
+}
 </style>
 </head>
   <body>
