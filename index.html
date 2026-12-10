@@ -1421,7 +1421,7 @@ function CategoryBar({ onNavigate, route }) {
     const wa = (t) => () => { setOpen(null); window.open(waMsg(t), '_blank', 'noopener'); };
     const MENUS = [
         { id: 'armacoes', icon: 'glasses', label: 'Arma\u00E7\u00F5es', cols: [
-            { t: 'Marcas', items: [...uniq('brand').map((b) => ({ l: b, a: cat({ q: b }) })), { l: 'Todas as marcas', a: cat({}), strong: true }] },
+            { t: 'Marcas', items: [{ l: 'Todas as marcas', a: cat({}), strong: true }, ...(() => { const fam = {}; shop.forEach((f) => { const b = String(f.brand || '').replace(/\s+(premium|eyewear|gold)$/i, '').trim(); if (b) fam[b] = (fam[b] || 0) + 1; }); return Object.keys(fam).sort((x, y) => fam[y] - fam[x] || x.localeCompare(y)).map((b) => ({ l: b, a: cat({ q: b }) })); })()] },
             { t: 'Material', items: uniq('material').map((m) => ({ l: m, a: cat({ material: m }) })) },
             { t: 'Formato', items: [...uniq('shape').map((sh) => ({ l: LBL[sh] || sh, a: cat({ shape: sh }) })), ...(shop.some((f) => f.rim === 'sem-aro') ? [{ l: 'Sem aro', a: cat({ q: 'sem aro' }) }] : [])] },
             ], promo: { img: 'img/modelo-loja.webp', t: 'Prove no rosto', s: 'Veja a arma\u00E7\u00E3o em voc\u00EA pela c\u00E2mera do celular.', b: 'Abrir o provador', a: () => { setOpen(null); onNavigate('provador'); } } },
