@@ -1426,12 +1426,12 @@ function CategoryBar({ onNavigate, route }) {
     const wa = (t) => () => { setOpen(null); window.open(waMsg(t), '_blank', 'noopener'); };
     const MENUS = [
         { id: 'armacoes', icon: 'glasses', label: 'Arma\u00E7\u00F5es', cols: [
-            { t: 'Marcas', items: [{ l: 'Todas as marcas', a: cat({ tipo: 'grau' }), strong: true }, ...(() => { const fam = {}; grauF.forEach((f) => { const b = String(f.brand || '').replace(/\s+(premium|eyewear|gold)$/i, '').trim(); if (b) fam[b] = (fam[b] || 0) + 1; }); return Object.keys(fam).sort((x, y) => fam[y] - fam[x] || x.localeCompare(y)).map((b) => ({ l: b, a: cat({ q: b, tipo: 'grau' }) })); })()] },
+            { t: 'Marcas', items: [{ l: 'Ver modelos', a: cat({ tipo: 'grau' }), strong: true }, ...(() => { const fam = {}; grauF.forEach((f) => { const b = String(f.brand || '').replace(/\s+(premium|eyewear|gold)$/i, '').trim(); if (b) fam[b] = (fam[b] || 0) + 1; }); return Object.keys(fam).sort((x, y) => fam[y] - fam[x] || x.localeCompare(y)).map((b) => ({ l: b, a: cat({ q: b, tipo: 'grau' }) })); })()] },
             { t: 'Material', items: [...new Set(grauF.map((f) => f.material).filter(Boolean))].map((m) => ({ l: m, a: cat({ material: m, tipo: 'grau' }) })) },
             { t: 'Formato', items: [...[...new Set(grauF.map((f) => f.shape).filter(Boolean))].map((sh) => ({ l: LBL[sh] || sh, a: cat({ shape: sh, tipo: 'grau' }) })), ...(grauF.some((f) => f.rim === 'sem-aro') ? [{ l: 'Sem aro', a: cat({ q: 'sem aro', tipo: 'grau' }) }] : [])] },
             ], promo: { img: 'img/modelo-loja.webp', t: 'Prove no rosto', s: 'Veja a arma\u00E7\u00E3o em voc\u00EA pela c\u00E2mera do celular.', b: 'Abrir o provador', a: () => { setOpen(null); onNavigate('provador'); } } },
         { id: 'sol', icon: 'sun', label: '\u00D3culos de Sol', cols: [
-            ...(solF.length || espF.length ? [{ t: 'No site', items: [...(solF.length ? [{ l: `Todos os \u00F3culos de sol (${solF.length})`, a: cat({ tipo: 'sol' }), strong: true }] : []), ...[...new Set(solF.map((f) => famDe(f.brand)).filter(Boolean))].map((b) => ({ l: b, a: cat({ q: b, tipo: 'sol' }) })), ...(espF.length ? [{ l: `Esportivos (${espF.length})`, a: cat({ tipo: 'esportivo' }) }] : [])] }] : []),
+            ...(solF.length || espF.length ? [{ t: 'No site', items: [...(solF.length ? [{ l: 'Ver modelos', a: cat({ tipo: 'sol' }), strong: true }] : []), ...[...new Set(solF.map((f) => famDe(f.brand)).filter(Boolean))].map((b) => ({ l: b, a: cat({ q: b, tipo: 'sol' }) })), ...(espF.length ? [{ l: `Esportivos (${espF.length})`, a: cat({ tipo: 'esportivo' }) }] : [])] }] : []),
             { t: 'Na loja', items: [{ l: 'Ver mais modelos pelo WhatsApp', a: wa('Olá! Quero ver os modelos de óculos de sol que vocês têm.') }, { l: '\u00D3culos de sol com grau', a: wa('Olá! Quero orçamento de óculos de sol com grau.') }, { l: 'Clip-on para arma\u00E7\u00E3o', a: wa('Olá! Vocês têm clip-on de sol?') }] },
             { t: 'Visite a loja', items: [{ l: 'Rua Pio X, 1020 \u2013 Salesianos', a: () => { setOpen(null); window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rua Pio X, 1020, Salesianos, Juazeiro do Norte - CE'), '_blank', 'noopener'); } }, { l: 'Como chegar', a: () => { setOpen(null); window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rua Pio X, 1020, Salesianos, Juazeiro do Norte - CE'), '_blank', 'noopener'); }, strong: true }] },
             ] },
@@ -2185,7 +2185,7 @@ function PriceBlock({ price, compact }) {
 }
 exports.PriceBlock = PriceBlock;
 /** Fotos reais extras de cada armação (tiradas na loja), em img/armacoes/galeria/<id>-N.jpg. */
-const GALERIA = {"aviador-dourado": 4, "latitude-isa15007": 3, "bamam-redondo-preto": 3, "bamam-retangular-cinza": 3, "flex-metal-retangular": 3, "latitude-meio-aro-preto": 3, "latitude-premium-retangular": 3, "latitude-acetato-preto": 2, "wayfarer-preto": 3, "esportivo-mascara": 2, "latitude-meio-aro-grafite": 4, "designers-meio-aro-azul": 3, "flex-retangular-preto": 3, "flex-gold-fx0001": 4, "flex-redondo-metal": 2, "esportivo-meio-aro": 2, "flex-gold-fx2321": 5};
+const GALERIA = {"aviador-dourado": 2, "bamam-redondo-preto": 2, "bamam-retangular-cinza": 1, "esportivo-mascara": 2, "esportivo-meio-aro": 2, "flex-gold-fx0001": 2, "flex-gold-fx2321": 2, "flex-metal-retangular": 1, "flex-retangular-preto": 2, "latitude-acetato-preto": 2, "latitude-isa15007": 2, "latitude-meio-aro-grafite": 2, "latitude-meio-aro-preto": 1, "latitude-premium-retangular": 1, "wayfarer-preto": 2};
 function fotosDe(frame) {
     const n = GALERIA[frame.id] || 0;
     const lista = [];
@@ -2217,7 +2217,7 @@ function Galeria({ frame, onClose }) {
                 fotos.length > 1 ? React.createElement("button", { type: "button", className: "gal-nav gal-prev", "aria-label": "Foto anterior", onClick: () => ir(-1) }, "\u2039") : null,
                 fotos.length > 1 ? React.createElement("button", { type: "button", className: "gal-nav gal-next", "aria-label": "Pr\u00F3xima foto", onClick: () => ir(1) }, "\u203A") : null,
                 React.createElement("span", { className: "gal-count" }, `${i + 1} / ${fotos.length}`),
-                i > 0 ? React.createElement("span", { className: "gal-tag" }, "Foto real na loja") : null),
+                null),
             React.createElement("div", { className: "gal-thumbs" }, fotos.map((f, j) => React.createElement("button", { key: f, type: "button", className: j === i ? 'is-on' : '', "aria-label": `Ver foto ${j + 1}`, onClick: () => setI(j) },
                 React.createElement("img", { src: f, alt: "", loading: "lazy" })))),
             React.createElement("button", { type: "button", className: "btn btn-primary gal-try", onClick: () => { onClose(); frame.__try && frame.__try(); } }, "Provar no rosto")));
