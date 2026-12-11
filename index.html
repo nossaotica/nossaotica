@@ -1110,6 +1110,12 @@ details.tips[open] summary { margin-bottom: 8px; }
 .brand-tile .brand-logo{width:auto;max-width:78%;height:62px;object-fit:contain;mix-blend-mode:normal}
 @media (max-width:520px){.brand-tile{min-height:92px}.brand-tile .brand-name{font-size:.9rem;letter-spacing:.1em}}
 @media (max-width:520px){.frame-card .fc-buy .buy-btn,.frame-card .fc-try{font-size:.74rem;letter-spacing:.03em;padding-left:6px;padding-right:6px;gap:4px;white-space:nowrap}.frame-card .fc-buy .buy-btn svg,.frame-card .fc-try svg{width:15px;height:15px;flex:none}}
+
+.picker-wrap{position:relative}
+.picker-seta{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:38px;height:38px;border-radius:50%;border:1px solid #e3e3e3;background:rgba(255,255,255,.96);box-shadow:0 2px 6px rgba(0,0,0,.15);font-size:26px;line-height:1;color:#1d1d1f;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 0 3px}
+.picker-seta-esq{left:-6px}.picker-seta-dir{right:-6px}
+.picker-seta:hover{background:#fff}
+@media (max-width:520px){.picker-seta{width:34px;height:34px;font-size:23px}.picker-seta-esq{left:-2px}.picker-seta-dir{right:-2px}}
 </style>
 </head>
   <body>
@@ -2211,6 +2217,8 @@ function PriceBlock({ price, compact }) {
 }
 exports.PriceBlock = PriceBlock;
 /** Fotos reais extras de cada armação (tiradas na loja), em img/armacoes/galeria/<id>-N.jpg. */
+/** Armações sem foto de frente boa para o provador (ficam só na vitrine até ganharem foto nova). */
+window.__SEM_PROVA = new Set(['esportivo-meio-aro']);
 const GALERIA = {"aviador-dourado": 1, "bamam-redondo-preto": 2, "bamam-retangular-cinza": 1, "esportivo-mascara": 2, "esportivo-meio-aro": 1, "flex-gold-fx0001": 2, "flex-gold-fx2321": 1, "flex-metal-retangular": 1, "flex-retangular-preto": 2, "latitude-acetato-preto": 1, "latitude-isa15007": 1, "latitude-meio-aro-grafite": 2, "latitude-premium-retangular": 1, "wayfarer-preto": 2};
 function fotosDe(frame) {
     const n = GALERIA[frame.id] || 0;
@@ -2260,7 +2268,7 @@ function FrameCard({ frame, favorite, onToggleFavorite, onTry }) {
                 React.createElement(Icon_1.Icon, { name: "heart", size: 18 })),
             nFotos > 1 ? React.createElement("button", { type: "button", className: "fc-fotos", onClick: () => setGal(true), "aria-label": `Ver ${nFotos} fotos de ${frame.model}` },
                 React.createElement(Icon_1.Icon, { name: "camera", size: 15 }), ` ${nFotos} fotos`) : null),
-        gal ? React.createElement(Galeria, { frame: Object.assign({}, frame, { __try: () => onTry(frame.id) }), onClose: () => setGal(false) }) : null,
+        gal ? ((el) => (window.ReactDOM && window.ReactDOM.createPortal && typeof document !== "undefined") ? window.ReactDOM.createPortal(el, document.body) : el)(React.createElement(Galeria, { frame: Object.assign({}, frame, { __try: () => onTry(frame.id) }), onClose: () => setGal(false) })) : null,
         React.createElement("div", { className: "frame-card-body" },
             React.createElement("p", { className: "brand" }, frame.brand),
             React.createElement("h3", { className: "h3" }, frame.model),
@@ -2268,7 +2276,7 @@ function FrameCard({ frame, favorite, onToggleFavorite, onTry }) {
             frame.price > 0 ? React.createElement(PriceBlock, { price: frame.price }) : React.createElement("p", { className: "price" }, 'Em teste'),
             stock.tone === 'ok' ? null : React.createElement(Pill_1.Pill, { tone: stock.tone }, frame.stock <= 0 ? 'Esgotado' : frame.stock === 1 ? '\u00DAltima unidade' : `\u00DAltimas ${frame.stock} unidades`),
             frame.price > 0 && stock.tone !== 'out' ? React.createElement("div", { className: "fc-buy" }, React.createElement(require("./BuyBox").BuyBox, { frame: frame, label: " Comprar" })) : null,
-            React.createElement("button", { type: "button", className: "btn btn-ghost fc-try", onClick: () => onTry(frame.id) },
+            (window.__SEM_PROVA && window.__SEM_PROVA.has(frame.id)) ? null : React.createElement("button", { type: "button", className: "btn btn-ghost fc-try", onClick: () => onTry(frame.id) },
                 React.createElement(Icon_1.Icon, { name: "glasses", size: 18 }),
                 " Provar no rosto"),
             frame.price > 0 ? React.createElement("a", { className: "fc-grau", href: 'https://wa.me/5588988788536?text=' + encodeURIComponent(`Olá! Quero a armação ${frame.brand} ${frame.model} com lentes de grau. Vou mandar a foto da minha receita.`), target: "_blank", rel: "noopener noreferrer" }, "Comprar com grau") : null)));
@@ -3433,10 +3441,15 @@ exports.FramePicker = FramePicker;
 const FrameThumb_1 = require("./FrameThumb");
 /** Faixa horizontal de armações para trocar durante a prova. */
 function FramePicker({ frames, selectedId, onSelect, tags }) {
-    return (React.createElement("div", { className: "picker", role: "listbox", "aria-label": "Arma\u00E7\u00F5es para provar" }, frames.map((f) => (React.createElement("button", { key: f.id, type: "button", role: "option", "aria-selected": f.id === selectedId, className: `picker-item ${f.id === selectedId ? 'is-on' : ''}`, onClick: () => onSelect(f.id) },
+    const ref = React.useRef(null);
+    const rolar = (d) => { const el = ref.current; if (el) el.scrollBy({ left: d * Math.max(160, el.clientWidth * 0.8), behavior: 'smooth' }); };
+    return React.createElement("div", { className: "picker-wrap" },
+        React.createElement("button", { type: "button", className: "picker-seta picker-seta-esq", "aria-label": "Ver arma\u00E7\u00F5es anteriores", onClick: () => rolar(-1) }, "\u2039"),
+        React.createElement("button", { type: "button", className: "picker-seta picker-seta-dir", "aria-label": "Ver mais arma\u00E7\u00F5es", onClick: () => rolar(1) }, "\u203A"),
+        (React.createElement("div", { className: "picker", ref: ref, role: "listbox", "aria-label": "Arma\u00E7\u00F5es para provar" }, frames.map((f) => (React.createElement("button", { key: f.id, type: "button", role: "option", "aria-selected": f.id === selectedId, className: `picker-item ${f.id === selectedId ? 'is-on' : ''}`, onClick: () => onSelect(f.id) },
         tags?.[f.id] ? React.createElement("b", { className: "picker-tag" }, tags[f.id]) : null,
         React.createElement(FrameThumb_1.FrameThumb, { frame: f }),
-        React.createElement("span", null, f.model))))));
+        React.createElement("span", null, f.model)))))));
 }
 
 },
@@ -5917,7 +5930,7 @@ exports.loadTenant = async (slug = exports.tenantSlug) => {
 };
 /** Modelos 3D das armações fotografadas (arquivo estático ao lado do site). */
 let modelosCarregados = null;
-const carregaModelos3D = () => modelosCarregados || (modelosCarregados = fetch('modelos/modelos3d.json?v=1').then((r) => r.ok ? r.json() : {}).then((d) => {
+const carregaModelos3D = () => modelosCarregados || (modelosCarregados = fetch('modelos/modelos3d.json?v=2').then((r) => r.ok ? r.json() : {}).then((d) => {
     const M = require('../data/models3d').MODELS3D;
     Object.keys(d || {}).forEach((k) => { if (!M[k]) M[k] = d[k]; });
 }).catch(() => { }));
@@ -8020,7 +8033,7 @@ function LiveTryOn({ go }) {
     }
     const live = phase === 'ao-vivo';
     const { tx, ty } = (0, view_1.viewShift)(view);
-    const pickerFrames = labEnabled ? [...activeFrames, ...labFrames] : activeFrames;
+    const pickerFrames = (labEnabled ? [...activeFrames, ...labFrames] : activeFrames).filter((f) => !window.__SEM_PROVA || !window.__SEM_PROVA.has(f.id));
     const canCapture = live && shown && Boolean(asset) && !busyShot;
     const unavailable = !mediapipe_1.MEDIAPIPE.enabled;
     return (React.createElement(React.Fragment, null,
@@ -8276,7 +8289,7 @@ function TryOn({ go }) {
     const byId = (id) => activeFrames.find((f) => f.id === id);
     const slotFrames = compare && byId(slotIds[0]) && byId(slotIds[1]) ? [byId(slotIds[0]), byId(slotIds[1])] : null;
     const comparing = slotFrames !== null;
-    const pickerFrames = comparing || !labEnabled ? activeFrames : [...activeFrames, ...labFrames];
+    const pickerFrames = (comparing || !labEnabled ? activeFrames : [...activeFrames, ...labFrames]).filter((f) => !window.__SEM_PROVA || !window.__SEM_PROVA.has(f.id));
     const shownFrames = slotFrames ?? (selectedFrame ? [selectedFrame] : []);
     const focusFrame = slotFrames ? slotFrames[slot] : selectedFrame;
     const shown = (0, react_1.useMemo)(() => shownFrames.map((frame) => {
