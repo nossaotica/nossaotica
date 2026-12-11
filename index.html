@@ -6111,7 +6111,7 @@ exports.loadTenant = async (slug = exports.tenantSlug) => {
 };
 /** Modelos 3D das armações fotografadas (arquivo estático ao lado do site). */
 let modelosCarregados = null;
-const carregaModelos3D = () => modelosCarregados || (modelosCarregados = fetch('modelos/modelos3d.json?v=5').then((r) => r.ok ? r.json() : {}).then((d) => {
+const carregaModelos3D = () => modelosCarregados || (modelosCarregados = fetch('modelos/modelos3d.json?v=6').then((r) => r.ok ? r.json() : {}).then((d) => {
     const M = require('../data/models3d').MODELS3D;
     Object.keys(d || {}).forEach((k) => { if (!M[k]) M[k] = d[k]; });
 }).catch(() => { }));
