@@ -8211,8 +8211,8 @@ function LiveTryOn({ go }) {
         if (T.is3d) {
             el.style.transform = `translate(-50%, -50%) rotate(${S.rot.toFixed(3)}deg)`;
             pose3dRef.current = { yaw: S.yaw, pitch: S.pitch, headMm: faceMmRef.current };
-            // o 3D é redesenhado no máximo a cada ~30 ms (leve em celular simples); posição e tamanho seguem a 60 fps
-            if (el.__noiPose && now - (M.ld || 0) > 28 && (Math.abs(S.yaw - M.ly) > 0.04 || Math.abs(S.pitch - M.lp) > 0.04 || M.popT || M.lh !== faceMmRef.current)) { M.ly = S.yaw; M.lp = S.pitch; M.lh = faceMmRef.current; M.ld = now; el.__noiPose(pose3dRef.current); }
+            // o 3D é redesenhado no máximo a cada ~16 ms (mais fluido em celular bom); posição e tamanho seguem a 60 fps
+            if (el.__noiPose && now - (M.ld || 0) > 16 && (Math.abs(S.yaw - M.ly) > 0.02 || Math.abs(S.pitch - M.lp) > 0.02 || M.popT || M.lh !== faceMmRef.current)) { M.ly = S.yaw; M.lp = S.pitch; M.lh = faceMmRef.current; M.ld = now; el.__noiPose(pose3dRef.current); }
         }
         else el.style.transform = (0, perspective_1.frameTransform)({ ...T.p, x: S.x, y: S.y, scale: S.scale * pop, rotation: S.rot }, T.tilt, (innerRef.current?.clientWidth ?? 0) * S.scale * pop);
         el.style.opacity = (S.op * popOp).toFixed(3);
@@ -8479,7 +8479,7 @@ function LiveTryOn({ go }) {
     const live = phase === 'ao-vivo';
     const { tx, ty } = (0, view_1.viewShift)(view);
     const pickerFrames = (labEnabled ? [...activeFrames, ...labFrames] : activeFrames).filter((f) => !window.__SEM_PROVA || !window.__SEM_PROVA.has(f.id));
-    const canCapture = live && shown && Boolean(asset) && !busyShot;
+    const canCapture = live && shown && Boolean(asset || (0, models3d_1.model3dFor)(frame)) && !busyShot;
     const unavailable = !mediapipe_1.MEDIAPIPE.enabled;
     return (React.createElement(React.Fragment, null,
         React.createElement("div", { className: "tryon-head" },
@@ -8541,7 +8541,7 @@ function LiveTryOn({ go }) {
                     React.createElement(Icon_1.Icon, { name: "info", size: 14 }),
                     " ",
                     neutralNote) : null,
-                live && !asset ? React.createElement("p", { className: "stage-hint" },
+                live && !asset && !(0, models3d_1.model3dFor)(frame) ? React.createElement("p", { className: "stage-hint" },
                     React.createElement(Icon_1.Icon, { name: "info", size: 14 }),
                     " A captura est\u00E1 dispon\u00EDvel s\u00F3 para arma\u00E7\u00F5es com recorte real.") : null),
             React.createElement("div", { className: "tryon-side" },
@@ -9228,8 +9228,8 @@ exports.CAMERA_CONSTRAINTS = {
     audio: false, // nunca pedimos microfone
     video: {
         facingMode: 'user',
-        width: { ideal: 1280 },
-        height: { ideal: 720 },
+        width: { ideal: 960 },
+        height: { ideal: 540 },
         frameRate: { ideal: 30, max: 30 },
     },
 };
