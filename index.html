@@ -1204,6 +1204,31 @@ details.tips[open] summary { margin-bottom: 8px; }
 .a-message-circle-check :is(.e2){stroke-dasharray:1 2;animation:lc-message-circle-check-d 2s ease-out infinite both}
 @keyframes lc-message-circle-check-d{0%,8%{stroke-dashoffset:1.02}50%,100%{stroke-dashoffset:0}}
 @media (prefers-reduced-motion:reduce){.a-message-circle-check *{animation:none!important}}
+/* ===== Animações profissionais (aprovadas 2026-12-11): discretas, só hover/toque, sem loop chamativo ===== */
+/* 1. Card do produto: levanta 4px e a foto dá zoom leve, só no hover */
+.frame-card{transition:transform .35s ease,box-shadow .35s ease}
+.frame-card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(13,47,83,.12)}
+.thumb-photo img{transition:transform .5s ease}
+.frame-card:hover .thumb-photo img{transform:scale(1.08)}
+/* 6. Entrada dos cards: aparece uma única vez, em 0,7s (só opacidade, para não travar o hover) */
+@keyframes noi-fade-in{from{opacity:0}to{opacity:1}}
+.frame-card{animation:noi-fade-in .7s ease-out both}
+/* 2. Botão de compra: escurece e ganha sombra, sem pular */
+.btn{transition:transform .3s ease,background .3s ease,box-shadow .3s ease,filter .3s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(13,47,83,.25)}
+.btn-primary:hover{filter:brightness(1.12)}
+/* 3. Selo 55% OFF flutuante: só reage no hover, sem brilho correndo */
+.pct-float{transition:transform .3s ease,box-shadow .3s ease,filter .3s ease}
+.pct-float:hover{filter:brightness(1.08);transform:translateY(-1px)}
+/* 4. WhatsApp flutuante: pulso bem suave, a cada 3,5s (só aparece no celular) */
+@keyframes noi-wa-soft{0%,100%{box-shadow:0 4px 14px rgba(0,0,0,.18),0 0 0 0 rgba(37,211,102,.22)}50%{box-shadow:0 4px 14px rgba(0,0,0,.18),0 0 0 7px rgba(37,211,102,0)}}
+.wa-float{animation:noi-wa-soft 3.5s ease-in-out infinite;transition:transform .3s ease}
+.wa-float:hover{transform:scale(1.06)}
+/* 5. Favorito: parado; só reage quando toca */
+.icon-btn.fav{transition:color .25s ease,transform .25s ease}
+.icon-btn.fav:hover{color:var(--danger)}
+.icon-btn.fav:active{transform:scale(1.25)}
+@media (prefers-reduced-motion:reduce){.frame-card,.btn,.wa-float,.pct-float,.icon-btn.fav{animation:none!important;transition:none!important}}
 </style>
 </head>
   <body>
