@@ -1181,6 +1181,11 @@ details.tips[open] summary { margin-bottom: 8px; }
 .agc-linha .field{flex:1 1 140px}
 .agc .btn{align-self:flex-start}
 .prova-tog{font-size:.82rem;white-space:nowrap}
+/* Ícone de busca animado (Lucide Search): gira e desliza, 2s, só no botão de busca do cabeçalho. */
+.a-search *{transform-box:view-box}
+.a-search>*{animation:lc-search-o 2s ease-in-out infinite;transform-origin:11px 11px}
+@keyframes lc-search-o{0%{transform:rotate(0) translate(0) rotate(0)}15%{transform:rotate(0) translate(2px) rotate(0)}85%{transform:rotate(360deg) translate(2px) rotate(-360deg)}100%{transform:rotate(360deg) translate(0) rotate(-360deg)}}
+@media (prefers-reduced-motion:reduce){.a-search *{animation:none!important}}
 </style>
 </head>
   <body>
@@ -3576,7 +3581,7 @@ const PATHS = {
     right: 'M9 6l6 6l-6 6',
     sun: 'M2 11h20M3 11c0 4 1.5 6 4 6s4-2 4-6M13 11c0 4 1.5 6 4 6s4-2 4-6M11 12.5h2',
     lens: 'M3 14c2-6 16-6 18 0M5 14c2.5 2.5 11.5 2.5 14 0',
-    search: 'M10.5 18a7.5 7.5 0 1 0 0-15a7.5 7.5 0 0 0 0 15M16 16l5 5',
+    search: 'M19 11a8 8 0 1 1-16 0a8 8 0 1 1 16 0M21 21l-4.34-4.34',
     chevron: 'M6 9l6 6l6-6',
     rx: 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4',
     heart: 'M12 20s-7-4.4-9-9.2C1.8 7.3 4 4 7.2 4c1.9 0 3.6 1 4.8 2.7C13.2 5 14.9 4 16.8 4 20 4 22.2 7.3 21 10.8 19 15.6 12 20 12 20z',
@@ -3600,6 +3605,11 @@ const PATHS = {
     copy: 'M8 8h12v12H8zM4 16V4h12',
 };
 function Icon({ name, size = 20, className }) {
+    if (name === 'search') {
+        return (React.createElement("svg", { className: `a-search ${className ?? ''}`.trim(), width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.25, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", focusable: "false" },
+            React.createElement("path", { d: "m21 21-4.34-4.34" }),
+            React.createElement("circle", { cx: 11, cy: 11, r: 8 })));
+    }
     return (React.createElement("svg", { className: className, width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", focusable: "false" },
         React.createElement("path", { d: PATHS[name] })));
 }
