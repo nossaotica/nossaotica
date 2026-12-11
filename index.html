@@ -1207,7 +1207,7 @@ details.tips[open] summary { margin-bottom: 8px; }
 /* ===== Animações profissionais (aprovadas 2026-12-11): discretas, só hover/toque, sem loop chamativo ===== */
 /* 1. Card do produto: levanta 4px e a foto dá zoom leve, só no hover */
 .frame-card{transition:transform .35s ease,box-shadow .35s ease}
-.frame-card:hover{transform:translateY(-4px);box-shadow:0 10px 24px rgba(13,47,83,.12)}
+.frame-card:hover{transform:perspective(600px) rotateY(-8deg) rotateX(4deg) translateY(-4px);box-shadow:0 18px 32px rgba(13,47,83,.22)}
 .thumb-photo img{transition:transform .5s ease}
 .frame-card:hover .thumb-photo img{transform:scale(1.08)}
 /* 6. Entrada dos cards: aparece uma única vez, em 0,7s (só opacidade, para não travar o hover) */
@@ -1229,6 +1229,27 @@ details.tips[open] summary { margin-bottom: 8px; }
 .icon-btn.fav:hover{color:var(--danger)}
 .icon-btn.fav:active{transform:scale(1.25)}
 @media (prefers-reduced-motion:reduce){.frame-card,.btn,.wa-float,.pct-float,.icon-btn.fav{animation:none!important;transition:none!important}}
+/* ===== Animações mais chamativas (teste 2026-12-11 — tirar se o usuário não gostar) ===== */
+/* 7. Banner do topo: gradiente se move devagar, 8s */
+@keyframes noi-grad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.bn-slide{background-size:300% 300%;animation:noi-grad 8s ease infinite}
+/* 2. Botão com brilho: brilho atravessa o botão principal no hover */
+.btn-primary{position:relative;overflow:hidden}
+.btn-primary::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);transition:left .7s ease;pointer-events:none}
+.btn-primary:hover::after{left:130%}
+/* 3. Selo do card (pill): aparece com pop suave */
+@keyframes noi-pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+.frame-card .pill{animation:noi-pop .6s ease-out both}
+/* 4. Preço no Pix: pulsa bem leve */
+@keyframes noi-price{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+.pb-pix b{display:inline-block;animation:noi-price 2.2s ease-in-out infinite}
+/* 5. Comprar: balança de leve no clique (o site não tem ícone de carrinho, o botão é o "carrinho") */
+@keyframes noi-wobble{0%,100%{transform:translateX(0)}25%{transform:translateX(2px) rotate(4deg)}50%{transform:translateX(-2px) rotate(-4deg)}75%{transform:translateX(1px)}}
+.buy-btn:active{animation:noi-wobble 1.8s ease-in-out}
+/* 6. Título de seção: traço se desenha por baixo no hover */
+.sec-title{background:linear-gradient(currentColor,currentColor) left bottom/0% 2px no-repeat;padding-bottom:3px;transition:background-size .6s ease}
+.sec-title:hover{background-size:100% 2px}
+@media (prefers-reduced-motion:reduce){.bn-slide,.frame-card .pill,.pb-pix b,.buy-btn,.sec-title{animation:none!important;transition:none!important}}
 </style>
 </head>
   <body>
