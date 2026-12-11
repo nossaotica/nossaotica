@@ -2370,7 +2370,7 @@ function PriceBlock({ price, compact }) {
 exports.PriceBlock = PriceBlock;
 /** Fotos reais extras de cada armação (tiradas na loja), em img/armacoes/galeria/<id>-N.jpg. */
 /** Armações sem foto de frente boa para o provador (ficam só na vitrine até ganharem foto nova). */
-window.__SEM_PROVA = new Set(["aviador-dourado", "designers-meio-aro-azul", "esportivo-mascara", "esportivo-meio-aro", "flex-gold-fx0001", "flex-redondo-metal", "latitude-meio-aro-grafite", "latitude-meio-aro-preto", "wayfarer-preto"]);
+window.__SEM_PROVA = new Set([]); // 2026-12-11: nenhuma armação escondida do provador — as 9 que estavam aqui já tiveram o 3D refeito
 const GALERIA = {"aviador-dourado": 1, "bamam-redondo-preto": 2, "bamam-retangular-cinza": 1, "esportivo-mascara": 2, "esportivo-meio-aro": 1, "flex-gold-fx0001": 2, "flex-gold-fx2321": 1, "flex-metal-retangular": 1, "flex-retangular-preto": 2, "latitude-acetato-preto": 1, "latitude-isa15007": 1, "latitude-meio-aro-grafite": 2, "latitude-premium-retangular": 1, "wayfarer-preto": 2};
 function fotosDe(frame) {
     const n = GALERIA[frame.id] || 0;
@@ -6094,7 +6094,7 @@ function toFrame(row, slug) {
     };
 }
 function toTenant(row) {
-    try { if (Array.isArray(row.sem_provador) && typeof window !== 'undefined') window.__SEM_PROVA = new Set(row.sem_provador); } catch { }
+    // 2026-12-11: não sobrescrever __SEM_PROVA com sem_provador do banco — a lista antiga escondia 9 armações do provador
     return {
         id: row.slug, uuid: row.id, nome: row.nome, plano: row.plano_id || '', whatsapp: '', whatsappNumber: row.whatsapp_number || '',
         assinaturaStatus: row.assinatura_status, pagamentosAtivos: Boolean(row.pagamentos_ativos), sinalPercentual: Number(row.sinal_percentual || 30), reservaMinutos: Number(row.reserva_minutos || 30),
