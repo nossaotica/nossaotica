@@ -2218,7 +2218,7 @@ function PriceBlock({ price, compact }) {
 exports.PriceBlock = PriceBlock;
 /** Fotos reais extras de cada armação (tiradas na loja), em img/armacoes/galeria/<id>-N.jpg. */
 /** Armações sem foto de frente boa para o provador (ficam só na vitrine até ganharem foto nova). */
-window.__SEM_PROVA = new Set(['esportivo-meio-aro']);
+window.__SEM_PROVA = new Set(["esportivo-meio-aro", "aviador-dourado", "esportivo-mascara", "designers-meio-aro-azul", "latitude-meio-aro-grafite", "latitude-meio-aro-preto", "bamam-redondo-preto"]);
 const GALERIA = {"aviador-dourado": 1, "bamam-redondo-preto": 2, "bamam-retangular-cinza": 1, "esportivo-mascara": 2, "esportivo-meio-aro": 1, "flex-gold-fx0001": 2, "flex-gold-fx2321": 1, "flex-metal-retangular": 1, "flex-retangular-preto": 2, "latitude-acetato-preto": 1, "latitude-isa15007": 1, "latitude-meio-aro-grafite": 2, "latitude-premium-retangular": 1, "wayfarer-preto": 2};
 function fotosDe(frame) {
     const n = GALERIA[frame.id] || 0;
@@ -5930,7 +5930,7 @@ exports.loadTenant = async (slug = exports.tenantSlug) => {
 };
 /** Modelos 3D das armações fotografadas (arquivo estático ao lado do site). */
 let modelosCarregados = null;
-const carregaModelos3D = () => modelosCarregados || (modelosCarregados = fetch('modelos/modelos3d.json?v=3').then((r) => r.ok ? r.json() : {}).then((d) => {
+const carregaModelos3D = () => modelosCarregados || (modelosCarregados = fetch('modelos/modelos3d.json?v=4').then((r) => r.ok ? r.json() : {}).then((d) => {
     const M = require('../data/models3d').MODELS3D;
     Object.keys(d || {}).forEach((k) => { if (!M[k]) M[k] = d[k]; });
 }).catch(() => { }));
