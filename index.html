@@ -2498,7 +2498,7 @@ function Frame3D({ frame, pose, variant = 'overlay' }) {
         const f = frameRef.current;
         if (!c || !model || !f)
             return;
-        const dpr = Math.min(2.5, window.devicePixelRatio || 1);
+        const dpr = Math.min(3, window.devicePixelRatio || 1);
         const W = Math.max(1, Math.round(c.clientWidth * dpr)), H = Math.max(1, Math.round(c.clientHeight * dpr));
         if (c.width !== W)
             c.width = W;
