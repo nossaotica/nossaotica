@@ -2,6 +2,9 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://storage.googleapis.com blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: data:; connect-src 'self' data: blob: https://uesyqveehcbagxzmwboq.supabase.co wss://uesyqveehcbagxzmwboq.supabase.co https://cdn.jsdelivr.net https://storage.googleapis.com; worker-src 'self' blob:; frame-src https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta property="og:title" content="Nossa Ótica · Juazeiro do Norte" />
     <meta property="og:description" content="Prove armações pelo celular, reserve pelo site e faça seu exame de vista grátis na loja. Rua Pio X, 1020 – Salesianos." />
@@ -1212,14 +1215,28 @@ function TeamLogin({ go }) {
             return;
         if (mode === 'entrar')
             void run(async () => {
+                // trava de tentativas: 5 senhas erradas seguidas bloqueiam o login neste aparelho por 15 minutos
+                const TRAVA = 'noi-login-trava';
+                let tr = { n: 0, ate: 0 };
+                try { tr = JSON.parse(window.localStorage.getItem(TRAVA) || '{"n":0,"ate":0}'); } catch (e) { /* segue */ }
+                if (tr.ate > Date.now()) {
+                    const min = Math.ceil((tr.ate - Date.now()) / 60000);
+                    throw new Error(`Muitas senhas erradas. Por segurança, o login fica bloqueado neste aparelho por mais ${min} min.`);
+                }
                 try { window.sessionStorage.setItem('noi-login-agora', '1'); } catch (e) { /* segue */ }
                 try {
                     await backend_1.signIn(email.trim(), pw);
+                    try { window.localStorage.removeItem(TRAVA); } catch (e) { /* segue */ }
                 }
                 catch (e) {
                     try { window.sessionStorage.removeItem('noi-login-agora'); } catch (er) { /* segue */ }
-                    if (e && e.status && e.status !== 429 && e.status < 500)
+                    if (e && e.status && e.status !== 429 && e.status < 500) {
                         void backend_1.logAcesso(tenant, 'senha_errada', email.trim());
+                        tr.n = (tr.n || 0) + 1;
+                        if (tr.n >= 5) { tr = { n: 0, ate: Date.now() + 15 * 60000 }; }
+                        try { window.localStorage.setItem(TRAVA, JSON.stringify(tr)); } catch (er) { /* segue */ }
+                        if (tr.ate > Date.now()) throw new Error('Muitas senhas erradas. Por segurança, o login ficou bloqueado neste aparelho por 15 minutos.');
+                    }
                     throw e;
                 }
             });
