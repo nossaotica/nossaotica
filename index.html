@@ -1193,6 +1193,17 @@ details.tips[open] summary { margin-bottom: 8px; }
 @keyframes lc-map-pin-d{0%{transform:translateY(-8px) scale(1,1);opacity:0}25%{transform:translateY(0) scale(1,1);opacity:1}30%{transform:translateY(0) scale(1.1,.88)}38%{transform:translateY(0) scale(.96,1.04)}45%,100%{transform:translateY(0) scale(1,1);opacity:1}}
 @keyframes lc-map-pin-o{0%{transform:translateY(-8px) scale(1);opacity:0}25%{transform:translateY(0) scale(1);opacity:1}45%{transform:translateY(0) scale(1)}55%{transform:translateY(0) scale(1.45)}65%,100%{transform:translateY(0) scale(1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.a-map-pin *{animation:none!important}}
+/* Ícone de ligação animado (Lucide Phone Call): as ondas de toque aparecem em 2s. */
+.a-phone-call *{transform-box:view-box}
+.a-phone-call :is(.e1,.e2){transform-origin:17.5px 6.5px;animation:lc-phone-call-p 2s cubic-bezier(.3,1.4,.5,1) infinite both}
+.a-phone-call .e2{animation-delay:0.10s}
+@keyframes lc-phone-call-p{0%{transform:scale(0);opacity:0}30%{transform:scale(1.12);opacity:1}42%,100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.a-phone-call *{animation:none!important}}
+/* Ícone de mensagem com check animado (Lucide Message Circle Check): o check se desenha em 2s. */
+.a-message-circle-check *{transform-box:view-box}
+.a-message-circle-check :is(.e2){stroke-dasharray:1 2;animation:lc-message-circle-check-d 2s ease-out infinite both}
+@keyframes lc-message-circle-check-d{0%,8%{stroke-dashoffset:1.02}50%,100%{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.a-message-circle-check *{animation:none!important}}
 </style>
 </head>
   <body>
@@ -1656,6 +1667,7 @@ function AppShell({ route, onNavigate, children }) {
                 React.createElement("div", null,
                     React.createElement("strong", null, "Atendimento"),
                     React.createElement("a", { href: WA, target: "_blank", rel: "noopener noreferrer" }, "WhatsApp (88) 98878-8536"), React.createElement("br", null),
+                    React.createElement("a", { href: "tel:+5588988788536" }, React.createElement(Icon_1.Icon, { name: "phone-call", size: 16 }), " Ligar (88) 98878-8536"), React.createElement("br", null),
                     React.createElement("a", { href: "https://instagram.com/nossa_oticaofca", target: "_blank", rel: "noopener noreferrer" }, "Instagram @nossa_oticaofca"),
                     React.createElement("span", { className: "socials" },
                         React.createElement("a", { href: "https://instagram.com/nossa_oticaofca", target: "_blank", rel: "noopener noreferrer", "aria-label": "Instagram" }, React.createElement(Icon_1.Icon, { name: "insta", size: 18 })),
@@ -3611,8 +3623,21 @@ const PATHS = {
     image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4',
     copy: 'M8 8h12v12H8zM4 16V4h12',
     'map-pin': 'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
+    'phone-call': 'M13 2a9 9 0 0 1 9 9M13 6a5 5 0 0 1 5 5M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384',
+    'message-circle-check': 'M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719M16 9l-5.5 5.5L8 12',
 };
 function Icon({ name, size = 20, className }) {
+    if (name === 'phone-call') {
+        return (React.createElement("svg", { className: `a-phone-call ${className ?? ''}`.trim(), width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.25, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", focusable: "false" },
+            React.createElement("path", { className: "e1", d: "M13 2a9 9 0 0 1 9 9" }),
+            React.createElement("path", { className: "e2", d: "M13 6a5 5 0 0 1 5 5" }),
+            React.createElement("path", { className: "e3", d: "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" })));
+    }
+    if (name === 'message-circle-check') {
+        return (React.createElement("svg", { className: `a-message-circle-check ${className ?? ''}`.trim(), width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.25, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", focusable: "false" },
+            React.createElement("path", { className: "e1", pathLength: 1, d: "M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" }),
+            React.createElement("path", { className: "e2", pathLength: 1, d: "m16 9-5.5 5.5L8 12" })));
+    }
     if (name === 'map-pin') {
         return (React.createElement("svg", { className: `a-map-pin ${className ?? ''}`.trim(), width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.25, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", focusable: "false" },
             React.createElement("path", { className: "e1", d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" }),
@@ -4251,7 +4276,7 @@ function WhatsSend({ tenant, text, hint, onClose }) {
         React.createElement("pre", { className: "msg" }, text),
         React.createElement("div", { className: "stage-actions" },
             url ? (React.createElement("a", { className: "btn btn-whats", href: url, target: "_blank", rel: "noopener noreferrer", onClick: open },
-                React.createElement(Icon_1.Icon, { name: "whatsapp", size: 20 }),
+                React.createElement(Icon_1.Icon, { name: "message-circle-check", size: 20 }),
                 " Abrir WhatsApp")) : null,
             React.createElement("button", { type: "button", className: "btn btn-ghost", onClick: () => void copy() },
                 React.createElement(Icon_1.Icon, { name: "copy", size: 18 }),
@@ -7958,7 +7983,8 @@ function Home({ go }) {
                 React.createElement("a", { className: "g-avaliar", href: GOOGLE_PERFIL, target: "_blank", rel: "noopener noreferrer" }, "Já é cliente? Deixe sua avaliação no Google \u2192")),
             React.createElement("div", { className: "visit-actions" },
                 React.createElement("a", { className: "btn btn-primary btn-lg", href: MAPA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, React.createElement(Icon_1.Icon, { name: "map-pin", size: 20 }), " Como chegar"),
-                React.createElement("a", { className: "btn btn-ghost btn-lg", href: WA_LOJA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, "Falar com a loja"))))));
+                React.createElement("a", { className: "btn btn-ghost btn-lg", href: WA_LOJA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, React.createElement(Icon_1.Icon, { name: "message-circle-check", size: 20 }), " Falar com a loja"),
+                React.createElement("a", { className: "btn btn-ghost btn-lg", href: "tel:+5588988788536", style: { textDecoration: 'none' } }, React.createElement(Icon_1.Icon, { name: "phone-call", size: 20 }), " Ligar para a loja"))))));
 }
 
 },
