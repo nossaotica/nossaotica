@@ -17,7 +17,7 @@
     <link rel="canonical" href="https://nossaotica.github.io/nossaotica/" />
     <link rel="icon" href="favicon.ico" sizes="any" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Nossa Ótica","alternateName":["Nossa Ótica Juazeiro do Norte","nossaotica"],"url":"https://nossaotica.github.io/"}</script>
-    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Optician", "name": "Nossa Ótica", "taxID": "63.555.584/0001-81", "telephone": "+55 88 98878-8536", "image": "https://nossaotica.github.io/nossaotica/og.jpg", "logo": "https://nossaotica.github.io/nossaotica/icons/icon-512.png", "priceRange": "$$", "url": "https://nossaotica.github.io/nossaotica/", "address": {"@type": "PostalAddress", "streetAddress": "Rua Pio X, 1020 - Salesianos", "addressLocality": "Juazeiro do Norte", "addressRegion": "CE", "postalCode": "63050-020", "addressCountry": "BR"}, "sameAs": ["https://instagram.com/nossa_oticaofca", "https://maps.google.com/?cid=4889626637933559253"], "description": "Ótica em Juazeiro do Norte desde 2003: armações, óculos de sol, lentes e exame de vista grátis.", "foundingDate": "2003", "geo": {"@type": "GeoCoordinates", "latitude": -7.2121269, "longitude": -39.3166114}, "hasMap": "https://maps.google.com/?cid=4889626637933559253", "areaServed": [{"@type": "City", "name": "Juazeiro do Norte"}, {"@type": "City", "name": "Crato"}, {"@type": "City", "name": "Barbalha"}], "potentialAction": {"@type": "ReserveAction", "target": "https://nossaotica.github.io/nossaotica/#agendar", "name": "Agendar exame de vista"}}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Optician", "name": "Nossa Ótica", "taxID": "63.555.584/0001-81", "telephone": "+55 88 98878-8536", "image": "https://nossaotica.github.io/nossaotica/og.jpg", "logo": "https://nossaotica.github.io/nossaotica/icons/icon-512.png", "priceRange": "$$", "url": "https://nossaotica.github.io/nossaotica/", "address": {"@type": "PostalAddress", "streetAddress": "Rua Pio X, 1020 - Salesianos", "addressLocality": "Juazeiro do Norte", "addressRegion": "CE", "postalCode": "63050-020", "addressCountry": "BR"}, "sameAs": ["https://instagram.com/nossa_oticaofca", "https://maps.google.com/?cid=4889626637933559253"], "description": "Ótica em Juazeiro do Norte desde 2003: armações, óculos de sol, lentes e exame de vista grátis.", "foundingDate": "2003", "openingHours": "Mo-Fr 08:00-17:00", "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "08:00", "closes": "17:00"}], "geo": {"@type": "GeoCoordinates", "latitude": -7.2121269, "longitude": -39.3166114}, "hasMap": "https://maps.google.com/?cid=4889626637933559253", "areaServed": [{"@type": "City", "name": "Juazeiro do Norte"}, {"@type": "City", "name": "Crato"}, {"@type": "City", "name": "Barbalha"}], "potentialAction": {"@type": "ReserveAction", "target": "https://nossaotica.github.io/nossaotica/#agendar", "name": "Agendar exame de vista"}}</script>
     <title>Ótica em Juazeiro do Norte | Nossa Ótica – Armações, Óculos de Sol e Exame de Vista</title>
     <meta name="description" content="Ótica em Juazeiro do Norte desde 2003, na Rua Pio X, 1020 – Salesianos. Armações FLEX, Latitude, BAMAM e óculos de sol. Prove pelo celular, compre pelo site e agende seu exame de vista grátis." />
     <meta name="theme-color" content="#123F6E" />
@@ -69,6 +69,21 @@
         /* Minutos que a armação fica reservada esperando o pagamento. */
         reservaMinutos: 30
       };
+      /*
+       * MEDIÇÃO (item 3) — INATIVA por enquanto, não carrega nada.
+       * Para ligar, cole aqui o ID do Google Analytics (começa com G-) em ga4
+       * e/ou o ID do Meta Pixel em pixel. Ex.: ga4: 'G-XXXXXXXXXX', pixel: '123456789012345'
+       * Enquanto estiver vazio, nenhum script de medição é baixado.
+       */
+      window.NOI_MEASUREMENT = { ga4: '', pixel: '' };
+    </script>
+    <script>
+      /* Medição: só carrega GA4 / Pixel se o ID acima estiver preenchido. */
+      (function () {
+        var m = window.NOI_MEASUREMENT || {};
+        if (m.ga4) { var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(m.ga4); document.head.appendChild(s); window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); }; window.gtag('js', new Date()); window.gtag('config', m.ga4); }
+        if (m.pixel) { !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js'); window.fbq('init', m.pixel); window.fbq('track', 'PageView'); }
+      })();
     </script>
     <script>
       /* App na tela inicial: guarda o convite de instalação do Chrome/Android e registra o service worker. */
@@ -85,6 +100,8 @@
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <!-- Performance: o React vem do jsDelivr; o preconnect acima economiza 1 ida e volta no 1º carregamento. -->
     <link
       href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@1,500&display=swap"
       rel="stylesheet"
@@ -1167,7 +1184,7 @@ details.tips[open] summary { margin-bottom: 8px; }
 </style>
 </head>
   <body>
-    <div id="root"><div style="max-width:720px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#123F6E"><h1 style="font-size:1.4rem">Nossa Ótica – ótica em Juazeiro do Norte</h1><p>Desde 2003 na Rua Pio X, 1020 – Salesianos, Juazeiro do Norte – CE. Armações de grau FLEX, Latitude, BAMAM e Red Nose, óculos de sol, lentes e exame de vista grátis de segunda a sexta.</p><p>Prove as armações pelo celular, compre pelo site com retirada na loja e agende seu exame de vista.</p><p>WhatsApp: (88) 98878-8536</p></div></div>
+    <div id="root"><div style="max-width:720px;margin:40px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#123F6E"><h1 style="font-size:1.4rem">Nossa Ótica – ótica em Juazeiro do Norte</h1><p>Desde 2003 na Rua Pio X, 1020 – Salesianos, Juazeiro do Norte – CE. Armações de grau FLEX, Latitude, BAMAM e Red Nose, óculos de sol, lentes e exame de vista grátis de segunda a sexta, 8h às 17h.</p><p>Prove as armações pelo celular, compre pelo site com retirada na loja e agende seu exame de vista.</p><p>WhatsApp: (88) 98878-8536</p></div></div>
     
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
@@ -1178,6 +1195,9 @@ if(!window.React||!window.ReactDOM||!window.ReactDOM.createRoot){root.textConten
 window.__MEDIAPIPE_ENABLED__=true;
 let visionPromise;
 window.__noiLoadVision=()=>visionPromise||(visionPromise=import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/+esm').catch(e=>{visionPromise=null;throw e;}));
+/* Performance (item 7): o MediaPipe NÃO é carregado na página inicial. Ele só começa a baixar quando o cliente entra no provador (#provador / #ao-vivo), para o modelo já estar pronto quando ele enviar a foto ou ligar a câmera. */
+window.__noiPreloadVision=()=>{try{window.__noiLoadVision().catch(()=>{});}catch(e){}};
+(function(){const isTryOn=()=>/#(provador|ao-vivo)/.test(location.hash||'');if(isTryOn())window.__noiPreloadVision();window.addEventListener('hashchange',()=>{if(isTryOn())window.__noiPreloadVision();});})();
 window.__noiModelTimeout=(promise)=>new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('Tempo limite ao carregar o modelo. Confira a conexão e tente novamente')),30000);Promise.resolve(promise).then(x=>{clearTimeout(timer);resolve(x);},e=>{clearTimeout(timer);reject(e);});});
 const modules={"App":function(module,exports,require){
 "use strict";
@@ -1480,7 +1500,7 @@ const Pill_1 = require("./Pill");
 const InstallPrompt_1 = require("./InstallPrompt");
 const backend_1 = require("../lib/backend");
 /** Dados da loja no rodapé: preencha e eles aparecem (vazio = não aparece). */
-const STORE = { endereco: 'Rua Pio X, 1020 \u2013 Salesianos', cep: '63050-020', horario: '', cnpj: '63.555.584/0001-81', mapa: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rua Pio X, 1020, Salesianos, Juazeiro do Norte - CE, 63050-020') };
+const STORE = { endereco: 'Rua Pio X, 1020 \u2013 Salesianos', cep: '63050-020', horario: 'Segunda a sexta, 8h às 17h', cnpj: '63.555.584/0001-81', mapa: 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rua Pio X, 1020, Salesianos, Juazeiro do Norte - CE, 63050-020') };
 /** Abre o catálogo já filtrado. Funciona mesmo se o catálogo já estiver aberto. */
 function openCatalog(onNavigate, filtro) {
     try { sessionStorage.setItem('noi.filtro', JSON.stringify(filtro || {})); } catch { }
