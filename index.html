@@ -1158,6 +1158,12 @@ details.tips[open] summary { margin-bottom: 8px; }
 .vis-tab{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:6px}
 .vis-tab th,.vis-tab td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
 .vis-tab th:not(:first-child),.vis-tab td:not(:first-child){text-align:right;width:70px}
+
+.agc{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.agc-linha{display:flex;flex-wrap:wrap;gap:10px}
+.agc-linha .field{flex:1 1 140px}
+.agc .btn{align-self:flex-start}
+.prova-tog{font-size:.82rem;white-space:nowrap}
 </style>
 </head>
   <body>
@@ -1498,6 +1504,12 @@ function CategoryBar({ onNavigate, route }) {
     const LBL = { retangular: 'Retangular', redondo: 'Redondo', quadrado: 'Quadrado', gatinho: 'Gatinho', aviador: 'Aviador', oval: 'Oval', hexagonal: 'Hexagonal' };
     const cat = (filtro) => () => { setOpen(null); openCatalog(onNavigate, filtro); };
     const wa = (t) => () => { setOpen(null); window.open(waMsg(t), '_blank', 'noopener'); };
+    const agenda = (t) => () => { setOpen(null); window.dispatchEvent(new CustomEvent('noi-agendar', { detail: t })); };
+    const ir = (r) => () => { setOpen(null); onNavigate(r); };
+    const { tenant } = (0, AppState_1.useApp)();
+    const agC = require("../pages/Home").agCfg(tenant);
+    const agTxt = (() => { const t = require("../pages/Home").agDiasTexto(agC); return t.charAt(0).toUpperCase() + t.slice(1); })();
+    const nProva = activeFrames.filter((f) => !(window.__SEM_PROVA && window.__SEM_PROVA.has(f.id))).length;
     const MENUS = [
         { id: 'armacoes', icon: 'glasses', label: 'Arma\u00E7\u00F5es', cols: [
             { t: 'Marcas', items: [{ l: 'Ver modelos', a: cat({ tipo: 'grau' }), strong: true }, ...(() => { const fam = {}; grauF.forEach((f) => { const b = String(f.brand || '').replace(/\s+(premium|eyewear|gold)$/i, '').trim(); if (b) fam[b] = (fam[b] || 0) + 1; }); return Object.keys(fam).sort((x, y) => fam[y] - fam[x] || x.localeCompare(y)).map((b) => ({ l: b, a: cat({ q: b, tipo: 'grau' }) })); })()] },
@@ -1517,8 +1529,14 @@ function CategoryBar({ onNavigate, route }) {
             { t: 'Dura\u00E7\u00E3o', items: ['Di\u00E1rias', 'Quinzenais', 'Mensais'].map((x) => ({ l: x, a: wa(`Olá! Quero saber das lentes de contato ${x.toLowerCase()}.`) })) },
             { t: 'Tipos de lente', items: ['Para miopia e hipermetropia', 'T\u00F3ricas (astigmatismo)', 'Multifocais', 'Coloridas'].map((x) => ({ l: x, a: wa(`Olá! Quero saber das lentes de contato ${x.toLowerCase()}.`) })) },
             ] },
-        { id: 'exame', icon: 'eye', label: 'Exame de Vista', direct: wa('Olá! Quero agendar o exame de vista gratuito.') },
-        { id: 'provador', icon: 'camera', label: 'Provador Virtual', direct: () => { setOpen(null); onNavigate('provador'); }, on: route === 'provador' || route === 'ao-vivo' },
+        { id: 'exame', icon: 'eye', label: 'Exame de Vista', cols: [
+            { t: 'Agende pelo site', items: [{ l: 'Exame de vista grátis', a: agenda('exame'), strong: true }, { l: 'Ajuste ou conserto de óculos', a: agenda('ajuste') }] },
+            { t: 'Prefere conversar?', items: [{ l: 'Agendar pelo WhatsApp', a: wa('Olá! Quero agendar o exame de vista gratuito.') }, { l: 'Como chegar na loja', a: () => { setOpen(null); window.open(STORE.mapa, '_blank', 'noopener'); } }] },
+            ], promo: { t: 'Exame de vista grátis', s: `${agTxt}. Escolha o dia e o horário em poucos toques.`, b: 'Agendar agora', a: agenda('exame') } },
+        { id: 'provador', icon: 'camera', label: 'Provador Virtual', on: route === 'provador' || route === 'ao-vivo' || route === 'consultoria', cols: [
+            { t: 'Prove no rosto', items: [{ l: 'Experimentar ao vivo', a: ir('ao-vivo'), strong: true }, { l: 'Experimentar por foto', a: ir('provador') }] },
+            { t: 'Ajuda para escolher', items: [{ l: 'Qual armação combina comigo?', a: ir('consultoria') }, { l: 'Ver todas as armações', a: cat({}) }] },
+            ], promo: { img: 'img/modelo-armacao-preta.webp', t: nProva > 0 ? `${nProva} modelos para provar` : 'Prove no rosto', s: 'Veja a armação em você pela câmera, em 3D.', b: 'Abrir a câmera', a: ir('ao-vivo') } },
     ];
     React.useEffect(() => {
         if (!open) return;
@@ -1586,7 +1604,8 @@ function AppShell({ route, onNavigate, children }) {
                     React.createElement(Icon_1.Icon, { name: "store", size: 14 }),
                     " ",
                     tenant.nome)),
-            route === 'admin' ? null : React.createElement(CategoryBar, { onNavigate: onNavigate, route: route })),
+            route === 'admin' ? null : React.createElement(CategoryBar, { onNavigate: onNavigate, route: route }),
+            React.createElement(require("../pages/Home").AgendarHost, null)),
         React.createElement("main", { className: "page" }, children),
         route === 'admin' ? null : React.createElement(require("./Signup").SignupModal, null),
         route === 'admin' ? null : React.createElement(PctFloat, null),
@@ -5959,10 +5978,13 @@ function toFrame(row, slug) {
     };
 }
 function toTenant(row) {
+    try { if (Array.isArray(row.sem_provador) && typeof window !== 'undefined') window.__SEM_PROVA = new Set(row.sem_provador); } catch { }
     return {
         id: row.slug, uuid: row.id, nome: row.nome, plano: row.plano_id || '', whatsapp: '', whatsappNumber: row.whatsapp_number || '',
         assinaturaStatus: row.assinatura_status, pagamentosAtivos: Boolean(row.pagamentos_ativos), sinalPercentual: Number(row.sinal_percentual || 30), reservaMinutos: Number(row.reserva_minutos || 30),
         testeAte: row.teste_ate || null,
+        agenda: row.agenda || null, googleNota: row.google_nota != null ? Number(row.google_nota) : null, googleQtd: row.google_qtd != null ? Number(row.google_qtd) : null,
+        semProvador: Array.isArray(row.sem_provador) ? row.sem_provador : null,
     };
 }
 exports.loadTenant = async (slug = exports.tenantSlug) => {
@@ -6313,6 +6335,31 @@ function SalesSection() {
 /** Clientes do cadastro com desconto (tabela "clientes" no Supabase). */
 const EVENTO_TXT = { login: 'Entrou com senha', abriu_painel: 'Abriu o painel', senha_errada: 'Senha errada', saiu: 'Saiu' };
 /** Registro de acessos ao painel: quem entrou, quando, de qual aparelho e IP. Marca o que foge do normal. */
+function AgendaConfig() {
+    const { tenant, backend } = (0, AppState_1.useApp)();
+    const H = require("../pages/Home");
+    const atual = H.agCfg(tenant);
+    const [c, setC] = React.useState(atual);
+    const [ok, setOk] = React.useState('');
+    React.useEffect(() => { setC(H.agCfg(tenant)); }, [JSON.stringify(tenant.agenda)]);
+    const mudou = JSON.stringify(c) !== JSON.stringify(atual);
+    const valido = c.dias.length > 0 && c.inicio < c.fim;
+    const DN = [[1, 'Seg'], [2, 'Ter'], [3, 'Qua'], [4, 'Qui'], [5, 'Sex'], [6, 'Sáb'], [7, 'Dom']];
+    const togDia = (d) => setC({ ...c, dias: c.dias.includes(d) ? c.dias.filter((x) => x !== d) : [...c.dias, d].sort((a, b) => a - b) });
+    const salvar = async () => { setOk(''); await backend.updateTenantFields({ agenda: c }); setOk('Horários salvos. O site já mostra os novos horários.'); };
+    if (backend.role !== 'dono') return null;
+    return React.createElement("div", { className: "card block agc" },
+        React.createElement("h3", { className: "h3" }, "Horários que aparecem para o cliente"),
+        React.createElement("div", { className: "chips", role: "group", "aria-label": "Dias de atendimento" }, DN.map(([d, l]) => React.createElement("button", { key: d, type: "button", className: `chip ${c.dias.includes(d) ? 'is-on' : ''}`, "aria-pressed": c.dias.includes(d), onClick: () => togDia(d) }, l))),
+        React.createElement("div", { className: "agc-linha" },
+            React.createElement("label", { className: "field" }, React.createElement("span", null, "Primeiro horário"), React.createElement("input", { type: "time", step: 900, value: c.inicio, onChange: (e) => setC({ ...c, inicio: e.target.value }) })),
+            React.createElement("label", { className: "field" }, React.createElement("span", null, "Último horário"), React.createElement("input", { type: "time", step: 900, value: c.fim, onChange: (e) => setC({ ...c, fim: e.target.value }) })),
+            React.createElement("label", { className: "field" }, React.createElement("span", null, "De quanto em quanto tempo"), React.createElement("select", { value: c.intervalo, onChange: (e) => setC({ ...c, intervalo: Number(e.target.value) }) }, [15, 20, 30, 40, 45, 60].map((n) => React.createElement("option", { key: n, value: n }, n === 60 ? '1 hora' : `${n} minutos`))))),
+        !valido ? React.createElement("p", { className: "error" }, "Escolha pelo menos um dia e um último horário depois do primeiro.") : null,
+        backend.syncError ? React.createElement("p", { className: "error", role: "alert" }, backend.syncError) : null,
+        ok && !mudou ? React.createElement("p", { className: "muted small" }, ok) : null,
+        React.createElement("button", { type: "button", className: "btn btn-primary btn-sm", disabled: !mudou || !valido, onClick: salvar }, "Salvar horários"));
+}
 function AgendaSection() {
     const { tenant } = (0, AppState_1.useApp)();
     const [rows, setRows] = React.useState(null);
@@ -6325,6 +6372,7 @@ function AgendaSection() {
     const ativos = (rows || []).filter((r) => r.status !== 'cancelado');
     return React.createElement("section", { className: "block", id: "adm-agenda" },
         React.createElement(SectionHeader_1.SectionHeader, { title: "Agenda", subtitle: "Exames de vista e ajustes marcados pelo site. Confirme com o cliente pelo WhatsApp." }),
+        React.createElement(AgendaConfig, null),
         React.createElement("div", { className: "card block" },
             React.createElement("div", { className: "adm-tools" }, React.createElement("button", { type: "button", className: "btn btn-ghost", onClick: load }, "Atualizar")),
             err ? React.createElement("p", { className: "error", role: "alert" }, err) : null,
@@ -6336,6 +6384,27 @@ function AgendaSection() {
                         React.createElement("a", { href: 'https://wa.me/' + (r.whatsapp.length <= 11 ? '55' : '') + r.whatsapp + '?text=' + encodeURIComponent(`Olá, ${r.nome.split(' ')[0]}! Aqui é da Nossa Ótica. Confirmando seu ${r.tipo === 'exame' ? 'exame de vista' : 'atendimento'} em ${fmt(r.inicio)}. Podemos contar com você?`), target: "_blank", rel: "noopener noreferrer" }, r.whatsapp),
                         r.obs ? React.createElement("p", { className: "muted agd-obs" }, r.obs) : null),
                     React.createElement("select", { value: r.status, "aria-label": "Situação", onChange: (e) => mudar(r.id, e.target.value) }, Object.keys(ST).map((k) => React.createElement("option", { key: k, value: k }, ST[k]))))))));
+}
+function SeloGoogle() {
+    const { tenant, backend } = (0, AppState_1.useApp)();
+    const [nota, setNota] = React.useState(tenant.googleNota != null ? String(tenant.googleNota).replace('.', ',') : '');
+    const [qtd, setQtd] = React.useState(tenant.googleQtd != null ? String(tenant.googleQtd) : '');
+    const [ok, setOk] = React.useState('');
+    React.useEffect(() => { setNota(tenant.googleNota != null ? String(tenant.googleNota).replace('.', ',') : ''); setQtd(tenant.googleQtd != null ? String(tenant.googleQtd) : ''); }, [tenant.googleNota, tenant.googleQtd]);
+    if (backend.role !== 'dono') return null;
+    const n = Number(nota.replace(',', '.')), q = Number(qtd);
+    const valido = (nota === '' && qtd === '') || (n >= 1 && n <= 5 && Number.isInteger(q) && q >= 0);
+    const salvar = async () => { setOk(''); await backend.updateTenantFields(nota === '' ? { googleNota: null, googleQtd: null } : { googleNota: Math.round(n * 10) / 10, googleQtd: q }); setOk(nota === '' ? 'Selo escondido do site.' : 'Selo atualizado no site.'); };
+    return React.createElement("div", { className: "card block agc" },
+        React.createElement("h3", { className: "h3" }, "Selo do Google no site"),
+        React.createElement("p", { className: "muted small" }, "Copie a nota e o número de avaliações do perfil da loja no Google. Deixe em branco para esconder o selo."),
+        React.createElement("a", { href: 'https://maps.google.com/?cid=4889626637933559253', target: "_blank", rel: "noopener noreferrer", className: "small" }, "Abrir o perfil no Google \u2192"),
+        React.createElement("div", { className: "agc-linha" },
+            React.createElement("label", { className: "field" }, React.createElement("span", null, "Nota (1 a 5)"), React.createElement("input", { inputMode: "decimal", value: nota, maxLength: 3, placeholder: "5,0", onChange: (e) => setNota(e.target.value.replace(/[^0-9,.]/g, '')) })),
+            React.createElement("label", { className: "field" }, React.createElement("span", null, "Avaliações"), React.createElement("input", { inputMode: "numeric", value: qtd, maxLength: 5, placeholder: "5", onChange: (e) => setQtd(e.target.value.replace(/\D/g, '')) }))),
+        !valido ? React.createElement("p", { className: "error" }, "A nota vai de 1 a 5 e precisa do número de avaliações.") : null,
+        ok ? React.createElement("p", { className: "muted small" }, ok) : null,
+        React.createElement("button", { type: "button", className: "btn btn-primary btn-sm", disabled: !valido, onClick: salvar }, "Salvar selo"));
 }
 function VisitasSection() {
     const { tenant, allFrames, frames } = (0, AppState_1.useApp)();
@@ -6351,6 +6420,7 @@ function VisitasSection() {
     const kpi = (rot, v) => React.createElement("div", { className: "vis-kpi" }, React.createElement("b", null, v || 0), React.createElement("span", null, rot));
     return React.createElement("section", { className: "block", id: "adm-visitas" },
         React.createElement(SectionHeader_1.SectionHeader, { title: "Visitas do site", subtitle: "Quantas pessoas entraram e quais armações chamam mais atenção. Sem dados pessoais." }),
+        React.createElement(SeloGoogle, null),
         React.createElement("div", { className: "card block" },
             React.createElement("div", { className: "chips" }, [7, 30, 90].map((n) => React.createElement("button", { key: n, type: "button", className: `chip ${dias === n ? 'is-on' : ''}`, onClick: () => setDias(n) }, `${n} dias`))),
             err ? React.createElement("p", { className: "error", role: "alert" }, err) : null,
@@ -6957,6 +7027,11 @@ function CadastroArmacoes() {
 function Admin({ go }) {
     const { tenants, tenant, setTenantId, frames, adjustStock, toggleActive, setPrice, labFrames, labEnabled, setLabEnabled, backend } = (0, AppState_1.useApp)();
     const online = backend.enabled && backend.status === 'online';
+    const [, setM3] = React.useState(0);
+    React.useEffect(() => { backend_1.carregaModelos3D().then(() => setM3(1)); }, []);
+    const tem3D = (f) => Boolean(require("../data/models3d").MODELS3D[f.id]);
+    const semProva = new Set(tenant.semProvador || (window.__SEM_PROVA ? [...window.__SEM_PROVA] : []));
+    const togProva = (id) => { const n = new Set(semProva); n.has(id) ? n.delete(id) : n.add(id); void backend.updateTenantFields({ semProvador: [...n] }); };
     const [consultas, setConsultas] = React.useState(null);
     React.useEffect(() => { if (online)
         backend_1.countConsultas(tenant).then(setConsultas).catch(() => setConsultas(null)); }, [online, tenant.uuid]);
@@ -7038,7 +7113,9 @@ function Admin({ go }) {
                             React.createElement("b", null, f.stock),
                             React.createElement("button", { type: "button", className: "icon-btn", "aria-label": "Aumentar", onClick: () => adjustStock(f.id, 1) },
                                 React.createElement(Icon_1.Icon, { name: "plus", size: 16 }))),
-                        React.createElement("button", { type: "button", className: "btn btn-quiet btn-sm", "aria-pressed": f.active, onClick: () => toggleActive(f.id) }, f.active ? 'Ocultar' : 'Ativar'))));
+                        React.createElement("button", { type: "button", className: "btn btn-quiet btn-sm", "aria-pressed": f.active, onClick: () => toggleActive(f.id) }, f.active ? 'Ocultar' : 'Ativar'),
+                        online && backend.role === 'dono' && tem3D(f) ? React.createElement("label", { className: "check prova-tog", title: "Aparece no Experimentar ao vivo e por foto" },
+                            React.createElement("input", { type: "checkbox", checked: !semProva.has(f.id), onChange: () => togProva(f.id) }), " No provador") : null)));
             }))),
             online || frames.length === 0 ? null : React.createElement(StockExport, null)),
         React.createElement("section", { className: "block" },
@@ -7557,15 +7634,29 @@ const AppState_1 = require("../state/AppState");
 const AG_DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const AG_MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 const agPad = (n) => String(n).padStart(2, '0');
-/** Próximos 10 dias úteis (horário de Juazeiro, UTC-3) com horários de 08:00 a 17:00, de 30 em 30 min. */
-function agDias() {
+const AG_PADRAO = { dias: [1, 2, 3, 4, 5], inicio: '08:00', fim: '17:00', intervalo: 30 };
+const agCfg = (t) => { const c = (t && t.agenda) || {}; return { ...AG_PADRAO, ...c, dias: Array.isArray(c.dias) && c.dias.length ? c.dias : AG_PADRAO.dias }; };
+const agMin = (h) => { const [a, b] = String(h).split(':').map(Number); return a * 60 + (b || 0); };
+const AG_NOMES = ['', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'];
+/** "de segunda a sexta", "de segunda a sábado", ou a lista dos dias */
+function agDiasTexto(cfg) {
+    const d = [...cfg.dias].sort((a, b) => a - b);
+    const seguidos = d.every((x, i) => i === 0 || x === d[i - 1] + 1);
+    if (d.length > 2 && seguidos) return `de ${AG_NOMES[d[0]]} a ${AG_NOMES[d[d.length - 1]]}`;
+    return d.map((x) => AG_NOMES[x]).join(', ').replace(/, ([^,]*)$/, ' e $1');
+}
+exports.agCfg = agCfg; exports.agDiasTexto = agDiasTexto;
+/** Próximos 10 dias de atendimento (horário de Juazeiro, UTC-3), nos horários configurados no painel. */
+function agDias(cfg) {
+    cfg = cfg || AG_PADRAO;
     const out = []; const agora = Date.now();
-    for (let i = 0; out.length < 10 && i < 20; i++) {
+    const ini = agMin(cfg.inicio), fim = agMin(cfg.fim), itv = Number(cfg.intervalo) || 30;
+    for (let i = 0; out.length < 10 && i < 28; i++) {
         const d = new Date(agora - 3 * 3600000 + i * 86400000);
-        const dw = d.getUTCDay(); if (dw === 0 || dw === 6) continue;
+        const dw = d.getUTCDay(); if (!cfg.dias.includes(dw === 0 ? 7 : dw)) continue;
         const ymd = `${d.getUTCFullYear()}-${agPad(d.getUTCMonth() + 1)}-${agPad(d.getUTCDate())}`;
         const horas = [];
-        for (let m = 8 * 60; m <= 17 * 60; m += 30) {
+        for (let m = ini; m <= fim; m += itv) {
             const iso = `${ymd}T${agPad(Math.floor(m / 60))}:${agPad(m % 60)}:00-03:00`;
             if (new Date(iso).getTime() > agora + 3600000) horas.push(iso);
         }
@@ -7575,8 +7666,10 @@ function agDias() {
 }
 function Agendar({ onClose, tipoInicial }) {
     const backend = require("../lib/backend");
+    const { tenant } = require("../state/AppState").useApp();
+    const cfg = agCfg(tenant);
     const [tipo, setTipo] = React.useState(tipoInicial || 'exame');
-    const dias = React.useMemo(agDias, []);
+    const dias = React.useMemo(() => agDias(cfg), [JSON.stringify(cfg)]);
     const [dia, setDia] = React.useState(dias[0] ? dias[0].ymd : '');
     const [hora, setHora] = React.useState('');
     const [ocup, setOcup] = React.useState(new Set());
@@ -7629,7 +7722,7 @@ function Agendar({ onClose, tipoInicial }) {
             React.createElement("label", { className: "field" }, React.createElement("span", null, "Observação (opcional)"), React.createElement("input", { value: obs, maxLength: 300, placeholder: tipo === 'exame' ? 'Ex.: uso óculos há 2 anos' : 'Ex.: haste solta, plaqueta quebrada', onChange: (e) => setObs(e.target.value) })),
             msg ? React.createElement("p", { className: "ag-erro", role: "alert" }, msg) : null,
             React.createElement("button", { type: "submit", className: "btn btn-primary btn-lg", disabled: env }, env ? 'Agendando…' : hora ? `Agendar ${(d || {}).rot} às ${rotHora(hora)}` : 'Agendar'),
-            React.createElement("p", { className: "ag-nota" }, "Atendimento de segunda a sexta, na loja da Rua Pio X, 1020 – Salesianos."));
+            React.createElement("p", { className: "ag-nota" }, `Atendimento ${agDiasTexto(cfg)}, das ${cfg.inicio.replace(':', 'h')} às ${cfg.fim.replace(':', 'h')}, na loja da Rua Pio X, 1020 – Salesianos.`));
     const el = React.createElement(Modal, { title: tipo === 'exame' ? 'Agendar exame de vista' : 'Agendar ajuste', onClose }, corpo);
     return (window.ReactDOM && window.ReactDOM.createPortal) ? window.ReactDOM.createPortal(el, document.body) : el;
 }
@@ -7648,7 +7741,7 @@ exports.AgendarHost = AgendarHost;
 const abrirAgenda = (t) => window.dispatchEvent(new CustomEvent('noi-agendar', { detail: t }));
 /* Nota no Google (perfil da loja). Atualize aqui se mudar. */
 const GOOGLE_PERFIL = 'https://maps.google.com/?cid=4889626637933559253';
-const GOOGLE_NOTA = '5,0', GOOGLE_QTD = 5;
+const notaTxt = (n) => Number(n).toFixed(1).replace('.', ',');
 const WA = 'https://wa.me/5588988788536?text=' + encodeURIComponent('Olá! Quero agendar o exame de vista gratuito.');
 const MAPA = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rua Pio X, 1020, Salesianos, Juazeiro do Norte - CE, 63050-020');
 const WA_LOJA = 'https://wa.me/5588988788536';
@@ -7756,7 +7849,7 @@ function SignupBand() {
         c ? null : React.createElement(S.SignupForm, { inline: true }));
 }
 function Home({ go }) {
-    const { activeFrames, favorites, toggleFavorite, selectFrame } = (0, AppState_1.useApp)();
+    const { activeFrames, favorites, toggleFavorite, selectFrame, tenant } = (0, AppState_1.useApp)();
     const shop = activeFrames.filter((f) => f.price > 0);
     const hero = shop.find((f) => models3d_1.MODEL_THUMBS[f.id]) || shop[0];
     const heroImg = hero ? models3d_1.MODEL_THUMBS[hero.id] : null;
@@ -7795,7 +7888,7 @@ function Home({ go }) {
                     [['E', 1], ['F P', 2], ['T O Z', 3], ['L P E D', 4], ['P E C F D', 5], ['E D F C Z P', 6], ['F E L O P Z D', 7]].map(([t, n]) => React.createElement("p", { key: n, style: { fontSize: `${[0, 2.6, 1.85, 1.4, 1.1, .9, .72, .6][n]}rem` } }, t))),
                 React.createElement("div", null,
                     React.createElement("h2", { className: "sec-title" }, "Exame de vista gr\u00E1tis"),
-                    React.createElement("p", null, "De segunda a sexta, na loja da Rua Pio X, 1020 \u2013 Salesianos. Escolha o dia e o hor\u00E1rio aqui mesmo e j\u00E1 saia com a receita para escolher a arma\u00E7\u00E3o."),
+                    React.createElement("p", null, (() => { const c = agCfg((0, AppState_1.useApp)().tenant); const t = agDiasTexto(c); return t.charAt(0).toUpperCase() + t.slice(1) + ", na loja da Rua Pio X, 1020 \u2013 Salesianos. Escolha o dia e o hor\u00E1rio aqui mesmo e j\u00E1 saia com a receita para escolher a arma\u00E7\u00E3o."; })()),
                     React.createElement("ul", null,
                         React.createElement("li", null, "Pressão ocular e fundo de olho"),
                         React.createElement("li", null, "Refração convencional e computadorizada")),
@@ -7803,7 +7896,7 @@ function Home({ go }) {
                         React.createElement("button", { type: "button", className: "btn btn-primary btn-lg", onClick: () => abrirAgenda('exame') }, "Agendar exame"),
                         React.createElement("a", { className: "btn btn-ghost", href: WA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, "ou pelo WhatsApp")),
                     React.createElement("button", { type: "button", className: "exam-ajuste", onClick: () => abrirAgenda('ajuste') }, "Precisa ajustar ou consertar seus óculos? Agende aqui")))),
-        React.createElement(AgendarHost, null),
+
         React.createElement(Stories, { go: go }),
         React.createElement(SignupBand, null),
         React.createElement("section", { className: "visit visit-photo" },
@@ -7814,11 +7907,11 @@ function Home({ go }) {
                 React.createElement("h2", { className: "sec-title" }, "Visite a loja"),
                 React.createElement("p", { className: "visit-addr" }, "Rua Pio X, 1020 \u2013 Salesianos", React.createElement("br", null), "Juazeiro do Norte \u2013 CE, 63050-020"),
                 React.createElement("p", { className: "visit-txt" }, "Experimente as arma\u00E7\u00F5es pessoalmente, fa\u00E7a o exame de vista e retire a sua reserva com a nossa equipe."),
-                React.createElement("a", { className: "g-selo", href: GOOGLE_PERFIL, target: "_blank", rel: "noopener noreferrer", "aria-label": `Nota ${GOOGLE_NOTA} de 5 no Google, ${GOOGLE_QTD} avaliações` },
+                (tenant.googleNota && tenant.googleQtd) ? React.createElement("a", { className: "g-selo", href: GOOGLE_PERFIL, target: "_blank", rel: "noopener noreferrer", "aria-label": `Nota ${notaTxt(tenant.googleNota)} de 5 no Google, ${tenant.googleQtd} avaliações` },
                     React.createElement("span", { className: "g-g", "aria-hidden": "true" }, "G"),
-                    React.createElement("span", { className: "g-nota" }, GOOGLE_NOTA),
-                    React.createElement("span", { className: "g-est", "aria-hidden": "true" }, "\u2605\u2605\u2605\u2605\u2605"),
-                    React.createElement("span", { className: "g-txt" }, `${GOOGLE_QTD} avaliações no Google`)),
+                    React.createElement("span", { className: "g-nota" }, notaTxt(tenant.googleNota)),
+                    React.createElement("span", { className: "g-est", "aria-hidden": "true" }, "\u2605".repeat(Math.round(tenant.googleNota))),
+                    React.createElement("span", { className: "g-txt" }, `${tenant.googleQtd} ${tenant.googleQtd === 1 ? 'avaliação' : 'avaliações'} no Google`)) : null,
                 React.createElement("a", { className: "g-avaliar", href: GOOGLE_PERFIL, target: "_blank", rel: "noopener noreferrer" }, "Já é cliente? Deixe sua avaliação no Google \u2192")),
             React.createElement("div", { className: "visit-actions" },
                 React.createElement("a", { className: "btn btn-primary btn-lg", href: MAPA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, "Como chegar"),
@@ -8834,7 +8927,8 @@ function AppStateProvider({ children }) {
     const updateTenantFields = (0, react_1.useCallback)(async (patch) => {
         if (!dbTenant)
             return;
-        const map = { pagamentosAtivos: 'pagamentos_ativos', sinalPercentual: 'sinal_percentual', reservaMinutos: 'reserva_minutos', whatsappNumber: 'whatsapp_number', nome: 'nome' };
+        const map = { pagamentosAtivos: 'pagamentos_ativos', sinalPercentual: 'sinal_percentual', reservaMinutos: 'reserva_minutos', whatsappNumber: 'whatsapp_number', nome: 'nome', agenda: 'agenda', googleNota: 'google_nota', googleQtd: 'google_qtd', semProvador: 'sem_provador' };
+        if (patch.semProvador) { try { window.__SEM_PROVA = new Set(patch.semProvador); } catch { } }
         const body = {};
         Object.keys(patch).forEach((k) => { if (map[k])
             body[map[k]] = patch[k]; });
