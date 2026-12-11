@@ -1186,6 +1186,13 @@ details.tips[open] summary { margin-bottom: 8px; }
 .a-search>*{animation:lc-search-o 2s ease-in-out infinite;transform-origin:11px 11px}
 @keyframes lc-search-o{0%{transform:rotate(0) translate(0) rotate(0)}15%{transform:rotate(0) translate(2px) rotate(0)}85%{transform:rotate(360deg) translate(2px) rotate(-360deg)}100%{transform:rotate(360deg) translate(0) rotate(-360deg)}}
 @media (prefers-reduced-motion:reduce){.a-search *{animation:none!important}}
+/* Ícone de localização animado (Lucide Map Pin): cai e pula, 2s, nos links de “Como chegar” / “Nossa loja”. */
+.a-map-pin *{transform-box:view-box}
+.a-map-pin .e1{transform-origin:12px 22px;animation:lc-map-pin-d 2s ease-out infinite both}
+.a-map-pin .e2{transform-origin:12px 10px;animation:lc-map-pin-o 2s ease-out infinite both}
+@keyframes lc-map-pin-d{0%{transform:translateY(-8px) scale(1,1);opacity:0}25%{transform:translateY(0) scale(1,1);opacity:1}30%{transform:translateY(0) scale(1.1,.88)}38%{transform:translateY(0) scale(.96,1.04)}45%,100%{transform:translateY(0) scale(1,1);opacity:1}}
+@keyframes lc-map-pin-o{0%{transform:translateY(-8px) scale(1);opacity:0}25%{transform:translateY(0) scale(1);opacity:1}45%{transform:translateY(0) scale(1)}55%{transform:translateY(0) scale(1.45)}65%,100%{transform:translateY(0) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.a-map-pin *{animation:none!important}}
 </style>
 </head>
   <body>
@@ -1620,7 +1627,7 @@ function AppShell({ route, onNavigate, children }) {
                 route === 'admin' ? null : React.createElement(HeaderSearch, { onNavigate: onNavigate }),
                 route === 'admin' ? null : React.createElement("div", { className: "hdr-actions" },
                     React.createElement("button", { type: "button", className: "hdr-link", onClick: () => window.open(STORE.mapa, '_blank', 'noopener') },
-                        React.createElement(Icon_1.Icon, { name: "store", size: 22 }), React.createElement("span", null, "Nossa loja")),
+                        React.createElement(Icon_1.Icon, { name: "map-pin", size: 22 }), React.createElement("span", null, "Nossa loja")),
                     React.createElement("button", { type: "button", className: "hdr-link", onClick: () => openCatalog(onNavigate, { fav: true }) },
                         React.createElement("span", { className: "hdr-ico" }, React.createElement(Icon_1.Icon, { name: "heart", size: 22 }), favorites.length ? React.createElement("b", { className: "hdr-badge" }, favorites.length) : null),
                         React.createElement("span", null, "Favoritos")),
@@ -1644,7 +1651,7 @@ function AppShell({ route, onNavigate, children }) {
                     React.createElement("strong", null, "Loja"),
                     STORE.endereco ? React.createElement("span", null, STORE.endereco, React.createElement("br", null)) : null,
                     "Juazeiro do Norte \u2013 CE \u00B7 ", STORE.cep, React.createElement("br", null),
-                    React.createElement("a", { href: STORE.mapa, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'underline' } }, "Como chegar"),
+                    React.createElement("a", { href: STORE.mapa, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'underline' } }, React.createElement(Icon_1.Icon, { name: "map-pin", size: 16 }), " Como chegar"),
                     STORE.horario ? React.createElement("span", null, React.createElement("br", null), STORE.horario) : null),
                 React.createElement("div", null,
                     React.createElement("strong", null, "Atendimento"),
@@ -3603,8 +3610,14 @@ const PATHS = {
     lock: 'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
     image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4',
     copy: 'M8 8h12v12H8zM4 16V4h12',
+    'map-pin': 'M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0M15 10a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
 };
 function Icon({ name, size = 20, className }) {
+    if (name === 'map-pin') {
+        return (React.createElement("svg", { className: `a-map-pin ${className ?? ''}`.trim(), width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.25, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", focusable: "false" },
+            React.createElement("path", { className: "e1", d: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" }),
+            React.createElement("circle", { className: "e2", cx: 12, cy: 10, r: 3 })));
+    }
     if (name === 'search') {
         return (React.createElement("svg", { className: `a-search ${className ?? ''}`.trim(), width: size, height: size, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.25, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true", focusable: "false" },
             React.createElement("path", { d: "m21 21-4.34-4.34" }),
@@ -7944,7 +7957,7 @@ function Home({ go }) {
                     React.createElement("span", { className: "g-txt" }, `${tenant.googleQtd} ${tenant.googleQtd === 1 ? 'avaliação' : 'avaliações'} no Google`)) : null,
                 React.createElement("a", { className: "g-avaliar", href: GOOGLE_PERFIL, target: "_blank", rel: "noopener noreferrer" }, "Já é cliente? Deixe sua avaliação no Google \u2192")),
             React.createElement("div", { className: "visit-actions" },
-                React.createElement("a", { className: "btn btn-primary btn-lg", href: MAPA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, "Como chegar"),
+                React.createElement("a", { className: "btn btn-primary btn-lg", href: MAPA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, React.createElement(Icon_1.Icon, { name: "map-pin", size: 20 }), " Como chegar"),
                 React.createElement("a", { className: "btn btn-ghost btn-lg", href: WA_LOJA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, "Falar com a loja"))))));
 }
 
