@@ -1288,6 +1288,9 @@ details.tips[open] summary { margin-bottom: 8px; }
  body:has(.barra-compra) .wa-float{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
  body:has(.barra-compra) .aviso-priv{bottom:calc(206px + env(safe-area-inset-bottom,0px))}
 }
+
+.fc-ref{margin:0 0 2px;font-size:.75rem;letter-spacing:.02em;color:var(--muted,#5b6b7d)}
+.adm-ref input{width:150px}
 </style>
 </head>
   <body>
@@ -2511,7 +2514,7 @@ function Galeria({ frame, onClose }) {
             React.createElement("button", { type: "button", className: "btn btn-primary gal-try", onClick: () => { onClose(); frame.__try && frame.__try(); } }, "Provar no rosto")));
 }
 /** Card de vitrine: foto grande, marca, modelo, cor, preço e "Provar no rosto". Medidas ficam no provador. */
-const waDuvida = (frame) => 'https://wa.me/5588988788536?text=' + encodeURIComponent(`Olá! Tenho uma dúvida sobre a armação ${frame.brand} ${frame.model}${frame.code ? ' (' + frame.code + ')' : ''}: `);
+const waDuvida = (frame) => 'https://wa.me/5588988788536?text=' + encodeURIComponent(`Olá! Tenho uma dúvida sobre a armação ${frame.brand} ${frame.model}${frame.code && frame.code !== frame.model ? ' (Ref. ' + frame.code + ')' : ''}: `);
 exports.waDuvida = waDuvida;
 function Medidas({ frame, aberto }) {
     const [ver, setVer] = React.useState(!!aberto);
@@ -2555,13 +2558,14 @@ function FrameCard({ frame, favorite, onToggleFavorite, onTry }) {
             React.createElement("h3", { className: "h3" }, frame.model),
             React.createElement("p", { className: "fc-color" }, frame.tipo === 'sol' ? "\u00D3culos de sol" : (frame.tipo === 'esportivo' || /esportivo/i.test(frame.model)) ? "\u00D3culos esportivo" : "Arma\u00E7\u00E3o de grau", frame.colorName ? `, ${frame.colorName.toLowerCase()}` : ''),
             React.createElement(Medidas, { frame: frame }),
+            frame.code && frame.code !== frame.model ? React.createElement("p", { className: "fc-ref" }, "Ref. ", frame.code) : null,
             frame.price > 0 ? React.createElement(PriceBlock, { price: frame.price }) : React.createElement("p", { className: "price" }, 'Em teste'),
             stock.tone === 'ok' ? null : React.createElement(Pill_1.Pill, { tone: stock.tone }, frame.stock <= 0 ? 'Esgotado' : frame.stock === 1 ? '\u00DAltima unidade' : `\u00DAltimas ${frame.stock} unidades`),
             frame.price > 0 && stock.tone !== 'out' ? React.createElement("div", { className: "fc-buy" }, React.createElement(require("./BuyBox").BuyBox, { frame: frame, label: " Comprar" })) : null,
             (window.__SEM_PROVA && window.__SEM_PROVA.has(frame.id)) ? null : React.createElement("button", { type: "button", className: "btn btn-ghost fc-try", onClick: () => onTry(frame.id) },
                 React.createElement(Icon_1.Icon, { name: "glasses", size: 18 }),
                 " Provar no rosto"),
-            frame.price > 0 ? React.createElement("a", { className: "fc-grau", href: 'https://wa.me/5588988788536?text=' + encodeURIComponent(`Olá! Quero a armação ${frame.brand} ${frame.model} com lentes de grau. Vou mandar a foto da minha receita.`), target: "_blank", rel: "noopener noreferrer" }, "Comprar com grau") : null,
+            frame.price > 0 ? React.createElement("a", { className: "fc-grau", href: 'https://wa.me/5588988788536?text=' + encodeURIComponent(`Olá! Quero a armação ${frame.brand} ${frame.model}${frame.code && frame.code !== frame.model ? ' (Ref. ' + frame.code + ')' : ''} com lentes de grau. Vou mandar a foto da minha receita.`), target: "_blank", rel: "noopener noreferrer" }, "Comprar com grau") : null,
             frame.price > 0 ? React.createElement("a", { className: "fc-duvida", href: waDuvida(frame), target: "_blank", rel: "noopener noreferrer" }, React.createElement(Icon_1.Icon, { name: "whatsapp", size: 15 }), " Tirar dúvida sobre este modelo") : null)));
 }
 
@@ -6329,7 +6333,7 @@ exports.loadResumo = async (tenant) => {
 exports.logAcesso = (tenant, evento, email) => tenant && tenant.uuid ? fn('acesso', { tenant: tenant.uuid, evento, email }).catch(() => { }) : Promise.resolve();
 exports.loadAcessos = (tenant) => rest(`admin_acessos?tenant_id=eq.${tenant.uuid}&select=id,email,evento,ip,dispositivo,created_at&order=created_at.desc&limit=200`);
 exports.loadClientes = (tenant) => rest(`clientes?tenant_id=eq.${tenant.uuid}&select=id,nome,whatsapp,email,cpf,nascimento,cidade,cupom,cupom_usado_em,aceite_marketing,created_at&order=created_at.desc&limit=1000`);
-exports.loadOrders = (tenant) => rest(`orders?tenant_id=eq.${tenant.uuid}&select=id,frame_nome,tipo,valor,desconto_cadastro,cliente_nome,cliente_telefone,status,invoice_url,created_at,pago_em,expira_em&order=created_at.desc&limit=100`);
+exports.loadOrders = (tenant) => rest(`orders?tenant_id=eq.${tenant.uuid}&select=id,frame_id,frame_nome,tipo,valor,desconto_cadastro,cliente_nome,cliente_telefone,status,invoice_url,created_at,pago_em,expira_em&order=created_at.desc&limit=100`);
 exports.countConsultas = async (tenant) => {
     const rows = await rest(`consultas?tenant_id=eq.${tenant.uuid}&select=usou_foto&created_at=gte.${new Date(Date.now() - 30 * 864e5).toISOString()}&limit=1000`);
     return { total: rows.length, comFoto: rows.filter((r) => r.usou_foto).length };
@@ -6405,7 +6409,7 @@ function buildWhatsAppLink(tenant, frame, extra) {
 }
 function buildWhatsAppMessage(tenant, frame, extra = {}) {
     const lines = [
-        `Olá, ${tenant.nome}! Experimentei a armação ${frame.brand} ${frame.model} (${(0, format_1.specLabel)(frame)}) no provador virtual e gostei.`,
+        `Olá, ${tenant.nome}! Experimentei a armação ${frame.brand} ${frame.model}${frame.code && frame.code !== frame.model ? ' (Ref. ' + frame.code + ')' : ''} (${(0, format_1.specLabel)(frame)}) no provador virtual e gostei.`,
         `Cor: ${frame.colorName}. Valor no catálogo: ${(0, format_1.formatBRL)(frame.price).replace(/ /g, ' ')}.`,
     ];
     if (extra.pdMm)
@@ -6508,7 +6512,8 @@ catch (e) {
 } };
 /** Vendas on-line: liga/desliga, define o sinal e acompanha os pedidos pagos pelo Asaas. */
 function SalesSection() {
-    const { tenant, backend } = (0, AppState_1.useApp)();
+    const { tenant, backend, frames: _frs } = (0, AppState_1.useApp)();
+    const refDe = (id) => { const f = (_frs || []).find((x) => x.id === id); return f && f.code && f.code !== f.model ? f.code : ''; };
     const [orders, setOrders] = React.useState(null);
     const [err, setErr] = React.useState('');
     const [wa, setWa] = React.useState(tenant.whatsappNumber || '');
@@ -6571,6 +6576,7 @@ function SalesSection() {
                             React.createElement("span", { className: "muted small" },
                                 " · ",
                                 o.frame_nome,
+                                refDe(o.frame_id) ? React.createElement("b", { className: "adm-tag" }, "Ref. ", refDe(o.frame_id)) : null,
                                 " · ",
                                 o.tipo === 'sinal' ? 'sinal' : 'total',
                                 " ",
@@ -7322,7 +7328,7 @@ function CadastroArmacoes() {
                     React.createElement("ul", null, feitos.map((x) => React.createElement("li", { key: x.id }, React.createElement("img", { src: x.src, alt: '' }), React.createElement("span", null, x.nome))))) : null));
 }
 function Admin({ go }) {
-    const { tenants, tenant, setTenantId, frames, adjustStock, toggleActive, setPrice, labFrames, labEnabled, setLabEnabled, backend } = (0, AppState_1.useApp)();
+    const { tenants, tenant, setTenantId, frames, adjustStock, toggleActive, setPrice, setCode, labFrames, labEnabled, setLabEnabled, backend } = (0, AppState_1.useApp)();
     const online = backend.enabled && backend.status === 'online';
     const [, setM3] = React.useState(0);
     React.useEffect(() => { backend_1.carregaModelos3D().then(() => setM3(1)); }, []);
@@ -7397,6 +7403,10 @@ function Admin({ go }) {
                             (0, format_1.specLabel)(f),
                             " \u00B7 ",
                             f.material),
+                        React.createElement("label", { className: "adm-price adm-ref" }, "Ref. ",
+                            React.createElement("input", { key: f.id + ':ref:' + f.code, type: "text", maxLength: 40, defaultValue: f.code !== f.model ? f.code : '', placeholder: "número da haste",
+                                onBlur: (e) => { const v = e.target.value.trim(); if (v && v !== f.code) setCode(f.id, v); },
+                                onKeyDown: (e) => { if (e.key === 'Enter') e.target.blur(); } })),
                         React.createElement("label", { className: "adm-price" }, "Pre\u00E7o R$ ",
                             React.createElement("input", { key: f.id + ':' + f.price, type: "number", min: 0, step: "0.01", inputMode: "decimal", defaultValue: f.price,
                                 onBlur: (e) => { const v = Number(String(e.target.value).replace(',', '.')); if (v >= 0 && v !== f.price) setPrice(f.id, v); },
@@ -7411,8 +7421,7 @@ function Admin({ go }) {
                             React.createElement("button", { type: "button", className: "icon-btn", "aria-label": "Aumentar", onClick: () => adjustStock(f.id, 1) },
                                 React.createElement(Icon_1.Icon, { name: "plus", size: 16 }))),
                         React.createElement("button", { type: "button", className: "btn btn-quiet btn-sm", "aria-pressed": f.active, onClick: () => toggleActive(f.id) }, f.active ? 'Ocultar' : 'Ativar'),
-                        online && backend.role === 'dono' && tem3D(f) ? React.createElement("label", { className: "check prova-tog", title: "Aparece no Experimentar ao vivo e por foto" },
-                            React.createElement("input", { type: "checkbox", checked: !semProva.has(f.id), onChange: () => togProva(f.id) }), " No provador") : null)));
+                        null)));
             }))),
             online || frames.length === 0 ? null : React.createElement(StockExport, null)),
         React.createElement("section", { className: "block" },
@@ -9350,6 +9359,10 @@ function AppStateProvider({ children }) {
         const v = Math.max(0, Math.round(Number(price) * 100) / 100);
         persist(id, () => ({ price: v }), () => ({ price: v }));
     }, [persist]);
+    const setCode = (0, react_1.useCallback)((id, code) => {
+        const v = String(code).trim().slice(0, 40);
+        persist(id, () => ({ code: v }), () => ({ code: v }));
+    }, [persist]);
     const value = {
         backend: { enabled: backend_1.enabled, status: backendStatus, error: backendError, session, role, roleReady: Boolean(session && session.user && roleFor === session.user.id), syncError, reload, updateTenantFields },
         tenants: tenantList,
@@ -9357,6 +9370,7 @@ function AppStateProvider({ children }) {
         setTenantId,
         frames,
         setPrice,
+        setCode,
         activeFrames,
         labFrames,
         labEnabled,
