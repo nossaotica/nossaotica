@@ -1250,6 +1250,20 @@ details.tips[open] summary { margin-bottom: 8px; }
 .sec-title{background:linear-gradient(currentColor,currentColor) left bottom/0% 2px no-repeat;padding-bottom:3px;transition:background-size .6s ease}
 .sec-title:hover{background-size:100% 2px}
 @media (prefers-reduced-motion:reduce){.bn-slide,.frame-card .pill,.pb-pix b,.buy-btn,.sec-title{animation:none!important;transition:none!important}}
+
+.lgpd-box{display:flex;flex-direction:column;gap:10px}
+.lgpd-box .btn{align-self:flex-start}
+.lgpd-pre{white-space:pre-wrap;font-size:.8rem;background:var(--surface-2,#f5f7fa);border:1px solid var(--line);border-radius:4px;padding:10px;max-height:260px;overflow:auto;margin:6px 0}
+.btn-danger{background:#b42318;color:#fff;border-color:#b42318}
+
+.optout{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:4px}
+.optout p{margin:0;flex:1 1 220px}
+.consent-ia{margin-top:6px}
+.aviso-priv{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--tabbar-h, 0px));z-index:60;max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;background:#fff;color:var(--fg);border:1px solid var(--line);border-radius:4px;box-shadow:0 6px 24px rgba(16,40,70,.16);font-size:.85rem}
+.aviso-priv p{margin:0;flex:1}
+.compra-priv{font-size:.78rem;opacity:.8;margin:4px 0 0}
+@media (max-width:760px){.aviso-priv{bottom:calc(140px + env(safe-area-inset-bottom,0px))}}
+@media (min-width:761px){.aviso-priv{left:50%;right:auto;bottom:24px;margin:0;width:560px;transform:translateX(-50%)}}
 </style>
 </head>
   <body>
@@ -1478,6 +1492,24 @@ function DemoGate({ go }) {
             React.createElement("button", { type: "submit", className: "btn btn-primary", disabled: busy || !pw }, busy ? "Verificando..." : "Entrar"),
             React.createElement("button", { type: "button", className: "btn btn-ghost btn-sm", onClick: () => { window.location.hash = 'inicio'; } }, "Voltar ao site")));
 }
+function AvisoPrivacidade({ onNavigate }) {
+    const [ver, setVer] = React.useState(() => { try { return !localStorage.getItem('noi-aviso-priv'); } catch { return false; } });
+    if (!ver) return null;
+    const ok = () => { try { localStorage.setItem('noi-aviso-priv', '1'); } catch { } setVer(false); };
+    return React.createElement("div", { className: "aviso-priv", role: "region", "aria-label": "Aviso de privacidade" },
+        React.createElement("p", null, "Não usamos cookies. Contamos as visitas sem identificar você e a câmera do provador não sai do seu aparelho. ",
+            React.createElement("a", { href: "#privacidade", onClick: () => { ok(); } }, "Saiba mais")),
+        React.createElement("button", { type: "button", className: "btn btn-primary btn-sm", onClick: ok }, "Entendi"));
+}
+exports.AvisoPrivacidade = AvisoPrivacidade;
+function OptOutEstat() {
+    const ler = () => { try { return localStorage.getItem('noi-sem-estat') === '1'; } catch { return false; } };
+    const [fora, setFora] = React.useState(ler);
+    const mudar = () => { try { fora ? localStorage.removeItem('noi-sem-estat') : localStorage.setItem('noi-sem-estat', '1'); } catch { } setFora(!fora); };
+    return React.createElement("div", { className: "optout" },
+        React.createElement("p", null, fora ? 'Suas visitas não estão sendo contadas neste navegador.' : 'Suas visitas estão sendo contadas, sem identificar você.'),
+        React.createElement("button", { type: "button", className: "btn btn-ghost btn-sm", onClick: mudar }, fora ? 'Voltar a contar minhas visitas' : 'Não contar minhas visitas'));
+}
 function Politica({ tipo, go }) {
     const h = (t) => React.createElement("h2", { className: "h2", style: { marginTop: 18 } }, t);
     const p = (t) => React.createElement("p", { style: { marginTop: 8, lineHeight: 1.65 } }, t);
@@ -1494,16 +1526,61 @@ function Politica({ tipo, go }) {
         React.createElement("p", { style: { marginTop: 8 } }, "Fale com a loja pelo ", WA, " ou visite a Rua Pio X, 1020 – Salesianos, Juazeiro do Norte – CE. Tenha em mãos o código do pedido.")
     ] : [
         React.createElement("h1", { className: "sec-title", key: "t" }, "Política de privacidade"),
-        h("Fotos do provador"),
-        p("A foto ou a imagem da câmera usada no provador fica só no seu aparelho. Ela não é enviada nem guardada pela ótica."),
-        h("Consultoria de estilo"),
-        p("Se você autorizar a análise pela foto na consultoria, a imagem é enviada uma única vez para gerar as sugestões e não fica guardada. Sem a sua autorização, nada é enviado."),
-        h("Compras e reservas"),
-        p("Para emitir a cobrança pedimos nome, CPF, celular e, se quiser, e-mail. Esses dados são usados só para o pedido, o pagamento (processado pelo Asaas) e o contato sobre a sua compra."),
-        h("Cadastro com desconto"),
-        p("No cadastro pedimos nome, WhatsApp, e-mail, CPF, data de nascimento e cidade ou bairro. Usamos esses dados para liberar o desconto de 40% na primeira compra pelo site (55% no Pix; o CPF confirma que o desconto \u00E9 seu) e, como voc\u00EA autorizou, para enviar novidades e promo\u00E7\u00F5es da \u00F3tica. N\u00E3o vendemos nem passamos seus dados para outras empresas."),
-        h("Seus direitos (LGPD)"),
-        React.createElement("p", { style: { marginTop: 8 } }, "Você pode pedir para ver, corrigir ou apagar os seus dados a qualquer momento pelo ", WA, ".")
+p("Atualizada em 14 de dezembro de 2026."),
+h("Quem somos"),
+p("Esta política vale para o site da Nossa Ótica (CNPJ 63.555.584/0001-81), Rua Pio X, 1020 – Salesianos, Juazeiro do Norte – CE, CEP 63050-020. A loja é a responsável pelos seus dados (controladora, na LGPD)."),
+p("Somos um negócio pequeno e não temos um encarregado formal, como a ANPD permite para agentes de pequeno porte (Resolução CD/ANPD nº 2/2022). Quem responde sobre privacidade é a própria loja, pelo WhatsApp."),
+h("Cadastro com desconto"),
+p("Para o desconto de 40% na primeira compra pedimos nome, WhatsApp, CPF, data de nascimento e cidade ou bairro. O e-mail é opcional."),
+p("Usamos esses dados para emitir e validar o seu cupom (execução de contrato e procedimentos preliminares, art. 7º, V, da LGPD). Esse uso é necessário para o desconto, por isso a primeira caixa de seleção é obrigatória."),
+p("A segunda caixa é opcional: receber ofertas e novidades por WhatsApp e e-mail (consentimento, art. 7º, I). Você pode deixá-la desmarcada e ainda assim ter o desconto. Pode também retirar o consentimento quando quiser."),
+p("O cadastro é para maiores de 18 anos. Menores podem ser cadastrados pelo responsável. Guardamos os dados por até 24 meses sem nenhuma compra sua. Depois disso, apagamos. Se você pedir antes, apagamos antes."),
+h("Compras e reservas"),
+p("Para a compra online ou reserva pedimos nome, CPF ou CNPJ e celular. O e-mail é opcional."),
+p("Esses dados vão para o Asaas, no Brasil, que emite o Pix, o cartão ou o boleto (execução de contrato, art. 7º, V). Também precisamos guardar o registro da venda por obrigação fiscal (obrigação legal, art. 7º, II)."),
+p("Pedidos pagos ficam guardados por 5 anos, por causa da exigência fiscal e do Código de Defesa do Consumidor, e depois os dados são anonimizados. Pedidos não pagos ou vencidos têm os dados pessoais apagados depois de 6 meses."),
+p("Se você marcar a opção Lembrar neste aparelho, o nome, o telefone e o e-mail ficam salvos só no seu navegador, para preencher o formulário da próxima vez. O CPF nunca é salvo ali."),
+h("Consultoria de visagismo com IA"),
+p("Na consultoria você responde sobre formato do rosto, estilo, uso, material, subtom de pele, faixa de grau (sem grau, baixo, alto ou não sei), prioridade e preço. Também informa a distância pupilar. Se quiser, envia uma selfie."),
+p("A faixa de grau é um dado de saúde. Por isso só enviamos suas respostas depois que você marcar uma caixa de consentimento específica para isso (art. 11, I, da LGPD). A foto tem outra caixa, separada. Sem marcar, nada é enviado."),
+p("O envio é feito para a OpenAI, nos Estados Unidos, que gera as sugestões de armação. A foto é reduzida para 768 pixels e a loja não a guarda. Do que acontece na consultoria, a loja registra apenas se uma foto foi usada e o formato de rosto encontrado, sem nome e sem a imagem."),
+p("Segundo a política da OpenAI, os dados enviados por API podem ficar guardados por um tempo limitado (até 30 dias) para detectar abuso e, por padrão, não são usados para treinar os modelos dela. Como isso é regra da empresa, pode mudar, e vale conferir o que ela publica."),
+p("Por ser um envio para outro país, a base é o seu consentimento específico (art. 33, VIII) junto dos termos contratuais do fornecedor. A IA só sugere armações. Nenhuma decisão sobre você é tomada por ela."),
+h("Provador ao vivo e provador por foto"),
+p("A câmera ou a foto do provador são processadas inteiramente no seu aparelho, por um programa (MediaPipe) que roda no navegador. Nada é enviado e nada é guardado pela loja."),
+p("Os arquivos do modelo de detecção de rosto são baixados do Google (storage.googleapis.com) e do jsDelivr. Eles enxergam só o seu IP e o seu navegador, como qualquer site que você abre."),
+h("Agendamento de exame de vista ou ajuste"),
+p("Pedimos nome e WhatsApp, e uma observação opcional. Pedimos que você não escreva informação de saúde nessa observação."),
+p("Usamos os dados para marcar o horário (procedimentos preliminares, art. 7º, V) e podemos chamar você no WhatsApp para confirmar. Guardamos por 12 meses após a data do agendamento e depois apagamos."),
+h("Estatísticas de visitas"),
+p("Não usamos cookies. Quando você abre o site, é criado um número de sessão aleatório que fica no sessionStorage do navegador e some quando você fecha a aba."),
+p("Contamos visitas, armações vistas e provadas, e cliques em comprar, WhatsApp e agendar. Não guardamos nome nem qualquer dado que identifique você."),
+p("Usamos o IP só em forma pseudonimizada (um código gerado a partir dele) para barrar abusos, e descartamos em até 2 dias. A base é o legítimo interesse (art. 7º, IX). As estatísticas ficam por 13 meses."),
+p("Se preferir não ser contado, use o botão abaixo. A sua escolha fica salva no seu navegador."),
+React.createElement(OptOutEstat, { key: "optout" }),
+h("Painel da equipe"),
+p("Quando alguém da equipe entra no painel, registramos e-mail, data, hora, IP e dispositivo, por 12 meses, para segurança. O Marco Civil da Internet (art. 15) exige guardar esses registros por pelo menos 6 meses."),
+h("Armazenamento no seu navegador"),
+p("Não usamos cookies. Usamos o armazenamento do próprio navegador para guardar seus favoritos, preferências, os dados de Lembrar neste aparelho, o cupom do cadastro (só o primeiro nome) e, para a equipe, a sessão do painel. Você pode apagar tudo isso quando quiser, nas configurações do navegador."),
+h("Com quem os dados passam"),
+p("Nunca vendemos seus dados. Usamos estes prestadores, cada um para uma coisa:"),
+p("Supabase: banco de dados, com servidores em São Paulo."),
+p("Asaas: pagamentos, no Brasil."),
+p("OpenAI: Estados Unidos, só na consultoria e só com o seu consentimento."),
+p("GitHub Pages: hospedagem do site, nos Estados Unidos. Recebe o IP e dados técnicos de acesso, como qualquer servidor."),
+p("Google Fonts e jsDelivr: fontes e bibliotecas do site. Recebem o IP para entregar os arquivos."),
+p("Google: o modelo de detecção de rosto do provador."),
+p("WhatsApp: quando você mesmo clica para conversar com a loja."),
+h("Seus direitos"),
+p("A LGPD (art. 18) garante que você pode pedir: confirmação de que tratamos seus dados, acesso, correção, anonimização, bloqueio ou eliminação, portabilidade, informação sobre com quem compartilhamos, retirada do consentimento e oposição a um tratamento. Você também pode pedir revisão de decisões automatizadas (art. 20), embora aqui a IA apenas sugira armações."),
+p("Para pedir, chame a loja no WhatsApp. Vamos pedir que você confirme alguns dados para termos certeza de que é você e respondemos em até 15 dias. Se achar que não resolvemos, você pode reclamar à ANPD em gov.br/anpd."),
+React.createElement("p", { style: { marginTop: 8 } }, "Fale com a loja pelo ", WA, " para qualquer pedido sobre os seus dados."),
+h("Segurança"),
+p("Usamos HTTPS, acesso por login com bloqueio após tentativas erradas, regras de acesso no banco de dados, pseudonimização do IP e coletamos só o que precisamos. Se houver um incidente de segurança que possa causar dano a você, comunicamos a ANPD e as pessoas afetadas, como a lei exige."),
+h("Crianças e adolescentes"),
+p("O site não é feito para menores de 18 anos. Cadastro e compra são para adultos ou responsáveis. Se descobrirmos que coletamos dados de uma criança sem a autorização de um responsável, apagamos."),
+h("Mudanças nesta política"),
+p("Se algo mudar, atualizamos esta página e a data no topo. Atualizada em 14 de dezembro de 2026.")
     ];
     return React.createElement("article", { style: { maxWidth: 760 } }, ...body,
         React.createElement("p", { className: "muted small", style: { marginTop: 24 } }, "Nossa Ótica · CNPJ 63.555.584/0001-81 · Rua Pio X, 1020 – Salesianos, Juazeiro do Norte – CE, 63050-020"));
@@ -1694,7 +1771,8 @@ function AppShell({ route, onNavigate, children }) {
                     " ",
                     tenant.nome)),
             route === 'admin' ? null : React.createElement(CategoryBar, { onNavigate: onNavigate, route: route }),
-            React.createElement(require("../pages/Home").AgendarHost, null)),
+            React.createElement(require("../pages/Home").AgendarHost, null),
+            route === 'admin' || route === 'privacidade' ? null : React.createElement(require("../App").AvisoPrivacidade, { onNavigate: onNavigate })),
         React.createElement("main", { className: "page" }, children),
         route === 'admin' ? null : React.createElement(require("./Signup").SignupModal, null),
         route === 'admin' ? null : React.createElement(PctFloat, null),
@@ -2062,7 +2140,7 @@ function OnlineBuy({ frame, label }) {
             msg ? React.createElement("p", { className: "error", role: "alert" }, msg) : null,
             React.createElement("button", { type: "submit", className: "btn btn-primary btn-lg", disabled: busy }, busy ? 'Reservando…' : `Reservar e pagar · ${(0, format_1.formatBRL)(valor)}`),
             React.createElement("p", { className: "muted small" }, `A arma\u00E7\u00E3o fica reservada para voc\u00EA por ${tenant.reservaMinutos || 30} minutos esperando o pagamento.`),
-            React.createElement("p", { className: "muted small" }, "Pagamento processado pelo Asaas. O CPF é exigido para emitir a cobrança; seus dados não são usados para outra finalidade."))))) : null));
+            React.createElement("p", { className: "muted small" }, "Pagamento processado pelo Asaas. O CPF é exigido para emitir a cobrança; seus dados não são usados para outra finalidade. ", React.createElement("a", { href: "#privacidade" }, "Política de privacidade"), "."))))) : null));
 }
 /** Compra sem servidor: PIX (QR e copia e cola com o valor) e/ou link do Asaas; o comprovante vai pelo WhatsApp. */
 const RESERVA_KEY = 'noi-reserva';
@@ -4126,17 +4204,19 @@ const mTel = (v) => { const d = soDig(v).slice(0, 11); return d.length <= 10 ? d
 function cpfOk(v) { const c = soDig(v); if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false; for (const t of [9, 10]) { let s = 0; for (let i = 0; i < t; i++) s += Number(c[i]) * (t + 1 - i); if (((s * 10) % 11) % 10 !== Number(c[t])) return false; } return true; }
 function SignupForm({ inline, onDone }) {
     const { tenant } = (0, AppState_1.useApp)();
-    const [f, setF] = (0, react_1.useState)({ nome: '', whatsapp: '', email: '', nascimento: '', cpf: '', cidade: '', aceite: false });
+    const [f, setF] = (0, react_1.useState)({ nome: '', whatsapp: '', email: '', nascimento: '', cpf: '', cidade: '', aceite: false, marketing: false });
     const [busy, setBusy] = (0, react_1.useState)(false);
     const [msg, setMsg] = (0, react_1.useState)('');
     const [ok, setOk] = (0, react_1.useState)(null);
-    const set = (k, m) => (e) => setF({ ...f, [k]: k === 'aceite' ? e.target.checked : m ? m(e.target.value) : e.target.value });
+    const set = (k, m) => (e) => setF({ ...f, [k]: (k === 'aceite' || k === 'marketing') ? e.target.checked : m ? m(e.target.value) : e.target.value });
     const enviar = async (e) => {
         e.preventDefault(); setMsg('');
         if (f.nome.trim().split(/\s+/).length < 2) return setMsg('Informe nome e sobrenome.');
         if (soDig(f.whatsapp).length < 10) return setMsg('Informe o WhatsApp com DDD.');
         if (!cpfOk(f.cpf)) return setMsg('CPF inválido. Confira os números.');
         if (!f.nascimento) return setMsg('Informe a data de nascimento.');
+        { const [y, mo, d] = f.nascimento.split('-').map(Number); const h = new Date(); let id = h.getFullYear() - y; if (h.getMonth() + 1 < mo || (h.getMonth() + 1 === mo && h.getDate() < d)) id--;
+          if (id < 18) return setMsg('O cadastro é para maiores de 18 anos. Para menores, o responsável faz o cadastro com os dados dele.'); }
         if (!f.cidade.trim()) return setMsg('Informe a cidade ou o bairro.');
         if (!f.aceite) return setMsg('Marque que aceita o uso dos seus dados para receber o desconto.');
         if (!backend_1.enabled) return setMsg('Cadastro indisponível agora. Fale com a gente pelo WhatsApp.');
@@ -4167,8 +4247,10 @@ function SignupForm({ inline, onDone }) {
         React.createElement("label", { className: "field" }, React.createElement("span", null, "Data de nascimento"), React.createElement("input", { type: "date", value: f.nascimento, onChange: set('nascimento'), max: new Date().toISOString().slice(0, 10), required: true })),
         React.createElement("label", { className: "field su-wide" }, React.createElement("span", null, "Cidade ou bairro"), React.createElement("input", { value: f.cidade, onChange: set('cidade'), autoComplete: "address-level2", placeholder: "Ex.: Juazeiro do Norte, Salesianos", required: true })),
         React.createElement("label", { className: "check su-wide" }, React.createElement("input", { type: "checkbox", checked: f.aceite, onChange: set('aceite') }),
-            " Aceito que a Nossa Ótica guarde meus dados para liberar o desconto e me mandar novidades pelo WhatsApp e e-mail. Posso pedir para apagar quando quiser (",
+            " Aceito que a Nossa Ótica use meus dados para liberar e conferir o meu desconto. Posso pedir para apagar quando quiser (",
             React.createElement("a", { href: "#privacidade" }, "política de privacidade"), ")."),
+        React.createElement("label", { className: "check su-wide" }, React.createElement("input", { type: "checkbox", checked: f.marketing, onChange: set('marketing') }),
+            " Quero receber ofertas e novidades pelo WhatsApp e e-mail (opcional; posso cancelar quando quiser)."),
         msg ? React.createElement("p", { className: "error su-wide", role: "alert" }, msg) : null,
         React.createElement("button", { type: "submit", className: "btn btn-primary btn-lg su-wide", disabled: busy }, busy ? 'Cadastrando…' : 'Quero meus 40% OFF'));
 }
@@ -6122,6 +6204,7 @@ const jaContado = new Set();
 exports.evento = (tipo, frameId) => {
     try {
         if (!exports.enabled || session || /localhost|127\.0\.0\.1|teste\.supabase/.test(location.hostname + BASE)) return;
+        try { if (localStorage.getItem('noi-sem-estat') === '1') return; } catch { }
         const k = tipo + ':' + (frameId || '');
         if (tipo !== 'comprar' && tipo !== 'whats' && jaContado.has(k)) return;
         jaContado.add(k);
@@ -6141,6 +6224,8 @@ if (typeof window !== 'undefined') {
         setInterval(() => document.querySelectorAll('[data-fid]:not([data-obs])').forEach((el) => { el.setAttribute('data-obs', '1'); io.observe(el); }), 1500);
     } catch { }
 }
+exports.titularBuscar = (tenant, termo) => rest('rpc/titular_buscar', { method: 'POST', body: { p_tenant: tenant.uuid, p_termo: termo } });
+exports.titularExcluir = (tenant, termo) => rest('rpc/titular_excluir', { method: 'POST', body: { p_tenant: tenant.uuid, p_termo: termo } });
 exports.painelEventos = (tenant, dias) => rest('rpc/painel_eventos', { method: 'POST', body: { p_tenant: tenant.uuid, p_dias: dias } });
 /* ===== Agenda ===== */
 exports.horariosOcupados = () => rest('rpc/horarios_ocupados', { method: 'POST', body: { p_slug: exports.tenantSlug } });
@@ -6190,7 +6275,7 @@ exports.loadResumo = async (tenant) => {
 /** Registro de acessos ao painel (login, painel aberto, senha errada, saída). Nunca atrapalha o uso: erros são ignorados. */
 exports.logAcesso = (tenant, evento, email) => tenant && tenant.uuid ? fn('acesso', { tenant: tenant.uuid, evento, email }).catch(() => { }) : Promise.resolve();
 exports.loadAcessos = (tenant) => rest(`admin_acessos?tenant_id=eq.${tenant.uuid}&select=id,email,evento,ip,dispositivo,created_at&order=created_at.desc&limit=200`);
-exports.loadClientes = (tenant) => rest(`clientes?tenant_id=eq.${tenant.uuid}&select=id,nome,whatsapp,email,cpf,nascimento,cidade,cupom,cupom_usado_em,created_at&order=created_at.desc&limit=1000`);
+exports.loadClientes = (tenant) => rest(`clientes?tenant_id=eq.${tenant.uuid}&select=id,nome,whatsapp,email,cpf,nascimento,cidade,cupom,cupom_usado_em,aceite_marketing,created_at&order=created_at.desc&limit=1000`);
 exports.loadOrders = (tenant) => rest(`orders?tenant_id=eq.${tenant.uuid}&select=id,frame_nome,tipo,valor,desconto_cadastro,cliente_nome,cliente_telefone,status,invoice_url,created_at,pago_em,expira_em&order=created_at.desc&limit=100`);
 exports.countConsultas = async (tenant) => {
     const rows = await rest(`consultas?tenant_id=eq.${tenant.uuid}&select=usou_foto&created_at=gte.${new Date(Date.now() - 30 * 864e5).toISOString()}&limit=1000`);
@@ -6549,6 +6634,49 @@ function VisitasSection() {
                         React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", null, "Armação"), React.createElement("th", null, "Vistas"), React.createElement("th", null, "Provadas"), React.createElement("th", null, "Comprar"))),
                         React.createElement("tbody", null, d.armacoes.slice(0, 25).map((a) => React.createElement("tr", { key: a.id }, React.createElement("td", null, nomeDe(a.id)), React.createElement("td", null, a.ver), React.createElement("td", null, a.provar), React.createElement("td", null, a.comprar))))))));
 }
+function LgpdSection() {
+    const { tenant, backend } = (0, AppState_1.useApp)();
+    const [termo, setTermo] = React.useState('');
+    const [res, setRes] = React.useState(null);
+    const [msg, setMsg] = React.useState('');
+    const [conf, setConf] = React.useState(false);
+    const [busy, setBusy] = React.useState(false);
+    if (backend.role !== 'dono') return null;
+    const buscar = async (e) => { e && e.preventDefault(); setMsg(''); setRes(null); setConf(false); setBusy(true);
+        try { setRes(await backend_1.titularBuscar(tenant, termo.trim())); } catch (err) { setMsg(err.message); } setBusy(false); };
+    const total = res ? res.clientes.length + res.pedidos.length + res.agendamentos.length : 0;
+    const dt = (v) => v ? new Date(v).toLocaleString('pt-BR', { timeZone: 'America/Fortaleza' }) : '';
+    const relatorio = () => {
+        if (!res) return '';
+        const L = ['Dados pessoais guardados pela Nossa Ótica (CNPJ 63.555.584/0001-81)', `Consulta feita em ${dt(new Date())}`, ''];
+        res.clientes.forEach((c) => L.push(`Cadastro: ${c.nome || ''} · WhatsApp ${c.whatsapp || '-'} · e-mail ${c.email || '-'} · CPF ${c.cpf || '-'} · nascimento ${c.nascimento || '-'} · cidade ${c.cidade || '-'} · cadastrado em ${dt(c.cadastrado_em)}`));
+        res.pedidos.forEach((p) => L.push(`Pedido: ${p.armacao || ''} · R$ ${p.valor} · ${p.status} · feito em ${dt(p.criado_em)}${p.pago_em ? ' · pago em ' + dt(p.pago_em) : ''} · ${p.nome || ''} · CPF ${p.cpf || '-'} · tel ${p.telefone || '-'} · e-mail ${p.email || '-'}`));
+        res.agendamentos.forEach((a) => L.push(`Agendamento: ${a.tipo === 'exame' ? 'exame de vista' : 'ajuste'} em ${dt(a.inicio)} · ${a.nome} · ${a.whatsapp} · ${a.status}${a.obs ? ' · obs: ' + a.obs : ''}`));
+        if (!total) L.push('Nenhum dado encontrado com essa informação.');
+        L.push('', 'Fotos do rosto usadas no provador e na consultoria não são guardadas pela loja.');
+        return L.join('\n');
+    };
+    const copiar = () => { try { navigator.clipboard.writeText(relatorio()); setMsg('Relatório copiado. Cole na conversa com o cliente.'); } catch { setMsg('Não foi possível copiar.'); } };
+    const excluir = async () => { setBusy(true); setMsg('');
+        try { const r = await backend_1.titularExcluir(tenant, termo.trim());
+            setMsg(`Feito: ${r.cadastros} cadastro(s) e ${r.agendamentos} agendamento(s) apagados, ${r.pedidos_anonimizados} pedido(s) não pago(s) anonimizados.` + (r.pedidos_pagos_mantidos ? ` ${r.pedidos_pagos_mantidos} pedido(s) pago(s) ficam guardados por 5 anos por obrigação fiscal; avise o cliente.` : ''));
+            setRes(null); setConf(false); } catch (err) { setMsg(err.message); } setBusy(false); };
+    return React.createElement("section", { className: "block", id: "adm-lgpd" },
+        React.createElement(SectionHeader_1.SectionHeader, { title: "Pedidos de clientes (LGPD)", subtitle: "Quando um cliente pedir para ver ou apagar os dados dele, busque aqui pelo CPF, WhatsApp ou e-mail. Responda em até 15 dias." }),
+        React.createElement("form", { className: "card block lgpd-box", onSubmit: buscar },
+            React.createElement("label", { className: "field" }, React.createElement("span", null, "CPF, WhatsApp ou e-mail do cliente"),
+                React.createElement("input", { value: termo, onChange: (e) => setTermo(e.target.value), maxLength: 80, autoComplete: "off" })),
+            React.createElement("button", { type: "submit", className: "btn btn-primary btn-sm", disabled: busy || termo.trim().length < 6 }, busy ? 'Buscando…' : 'Buscar dados'),
+            res ? React.createElement("div", { className: "lgpd-res" },
+                React.createElement("p", null, total ? `Encontrado: ${res.clientes.length} cadastro(s), ${res.pedidos.length} pedido(s), ${res.agendamentos.length} agendamento(s).` : 'Nenhum dado encontrado com essa informação.'),
+                React.createElement("pre", { className: "lgpd-pre" }, relatorio()),
+                React.createElement("div", { className: "adm-tools" },
+                    React.createElement("button", { type: "button", className: "btn btn-ghost btn-sm", onClick: copiar }, "Copiar relatório para o cliente"),
+                    total ? (conf
+                        ? React.createElement("button", { type: "button", className: "btn btn-danger btn-sm", onClick: excluir, disabled: busy }, "Confirmar: apagar agora (não tem volta)")
+                        : React.createElement("button", { type: "button", className: "btn btn-quiet btn-sm", onClick: () => setConf(true) }, "Apagar os dados deste cliente")) : null)) : null,
+            msg ? React.createElement("p", { className: "muted small", role: "status" }, msg) : null));
+}
 function AcessosSection() {
     const { tenant } = (0, AppState_1.useApp)();
     const [rows, setRows] = React.useState(null);
@@ -6632,7 +6760,7 @@ function ClientesSection() {
         const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' })); a.download = `clientes-nossa-otica-${new Date().toISOString().slice(0, 10)}.csv`; a.click();
     };
     return React.createElement("section", { className: "block", id: "adm-clientes" },
-        React.createElement(SectionHeader_1.SectionHeader, { title: "Clientes cadastrados", subtitle: "Quem fez o cadastro de 40% OFF no site. Use para campanhas e aniversários.", right: rows ? React.createElement(Pill_1.Pill, { tone: "ok" }, `${all.length} cadastro(s)`) : null }),
+        React.createElement(SectionHeader_1.SectionHeader, { title: "Clientes cadastrados", subtitle: "Quem fez o cadastro de 40% OFF no site. Pela LGPD, mande ofertas e parabéns só para quem aceitou receber ofertas.", right: rows ? React.createElement(Pill_1.Pill, { tone: "ok" }, `${all.length} cadastro(s)`) : null }),
         React.createElement("div", { className: "card block" },
             React.createElement("div", { className: "kpis adm-kpis" },
                 React.createElement("div", { className: "card kpi" }, React.createElement("span", null, "Cadastros"), React.createElement("b", null, all.length)),
@@ -6653,7 +6781,7 @@ function ClientesSection() {
                 React.createElement("div", { className: "adm-table-wrap" }, React.createElement("table", { className: "adm-table" },
                     React.createElement("thead", null, React.createElement("tr", null, ["Nome", "WhatsApp", "Cidade/bairro", "Nascimento", "Desconto", "Cadastro", ""].map((h) => React.createElement("th", { key: h }, h)))),
                     React.createElement("tbody", null, list.map((r) => React.createElement("tr", { key: r.id },
-                        React.createElement("td", null, React.createElement("b", null, r.nome), r.email ? React.createElement("div", { className: "muted small" }, r.email) : null),
+                        React.createElement("td", null, React.createElement("b", null, r.nome), r.email ? React.createElement("div", { className: "muted small" }, r.email) : null, React.createElement("div", { className: "muted small" }, r.aceite_marketing ? "Aceita receber ofertas" : "Não quer ofertas")),
                         React.createElement("td", null, React.createElement("a", { href: `https://wa.me/55${dig(r.whatsapp)}`, target: "_blank", rel: "noopener noreferrer" }, fmtTel(r.whatsapp))),
                         React.createElement("td", null, r.cidade),
                         React.createElement("td", null, fmtData(r.nascimento), aniv(r) ? React.createElement("b", { className: "adm-tag" }, "aniversário") : null),
@@ -6661,7 +6789,7 @@ function ClientesSection() {
                         React.createElement("td", { className: "muted small" }, new Date(r.created_at).toLocaleDateString('pt-BR')),
                         React.createElement("td", null, (() => {
                             const p1 = String(r.nome || '').split(' ')[0];
-                            const msg = aniv(r) ? `Oi, ${p1}! A Nossa Ótica deseja um feliz aniversário! Passe na loja (Rua Pio X, 1020 – Salesianos) ou veja as armações no site: https://nossaotica.github.io/nossaotica/`
+                            const msg = aniv(r) && r.aceite_marketing ? `Oi, ${p1}! A Nossa Ótica deseja um feliz aniversário! Passe na loja (Rua Pio X, 1020 – Salesianos) ou veja as armações no site: https://nossaotica.github.io/nossaotica/`
                                 : !r.cupom_usado_em ? `Oi, ${p1}! Aqui é da Nossa Ótica. Seu desconto de 40% na primeira compra pelo site continua ativo (55% pagando no Pix). É só comprar com o seu CPF: https://nossaotica.github.io/nossaotica/`
                                 : `Oi, ${p1}! Aqui é da Nossa Ótica. Tudo certo com a sua armação? Qualquer ajuste, é só chamar.`;
                             return React.createElement("a", { className: "btn btn-ghost btn-sm adm-wa", href: `https://wa.me/55${dig(r.whatsapp)}?text=${encodeURIComponent(msg)}`, target: "_blank", rel: "noopener noreferrer" }, React.createElement(Icon_1.Icon, { name: "whatsapp", size: 14 }), aniv(r) ? ' Parab\u00E9ns' : !r.cupom_usado_em ? ' Lembrar desconto' : ' P\u00F3s-venda');
@@ -7198,7 +7326,7 @@ function Admin({ go }) {
                 React.createElement("span", null, "Provas hoje"),
                 React.createElement("b", null, "27"),
                 React.createElement("small", null, "n\u00FAmero fict\u00EDcio")))),
-        online ? React.createElement("nav", { className: "adm-nav", "aria-label": "Ir para" }, [["adm-pedidos", "Pedidos"], ["adm-agenda", "Agenda"], ["adm-visitas", "Visitas"], ["adm-cadastro", "Cadastrar arma\u00E7\u00E3o"], ["adm-clientes", "Clientes"], ["adm-estoque", "Estoque e pre\u00E7os"], ["adm-acessos", "Acessos"]].map(([id, l]) => React.createElement("button", { key: id, type: "button", onClick: () => irPara(id) }, l))) : null,
+        online ? React.createElement("nav", { className: "adm-nav", "aria-label": "Ir para" }, [["adm-pedidos", "Pedidos"], ["adm-agenda", "Agenda"], ["adm-visitas", "Visitas"], ["adm-lgpd", "LGPD"], ["adm-cadastro", "Cadastrar arma\u00E7\u00E3o"], ["adm-clientes", "Clientes"], ["adm-estoque", "Estoque e pre\u00E7os"], ["adm-acessos", "Acessos"]].map(([id, l]) => React.createElement("button", { key: id, type: "button", onClick: () => irPara(id) }, l))) : null,
         React.createElement("section", { className: "block", id: "adm-estoque" },
             React.createElement(SectionHeader_1.SectionHeader, { title: "Estoque", subtitle: "Ajuste as quantidades e ative ou oculte modelos do cat\u00E1logo.", right: online ? React.createElement(Pill_1.Pill, { tone: "ok" }, "Salvo no banco") : React.createElement(Pill_1.SimBadge, null, "Some ao recarregar") }),
             backend.syncError ? React.createElement("p", { className: "error", role: "alert" }, backend.syncError) : null,
@@ -7294,6 +7422,7 @@ function Admin({ go }) {
         online ? React.createElement(ClientesSection, null) : null,
         online ? React.createElement(AgendaSection, null) : null,
         online ? React.createElement(VisitasSection, null) : null,
+        online ? React.createElement(LgpdSection, null) : null,
         online ? React.createElement(AcessosSection, null) : null,
         online && backend.role === 'dono' ? React.createElement(SubscriptionSection, null) : null,
         React.createElement(LiveTestAdmin, { go: go }),
@@ -7571,6 +7700,7 @@ function Consult({ go }) {
     const { activeFrames, selectFrame, pdMm, tenant, backend, photo } = (0, AppState_1.useApp)();
     const ai = backend.enabled && backend.status === 'online';
     const [consent, setConsent] = (0, react_1.useState)(false);
+    const [consentIA, setConsentIA] = (0, react_1.useState)(false);
     const [ownPhoto, setOwnPhoto] = (0, react_1.useState)(null);
     const [note, setNote] = (0, react_1.useState)('');
     const photoSrc = ownPhoto || (photo && photo.src && photo.origin !== 'exemplo' ? photo.src : null);
@@ -7598,10 +7728,10 @@ function Consult({ go }) {
         setResult(null);
         setNote('');
         const local = (0, advisor_1.buildAdvice)(fullInput, activeFrames);
-        if (ai) {
+        if (ai && consentIA) {
             try {
                 const foto = consent && photoSrc ? await backend_1.photoForAi(photoSrc) : undefined;
-                const r = await backend_1.fn('visagismo', { tenant: tenant.id, respostas: input, pdMm, foto, consentimentoFoto: Boolean(foto) });
+                const r = await backend_1.fn('visagismo', { tenant: tenant.id, respostas: input, pdMm, foto, consentimentoFoto: Boolean(foto), consentimentoDados: true });
                 setResult(fromAi(r, local, activeFrames));
             }
             catch (e) {
@@ -7665,7 +7795,7 @@ function Consult({ go }) {
                     photoSrc ? 'Usar outra foto' : 'Escolher ou tirar uma foto'),
                 photoSrc ? React.createElement("label", { className: "check consent" },
                     React.createElement("input", { type: "checkbox", checked: consent, onChange: (e) => setConsent(e.target.checked) }),
-                    " Autorizo enviar esta foto para a análise de estilo com IA (OpenAI). Ela é usada só nesta consultoria e não é guardada.") : React.createElement("p", { className: "muted small" }, "Com uma selfie de frente, a IA confere o formato do rosto e o tom de pele. Sem foto, ela usa as suas respostas."))) : null,
+                    " Autorizo enviar também esta foto para a análise com IA (OpenAI, nos EUA). Ela é usada só nesta consultoria e a loja não guarda a foto.") : React.createElement("p", { className: "muted small" }, "Com uma selfie de frente, a IA confere o formato do rosto e o tom de pele. Sem foto, ela usa as suas respostas."))) : null,
             React.createElement("details", { className: "more-q" },
                 React.createElement("summary", { className: "h3" }, "Mais detalhes (opcional)"),
                 React.createElement("div", { className: "more-q-body" },
@@ -7676,13 +7806,18 @@ function Consult({ go }) {
             React.createElement(ChipGroup, { label: "O que mais importa", items: PRIORITIES, value: input.priority, onPick: (v) => set({ priority: v }) }),
             React.createElement(ChipGroup, { label: "Material", items: MATERIALS.map((m) => ({ id: m, label: m === 'qualquer' ? 'Sem preferência' : m })), value: input.material, onPick: (v) => set({ material: v }) }),
             React.createElement(ChipGroup, { label: "Seu grau", items: RXS, value: input.rx, onPick: (v) => set({ rx: v }), hint: "Grau alto muda a escolha: algumas armações disfarçam melhor a espessura das lentes." }))),
+            ai ? React.createElement("label", { className: "check consent consent-ia" },
+                React.createElement("input", { type: "checkbox", checked: consentIA, onChange: (e) => setConsentIA(e.target.checked) }),
+                " Quero a análise com IA. Autorizo enviar minhas respostas, inclusive a faixa de grau, para a OpenAI (EUA) só para gerar as sugestões. Sem marcar, a consultoria é feita no próprio aparelho. ",
+                React.createElement("a", { href: "#privacidade" }, "Política de privacidade")) : null,
+            ai && consent && photoSrc && !consentIA ? React.createElement("p", { className: "muted small" }, "Para a IA analisar a foto, marque também a opção acima.") : null,
             React.createElement("button", { type: "button", className: "btn btn-primary btn-lg", disabled: busy, onClick: () => void run() },
                 null,
                 " ",
                 busy ? 'Analisando\u2026' : 'Ver as arma\u00E7\u00F5es para mim')),
         busy ? React.createElement("p", { className: "busy", role: "status" },
             React.createElement("span", { className: "spin" }),
-            ai ? (consent && photoSrc ? ' Analisando sua foto…' : ' Montando suas sugestões…') : " Analisando seu perfil…") : null,
+            ai && consentIA ? (consent && photoSrc ? ' Analisando sua foto…' : ' Montando suas sugestões…') : " Analisando seu perfil…") : null,
         note ? React.createElement("p", { className: "warn-note", role: "status" },
             React.createElement(Icon_1.Icon, { name: "warning", size: 16 }),
             " ",
@@ -7835,9 +7970,10 @@ function Agendar({ onClose, tipoInicial }) {
             React.createElement("div", { className: "ag-horas" }, (d ? d.horas : []).map((h) => { const tomado = ocup.has(new Date(h).getTime()); return React.createElement("button", { key: h, type: "button", disabled: tomado, className: `ag-hora ${hora === h ? 'is-on' : ''}`, onClick: () => setHora(h), "aria-label": tomado ? `${rotHora(h)} ocupado` : rotHora(h) }, rotHora(h)); })),
             React.createElement("label", { className: "field" }, React.createElement("span", null, "Seu nome"), React.createElement("input", { value: nome, maxLength: 80, autoComplete: "name", onChange: (e) => setNome(e.target.value) })),
             React.createElement("label", { className: "field" }, React.createElement("span", null, "WhatsApp com DDD"), React.createElement("input", { value: whats, inputMode: "tel", autoComplete: "tel", placeholder: "(88) 9 9999-9999", maxLength: 20, onChange: (e) => setWhats(e.target.value) })),
-            React.createElement("label", { className: "field" }, React.createElement("span", null, "Observação (opcional)"), React.createElement("input", { value: obs, maxLength: 300, placeholder: tipo === 'exame' ? 'Ex.: uso óculos há 2 anos' : 'Ex.: haste solta, plaqueta quebrada', onChange: (e) => setObs(e.target.value) })),
+            React.createElement("label", { className: "field" }, React.createElement("span", null, "Observação (opcional, não escreva dados de saúde)"), React.createElement("input", { value: obs, maxLength: 300, placeholder: tipo === 'exame' ? 'Ex.: prefiro ser atendido por ordem de chegada' : 'Ex.: haste solta, plaqueta quebrada', onChange: (e) => setObs(e.target.value) })),
             msg ? React.createElement("p", { className: "ag-erro", role: "alert" }, msg) : null,
             React.createElement("button", { type: "submit", className: "btn btn-primary btn-lg", disabled: env }, env ? 'Agendando…' : hora ? `Agendar ${(d || {}).rot} às ${rotHora(hora)}` : 'Agendar'),
+            React.createElement("p", { className: "ag-nota" }, "Usamos seu nome e WhatsApp só para marcar e confirmar o horário. ", React.createElement("a", { href: "#privacidade", onClick: onClose }, "Política de privacidade"), "."),
             React.createElement("p", { className: "ag-nota" }, `Atendimento ${agDiasTexto(cfg)}, das ${cfg.inicio.replace(':', 'h')} às ${cfg.fim.replace(':', 'h')}, na loja da Rua Pio X, 1020 – Salesianos.`));
     const el = React.createElement(Modal, { title: tipo === 'exame' ? 'Agendar exame de vista' : 'Agendar ajuste', onClose }, corpo);
     return (window.ReactDOM && window.ReactDOM.createPortal) ? window.ReactDOM.createPortal(el, document.body) : el;
