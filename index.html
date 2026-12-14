@@ -1264,6 +1264,30 @@ details.tips[open] summary { margin-bottom: 8px; }
 .compra-priv{font-size:.78rem;opacity:.8;margin:4px 0 0}
 @media (max-width:760px){.aviso-priv{bottom:calc(140px + env(safe-area-inset-bottom,0px))}}
 @media (min-width:761px){.aviso-priv{left:50%;right:auto;bottom:24px;margin:0;width:560px;transform:translateX(-50%)}}
+
+/* medidas da armação */
+.medidas{margin:2px 0 4px}
+.med-linha{display:flex;align-items:center;gap:3px;font-size:.8rem;color:var(--muted,#5b6b7d);margin:0}
+.med-q{font-size:.7rem;opacity:.8}
+.med-ver{margin-left:8px;background:none;border:0;padding:0;font:inherit;font-size:.78rem;color:var(--primary);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.med-guia{font-size:.9rem;max-width:420px}
+.med-guia svg{max-width:340px;display:block;margin:0 auto 6px}
+.med-guia ul{margin:6px 0;padding-left:16px}.med-guia li{margin:2px 0}
+.med-dica{margin:4px 0 0;opacity:.8}
+.fc-duvida{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:.8rem;color:#128c4a;text-decoration:none}
+.fc-duvida:hover{text-decoration:underline}
+/* barra fixa de compra (só celular) */
+.barra-compra{display:none}
+@media (max-width:760px){
+ .barra-compra{display:flex;align-items:center;gap:8px;position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:30;padding:10px 12px;background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(16,40,70,.08)}
+ .bc-info{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+ .bc-info b{font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .bc-info span{font-size:.8rem;color:var(--primary);font-weight:600}
+ .bc-wa{color:#128c4a;padding:8px 10px}
+ body:has(.barra-compra) main{padding-bottom:76px}
+ body:has(.barra-compra) .wa-float{bottom:calc(146px + env(safe-area-inset-bottom,0px))}
+ body:has(.barra-compra) .aviso-priv{bottom:calc(206px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
   <body>
@@ -2487,6 +2511,33 @@ function Galeria({ frame, onClose }) {
             React.createElement("button", { type: "button", className: "btn btn-primary gal-try", onClick: () => { onClose(); frame.__try && frame.__try(); } }, "Provar no rosto")));
 }
 /** Card de vitrine: foto grande, marca, modelo, cor, preço e "Provar no rosto". Medidas ficam no provador. */
+const waDuvida = (frame) => 'https://wa.me/5588988788536?text=' + encodeURIComponent(`Olá! Tenho uma dúvida sobre a armação ${frame.brand} ${frame.model}${frame.code ? ' (' + frame.code + ')' : ''}: `);
+exports.waDuvida = waDuvida;
+function Medidas({ frame, aberto }) {
+    const [ver, setVer] = React.useState(!!aberto);
+    if (!(frame.lensW > 0 && frame.bridge > 0)) return null;
+    return React.createElement("div", { className: "medidas" },
+        React.createElement("p", { className: "med-linha" },
+            React.createElement("span", { title: "Largura da lente" }, frame.lensW), React.createElement("span", { className: "med-q", "aria-hidden": "true" }, "□"),
+            React.createElement("span", { title: "Ponte" }, frame.bridge), frame.temple ? ` · ${frame.temple}` : null,
+            React.createElement("button", { type: "button", className: "med-ver", "aria-expanded": ver, onClick: () => setVer(!ver) }, 'Ver medidas')),
+        ver ? ((el) => (window.ReactDOM && window.ReactDOM.createPortal) ? window.ReactDOM.createPortal(el, document.body) : el)(React.createElement(require("./Modal").Modal, { title: `Medidas · ${frame.model}`, onClose: () => setVer(false) }, React.createElement("div", { className: "med-guia" },
+            React.createElement("svg", { viewBox: "0 0 220 92", width: "100%", height: "92", "aria-hidden": "true" },
+                React.createElement("rect", { x: 10, y: 16, width: 80, height: 44, rx: 14, fill: "none", stroke: "currentColor", strokeWidth: 2 }),
+                React.createElement("rect", { x: 130, y: 16, width: 80, height: 44, rx: 14, fill: "none", stroke: "currentColor", strokeWidth: 2 }),
+                React.createElement("path", { d: "M90 28 Q110 20 130 28", fill: "none", stroke: "currentColor", strokeWidth: 2 }),
+                React.createElement("path", { d: "M10 70 H90 M10 66 V74 M90 66 V74", stroke: "#0f8a6a", strokeWidth: 1.5 }),
+                React.createElement("text", { x: 50, y: 11, textAnchor: "middle", fontSize: 10, fill: "#0f8a6a" }, `lente ${frame.lensW} mm`),
+                React.createElement("path", { d: "M92 44 H128 M110 44 V80", stroke: "#c2410c", strokeWidth: 1.5 }),
+                React.createElement("text", { x: 110, y: 90, textAnchor: "middle", fontSize: 10, fill: "#c2410c" }, `ponte ${frame.bridge} mm`)),
+            React.createElement("ul", null,
+                React.createElement("li", null, React.createElement("b", null, `${frame.lensW} mm`), " é a largura de cada lente."),
+                React.createElement("li", null, React.createElement("b", null, `${frame.bridge} mm`), " é a ponte, a parte que apoia no nariz."),
+                frame.temple ? React.createElement("li", null, React.createElement("b", null, `${frame.temple} mm`), " é o comprimento da haste.") : null),
+            React.createElement("p", { className: "med-dica" }, "Dica: compare com os números gravados na parte de dentro da haste do seu óculos atual. Até 2 mm de diferença na lente costuma servir bem.")))) : null);
+}
+exports.Medidas = Medidas;
+
 function FrameCard({ frame, favorite, onToggleFavorite, onTry }) {
     const stock = (0, format_1.stockStatus)(frame);
     const [gal, setGal] = React.useState(false);
@@ -2503,13 +2554,15 @@ function FrameCard({ frame, favorite, onToggleFavorite, onTry }) {
             React.createElement("p", { className: "brand" }, frame.brand),
             React.createElement("h3", { className: "h3" }, frame.model),
             React.createElement("p", { className: "fc-color" }, frame.tipo === 'sol' ? "\u00D3culos de sol" : (frame.tipo === 'esportivo' || /esportivo/i.test(frame.model)) ? "\u00D3culos esportivo" : "Arma\u00E7\u00E3o de grau", frame.colorName ? `, ${frame.colorName.toLowerCase()}` : ''),
+            React.createElement(Medidas, { frame: frame }),
             frame.price > 0 ? React.createElement(PriceBlock, { price: frame.price }) : React.createElement("p", { className: "price" }, 'Em teste'),
             stock.tone === 'ok' ? null : React.createElement(Pill_1.Pill, { tone: stock.tone }, frame.stock <= 0 ? 'Esgotado' : frame.stock === 1 ? '\u00DAltima unidade' : `\u00DAltimas ${frame.stock} unidades`),
             frame.price > 0 && stock.tone !== 'out' ? React.createElement("div", { className: "fc-buy" }, React.createElement(require("./BuyBox").BuyBox, { frame: frame, label: " Comprar" })) : null,
             (window.__SEM_PROVA && window.__SEM_PROVA.has(frame.id)) ? null : React.createElement("button", { type: "button", className: "btn btn-ghost fc-try", onClick: () => onTry(frame.id) },
                 React.createElement(Icon_1.Icon, { name: "glasses", size: 18 }),
                 " Provar no rosto"),
-            frame.price > 0 ? React.createElement("a", { className: "fc-grau", href: 'https://wa.me/5588988788536?text=' + encodeURIComponent(`Olá! Quero a armação ${frame.brand} ${frame.model} com lentes de grau. Vou mandar a foto da minha receita.`), target: "_blank", rel: "noopener noreferrer" }, "Comprar com grau") : null)));
+            frame.price > 0 ? React.createElement("a", { className: "fc-grau", href: 'https://wa.me/5588988788536?text=' + encodeURIComponent(`Olá! Quero a armação ${frame.brand} ${frame.model} com lentes de grau. Vou mandar a foto da minha receita.`), target: "_blank", rel: "noopener noreferrer" }, "Comprar com grau") : null,
+            frame.price > 0 ? React.createElement("a", { className: "fc-duvida", href: waDuvida(frame), target: "_blank", rel: "noopener noreferrer" }, React.createElement(Icon_1.Icon, { name: "whatsapp", size: 15 }), " Tirar dúvida sobre este modelo") : null)));
 }
 
 },
@@ -8237,6 +8290,27 @@ function FaceSize({ faceMm, frame }) {
         React.createElement("div", { className: "fs-scale", "aria-hidden": "true" },
             React.createElement("span", null, "Pequena"), React.createElement("span", null, "Ideal"), React.createElement("span", null, "Grande"))));
 }
+/** Barra fixa no celular: preço, Comprar e dúvida no WhatsApp sempre à mão enquanto prova. */
+function BarraCompra({ frame }) {
+    if (!frame || !(frame.price > 0)) return null;
+    const FC = require("../components/FrameCard");
+    const fmt = require("../lib/format");
+    const comprar = () => {
+        const box = document.getElementById('compra-provador');
+        if (!box) return;
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const b = box.querySelector('button');
+        if (b) setTimeout(() => b.click(), 350);
+    };
+    return React.createElement("div", { className: "barra-compra", role: "region", "aria-label": "Comprar este modelo" },
+        React.createElement("div", { className: "bc-info" },
+            React.createElement("b", null, frame.model),
+            React.createElement("span", null, `${fmt.formatBRL(fmt.pixPrice(frame.price))} no Pix`)),
+        React.createElement("a", { className: "btn btn-ghost btn-sm bc-wa", href: FC.waDuvida(frame), target: "_blank", rel: "noopener noreferrer", "aria-label": "Tirar dúvida no WhatsApp" }, React.createElement(require("../components/Icon").Icon, { name: "whatsapp", size: 18 })),
+        React.createElement("button", { type: "button", className: "btn btn-primary btn-sm", onClick: comprar }, "Comprar"));
+}
+exports.BarraCompra = BarraCompra;
+
 function LiveTryOn({ go }) {
     const [, setModelosOk] = (0, react_1.useState)(0);
     (0, react_1.useEffect)(() => { let vivo = true; require("../lib/backend").carregaModelos3D().then(() => { if (vivo) setModelosOk(1); }); return () => { vivo = false; }; }, []);
@@ -8690,6 +8764,7 @@ function LiveTryOn({ go }) {
                         frame.experimental ? React.createElement(Pill_1.Pill, { tone: "warn" }, "Modelo experimental \u00B7 medidas estimadas") : null,
                         live && confidence ? React.createElement(Pill_1.Pill, { tone: CONFIDENCE_TONE[confidence] }, CONFIDENCE_TEXT[confidence]) : null),
                     frame.price > 0 ? React.createElement(require("../components/FrameCard").PriceBlock, { price: frame.price, compact: true }) : null,
+                    React.createElement(require("../components/FrameCard").Medidas, { frame: frame }),
                     live ? React.createElement(FaceSize, { faceMm: faceMm, frame: frame }) : null,
                     React.createElement("p", { className: "muted" }, pdMm
                         ? `Tamanho ajustado pela sua DP (${String(pdMm).replace('.', ',')} mm).`
@@ -8700,7 +8775,8 @@ function LiveTryOn({ go }) {
                     live ? (React.createElement("label", { className: "check" },
                         React.createElement("input", { type: "checkbox", checked: showDiag, onChange: (e) => setShowDiag(e.target.checked) }),
                         " Modo de diagn\u00F3stico (quadros por segundo, pontos do rosto e orienta\u00E7\u00E3o da cabe\u00E7a)")) : null),
-                React.createElement(BuyBox_1.BuyBox, { frame: frame }),
+                React.createElement("div", { id: "compra-provador" }, React.createElement(BuyBox_1.BuyBox, { frame: frame })),
+                React.createElement(BarraCompra, { frame: frame }),
                 React.createElement("section", { className: "card pd-card" },
                     React.createElement(PdField_1.PdField, { id: "dp-ao-vivo" })),
                 React.createElement(LiveCheck_1.LiveCheck, { live: live, snap: diag, frameName: `${frame.brand} ${frame.model}`, tenant: tenant, pdMm: pdMm, onDiag: setShowDiag, diagOn: showDiag }),
@@ -9080,7 +9156,8 @@ function TryOn({ go }) {
                     lab ? null : React.createElement("button", { type: "button", className: "btn btn-whats", style: { marginTop: 10, alignSelf: 'flex-start' }, onClick: () => setMsgOpen(true) },
                         React.createElement(Icon_1.Icon, { name: "whatsapp", size: 18 }),
                         " Enviar escolha \u00E0 \u00F3tica")),
-                !lab && !comparing ? React.createElement(BuyBox_1.BuyBox, { frame: focusFrame }) : null,
+                !lab && !comparing ? React.createElement("div", { id: "compra-provador" }, React.createElement(BuyBox_1.BuyBox, { frame: focusFrame })) : null,
+                !lab && !comparing ? React.createElement(require("./LiveTryOn").BarraCompra, { frame: focusFrame }) : null,
                 React.createElement("section", { className: "card" }, React.createElement(PdField_1.PdField, { id: "dp-foto" })),
                 null && focus?.fit ? (React.createElement("p", { className: "fit-line" },
                     React.createElement(Pill_1.Pill, { tone: CONFIDENCE_TONE[focus.fit.confidence.level] }, CONFIDENCE_TEXT[focus.fit.confidence.level]),
