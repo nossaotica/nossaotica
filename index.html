@@ -1299,6 +1299,11 @@ details.tips[open] summary { margin-bottom: 8px; }
 .picker-item .thumb img{width:100%!important;height:100%!important;object-fit:contain;max-width:none}
 .picker-item span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;line-height:1.25;height:2.5em;font-size:.74rem}
 @media (max-width:520px){.picker-item{flex-basis:112px!important;width:112px;max-width:112px}}
+
+/* 2026-12-16: óculos de sol feminino / masculino */
+.cat-gen{display:flex;gap:8px;margin:4px 0 10px;flex-wrap:wrap}
+.cat-gen-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 18px;font:600 .9rem var(--font-body,inherit);color:inherit;cursor:pointer;min-height:40px}
+.cat-gen-btn.is-on{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
 </style>
 </head>
   <body>
@@ -1718,7 +1723,7 @@ function CategoryBar({ onNavigate, route }) {
             { t: 'Formato', items: [...[...new Set(grauF.map((f) => f.shape).filter(Boolean))].map((sh) => ({ l: LBL[sh] || sh, a: cat({ shape: sh, tipo: 'grau' }) })), ...(grauF.some((f) => f.rim === 'sem-aro') ? [{ l: 'Sem aro', a: cat({ q: 'sem aro', tipo: 'grau' }) }] : [])] },
             ], promo: { img: 'img/modelo-loja.webp', t: 'Prove no rosto', s: 'Veja a arma\u00E7\u00E3o em voc\u00EA pela c\u00E2mera do celular.', b: 'Abrir o provador', a: () => { setOpen(null); onNavigate('provador'); } } },
         { id: 'sol', icon: 'sun', label: '\u00D3culos de Sol', cols: [
-            ...(solF.length || espF.length ? [{ t: 'No site', items: [...(solF.length ? [{ l: 'Ver modelos', a: cat({ tipo: 'sol' }), strong: true }] : []), ...[...new Set(solF.map((f) => famDe(f.brand)).filter(Boolean))].map((b) => ({ l: b, a: cat({ q: b, tipo: 'sol' }) })), ...(espF.length ? [{ l: `Esportivos (${espF.length})`, a: cat({ tipo: 'esportivo' }) }] : [])] }] : []),
+            ...(solF.length || espF.length ? [{ t: 'No site', items: [...(solF.length ? [{ l: 'Ver modelos', a: cat({ tipo: 'sol' }), strong: true }] : []), ...['feminino', 'masculino'].map((g) => [g, solF.filter((f) => f.genero === g || f.genero === 'unissex').length]).filter(([, n]) => n).map(([g, n]) => ({ l: `${g === 'feminino' ? 'Feminino' : 'Masculino'} (${n})`, a: cat({ tipo: 'sol', genero: g }) })), ...[...new Set(solF.map((f) => famDe(f.brand)).filter(Boolean))].map((b) => ({ l: b, a: cat({ q: b, tipo: 'sol' }) })), ...(espF.length ? [{ l: `Esportivos (${espF.length})`, a: cat({ tipo: 'esportivo' }) }] : [])] }] : []),
             { t: 'Na loja', items: [{ l: 'Ver mais modelos pelo WhatsApp', a: wa('Olá! Quero ver os modelos de óculos de sol que vocês têm.') }, { l: '\u00D3culos de sol com grau', a: wa('Olá! Quero orçamento de óculos de sol com grau.') }, { l: 'Clip-on para arma\u00E7\u00E3o', a: wa('Olá! Vocês têm clip-on de sol?') }] },
             { t: 'Visite a loja', items: [{ l: 'Rua Pio X, 1020 \u2013 Salesianos', a: () => { setOpen(null); window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rua Pio X, 1020, Salesianos, Juazeiro do Norte - CE'), '_blank', 'noopener'); } }, { l: 'Como chegar', a: () => { setOpen(null); window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rua Pio X, 1020, Salesianos, Juazeiro do Norte - CE'), '_blank', 'noopener'); }, strong: true }] },
             ] },
@@ -2756,9 +2761,9 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const D = 520;
 const VS = `
 attribute vec3 aP; attribute vec3 aN; attribute vec3 aC; attribute float aM; attribute vec2 aT;
-uniform mat4 uMV; uniform mat4 uPR; uniform float uSpl; uniform float uZH;
+uniform mat4 uMV; uniform mat4 uPR; uniform float uSpl; uniform float uZH; uniform float uPull;
 varying vec3 vN; varying vec3 vV; varying vec3 vC; varying float vM; varying float vY; varying vec2 vT; varying float vFl;
-void main(){ vec3 pp = aP; if (aM < 8.5 && aP.z < uZH) pp.x += sign(aP.x) * (uZH - aP.z) * uSpl; vec4 e = uMV * vec4(pp, 1.0); vT = aT; vFl = aM > 4.5 ? dot(normalize(mat3(uMV) * vec3(aC.x, 0.0, 0.0)), normalize(-e.xyz)) : (aM > 0.5 && aM < 1.5 ? dot(normalize(mat3(uMV) * vec3(sign(aP.x), 0.0, 0.0)), normalize(-e.xyz)) : 1.0); vN = mat3(uMV) * aN; vV = -e.xyz; vC = aC; vM = aM; vY = aP.y; gl_Position = uPR * e; }`;
+void main(){ vec3 pp = aP; if (aM < 8.5 && aP.z < uZH) pp.x += sign(aP.x) * (uZH - aP.z) * uSpl; vec4 e = uMV * vec4(pp, 1.0); e.z += uPull; vT = aT; vFl = aM > 4.5 ? dot(normalize(mat3(uMV) * vec3(aC.x, 0.0, 0.0)), normalize(-e.xyz)) : (aM > 0.5 && aM < 1.5 ? dot(normalize(mat3(uMV) * vec3(sign(aP.x), 0.0, 0.0)), normalize(-e.xyz)) : 1.0); vN = mat3(uMV) * aN; vV = -e.xyz; vC = aC; vM = aM; vY = aP.y; gl_Position = uPR * e; }`;
 const FS = `
 precision highp float;
 varying vec3 vN; varying vec3 vV; varying vec3 vC; varying float vM; varying float vY; varying vec2 vT;
@@ -3286,7 +3291,7 @@ function createRenderer(canvas) {
         const sx = opts.headMm > 0 && mt.headRx ? Math.max(0.85, Math.min(1.3, (opts.headMm / 2) * 0.95 / mt.headRx)) : 1;
         const spl = sx !== 1 && mt.earX > 0 && mt.zH - mt.zEar > 20 ? (mt.earX * (sx - 1)) / (mt.zH - mt.zEar) : 0;
         gl.uniform1f(gl.getUniformLocation(prog, 'uSpl'), spl);
-        gl.uniform1f(gl.getUniformLocation(prog, 'uZH'), mt.zH != null ? mt.zH : -1e4);
+        gl.uniform1f(gl.getUniformLocation(prog, 'uZH'), mt.zH != null ? mt.zH : -1e4); gl.uniform1f(gl.getUniformLocation(prog, 'uPull'), 0.0);
         if (opts.occlude) { // cabeça invisível: só escreve profundidade
             gl.colorMask(false, false, false, false);
             gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'uMV'), false, mat.mul(mv, new Float32Array([sx, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])));
@@ -3300,7 +3305,10 @@ function createRenderer(canvas) {
         if (model.front.kind === 'preto') part(g.front);
         // transparentes: lentes e depois o acetato (fundo e depois frente), sem escrever profundidade
         gl.depthMask(false);
+        // lente grande (sol) não pode sumir atrás da bochecha/nariz da cabeça invisível: puxa só a lente alguns mm para frente no teste de profundidade
+        gl.uniform1f(gl.getUniformLocation(prog, 'uPull'), opts.occlude ? 7.0 : 0.0);
         part(g.lens);
+        gl.uniform1f(gl.getUniformLocation(prog, 'uPull'), 0.0);
         if (model.front.kind !== 'preto') {
             gl.enable(gl.CULL_FACE);
             gl.cullFace(gl.BACK);
@@ -6238,7 +6246,7 @@ function toFrame(row, slug) {
         material: row.material, rim: row.rim, colorName: row.color_name || '', colorHex: row.color_hex || '#15191C',
         lensW: row.lens_w, bridge: row.bridge, temple: row.temple, price: Number(row.price), stock: row.stock, minStock: row.min_stock,
         active: row.active, imageKey: row.image_key || undefined, imageUrl: row.image_url || undefined, fromPhoto: Boolean(row.from_photo),
-        description: row.description || '', tipo: row.tipo || 'grau', hasAsset: Boolean(row.asset),
+        description: row.description || '', tipo: row.tipo || 'grau', genero: row.genero || '', hasAsset: Boolean(row.asset),
     };
 }
 function toTenant(row) {
@@ -7189,7 +7197,7 @@ function lerMedidas(v) {
     const m = String(v || '').match(/(\d{2})\D+(\d{1,2})\D+(\d{3})/);
     return m ? [Number(m[1]), Number(m[2]), Number(m[3])] : null;
 }
-const CAD_VAZIO = { brand: 'Nossa Ótica', model: '', code: '', medidas: '', shape: 'retangular', material: 'Acetato', rim: 'aro-completo', tipo: 'grau', colorName: '', price: '', stock: '1', description: '' };
+const CAD_VAZIO = { brand: 'Nossa Ótica', model: '', code: '', medidas: '', shape: 'retangular', material: 'Acetato', rim: 'aro-completo', tipo: 'grau', colorName: '', price: '', stock: '1', description: '', genero: '' };
 /** Cadastro de armações por foto: foto -> recorte automático -> dados -> salva no catálogo e no provador. */
 function CadastroArmacoes() {
     const { tenant, frames, backend } = (0, AppState_1.useApp)();
@@ -7273,11 +7281,11 @@ function CadastroArmacoes() {
             const frameMm = med[0] * 2 + med[1] + 6;
             const asset = { src: url, widthPx: cut.canvas.width, heightPx: cut.canvas.height, pxPerMm: cut.canvas.width / frameMm, bridgeX: 0.5, lensCenterY: 0.5, quality: 'provisoria', note: 'Recorte automático pelo painel.' };
             await backend_1.createFrame(tenant, {
-                id, brand: f.brand.trim() || 'Nossa Ótica', model: modelo, code: (f.code.trim() || modelo), shape: f.shape, material: f.material, rim: f.rim, tipo: f.tipo,
+                id, brand: f.brand.trim() || 'Nossa Ótica', model: modelo, code: (f.code.trim() || modelo), shape: f.shape, material: f.material, rim: f.rim, tipo: f.tipo, genero: f.genero || null,
                 color_name: f.colorName.trim() || nomeDaCor(cut.hex), color_hex: cut.hex, lens_w: med[0], bridge: med[1], temple: med[2], price: preco, stock: Math.max(0, parseInt(f.stock, 10) || 0), min_stock: 1,
                 active: true, image_url: url, from_photo: true, description: f.description.trim(), asset,
             });
-            try { window.localStorage.setItem('noi-cad-ultimo', JSON.stringify({ brand: f.brand, shape: f.shape, material: f.material, rim: f.rim, tipo: f.tipo, price: f.price, stock: f.stock })); } catch (e) { /* segue */ }
+            try { window.localStorage.setItem('noi-cad-ultimo', JSON.stringify({ brand: f.brand, shape: f.shape, material: f.material, rim: f.rim, tipo: f.tipo, genero: f.genero, price: f.price, stock: f.stock })); } catch (e) { /* segue */ }
             setFeitos((o) => [{ id, nome: modelo, src: url }, ...o].slice(0, 24));
             setF((o) => ({ ...o, model: '', code: '', colorName: '', description: '' }));
             setImg(null); setPronta(false); setIa('');
@@ -7323,6 +7331,7 @@ function CadastroArmacoes() {
                             inp('brand', 'Marca', { autoComplete: 'off' }),
                             inp('code', 'Código da etiqueta', { autoComplete: 'off' }),
                             sel('tipo', 'Tipo', [['grau', 'Armação de grau'], ['sol', 'Óculos de sol'], ['esportivo', 'Esportivo']]),
+                            sel('genero', 'Público', [['', 'Não informar'], ['feminino', 'Feminino'], ['masculino', 'Masculino'], ['unissex', 'Unissex']]),
                             sel('shape', 'Formato', Object.entries(require("../data/faceShapes").SHAPE_LABEL)),
                             sel('material', 'Material', [['Acetato', 'Acetato'], ['Metal', 'Metal'], ['Titânio', 'Titânio'], ['Plástico', 'Plástico / TR90']]),
                             sel('rim', 'Aro', [['aro-completo', 'Aro completo'], ['meio-aro', 'Meio aro (fio)'], ['sem-aro', 'Sem aro']]),
@@ -7337,7 +7346,7 @@ function CadastroArmacoes() {
                     React.createElement("ul", null, feitos.map((x) => React.createElement("li", { key: x.id }, React.createElement("img", { src: x.src, alt: '' }), React.createElement("span", null, x.nome))))) : null));
 }
 function Admin({ go }) {
-    const { tenants, tenant, setTenantId, frames, adjustStock, toggleActive, setPrice, setCode, labFrames, labEnabled, setLabEnabled, backend } = (0, AppState_1.useApp)();
+    const { tenants, tenant, setTenantId, frames, adjustStock, toggleActive, setPrice, setCode, setGenero, labFrames, labEnabled, setLabEnabled, backend } = (0, AppState_1.useApp)();
     const online = backend.enabled && backend.status === 'online';
     const [, setM3] = React.useState(0);
     React.useEffect(() => { backend_1.carregaModelos3D().then(() => setM3(1)); }, []);
@@ -7412,6 +7421,9 @@ function Admin({ go }) {
                             (0, format_1.specLabel)(f),
                             " \u00B7 ",
                             f.material),
+                        (f.tipo === 'sol' ? React.createElement("label", { className: "adm-price adm-ref" }, "Público ",
+                            React.createElement("select", { value: f.genero || '', onChange: (e) => setGenero(f.id, e.target.value) },
+                                React.createElement("option", { value: '' }, "—"), React.createElement("option", { value: 'feminino' }, "Feminino"), React.createElement("option", { value: 'masculino' }, "Masculino"), React.createElement("option", { value: 'unissex' }, "Unissex"))) : null),
                         React.createElement("label", { className: "adm-price adm-ref" }, "Ref. ",
                             React.createElement("input", { key: f.id + ':ref:' + f.code, type: "text", maxLength: 40, defaultValue: f.code !== f.model ? f.code : '', placeholder: "número da haste",
                                 onBlur: (e) => { const v = e.target.value.trim(); if (v && v !== f.code) setCode(f.id, v); },
@@ -7533,13 +7545,14 @@ function Catalog({ go }) {
     const [material, setMaterial] = (0, react_1.useState)('todos');
     const [onlyFav, setOnlyFav] = (0, react_1.useState)(false);
     const [tipo, setTipo] = (0, react_1.useState)('todos');
+    const [genero, setGenero] = (0, react_1.useState)('todos');
     const [sort, setSort] = (0, react_1.useState)('relevancia');
     (0, react_1.useEffect)(() => {
         const apply = () => {
             let f = null;
             try { f = JSON.parse(sessionStorage.getItem('noi.filtro') || 'null'); sessionStorage.removeItem('noi.filtro'); } catch { }
             if (!f) return;
-            setQuery(f.q || ''); setShape(f.shape || 'todos'); setMaterial(f.material || 'todos'); setOnlyFav(Boolean(f.fav)); setTipo(f.tipo || 'todos'); setPriceMin(null); setPriceMax(null);
+            setQuery(f.q || ''); setShape(f.shape || 'todos'); setMaterial(f.material || 'todos'); setOnlyFav(Boolean(f.fav)); setTipo(f.tipo || 'todos'); setGenero(f.genero || 'todos'); setPriceMin(null); setPriceMax(null);
             try { window.scrollTo(0, 0); } catch { }
         };
         apply();
@@ -7584,12 +7597,13 @@ function Catalog({ go }) {
         setMaterial('todos');
         setOnlyFav(false);
         setTipo('todos');
+        setGenero('todos');
         setPriceMin(null);
         setPriceMax(null);
     };
     const list = (0, react_1.useMemo)(() => {
         const q = query.trim().toLowerCase();
-        const out = activeFrames.filter((f) => f.price > 0 && (tipo === 'todos' || tipoDe(f) === tipo) && (shape === 'todos' || f.shape === shape) &&
+        const out = activeFrames.filter((f) => f.price > 0 && (tipo === 'todos' || tipoDe(f) === tipo) && (genero === 'todos' || f.genero === genero || f.genero === 'unissex') && (shape === 'todos' || f.shape === shape) &&
             (material === 'todos' || f.material === material) &&
             (!(f.price > 0) || !priceOn || (f.price >= pMin && f.price <= pMax)) &&
             (!onlyFav || favorites.includes(f.id)) &&
@@ -7599,16 +7613,17 @@ function Catalog({ go }) {
         if (sort === 'maior')
             out.sort((a, b) => b.price - a.price);
         return out;
-    }, [activeFrames, query, shape, material, onlyFav, sort, favorites, pMin, pMax, tipo]);
+    }, [activeFrames, query, shape, material, onlyFav, sort, favorites, pMin, pMax, tipo, genero]);
     const shapes = [...new Set(activeFrames.map((f) => f.shape))];
     const materials = [...new Set(activeFrames.map((f) => f.material))];
     return (React.createElement(React.Fragment, null,
         React.createElement("nav", { className: "crumbs", "aria-label": "Voc\u00EA est\u00E1 em" }, React.createElement("button", { type: "button", onClick: () => go('inicio') }, "In\u00EDcio"), React.createElement("span", null, "/"), React.createElement("span", null, tipo === 'sol' ? "\u00D3culos de sol" : tipo === 'esportivo' ? "Esportivos" : "Arma\u00E7\u00F5es")),
+        tipo === 'sol' ? React.createElement("div", { className: "cat-gen", role: "tablist", "aria-label": "P\u00FAblico" }, [['todos', 'Todos'], ['feminino', 'Feminino'], ['masculino', 'Masculino']].map(([g, t]) => React.createElement("button", { key: g, type: "button", role: "tab", "aria-selected": genero === g, className: `cat-gen-btn ${genero === g ? 'is-on' : ''}`, onClick: () => setGenero(g) }, t))) : null,
         React.createElement("div", { className: "cat-head" },
-            React.createElement("h1", { className: "sec-title" }, onlyFav ? 'Meus favoritos' : tipo === 'sol' ? (query ? `\u00D3culos de sol: ${query}` : '\u00D3culos de sol') : tipo === 'esportivo' ? '\u00D3culos esportivos' : query ? `Arma\u00E7\u00F5es: ${query}` : material !== 'todos' ? `Arma\u00E7\u00F5es em ${material.toLowerCase()}` : shape !== 'todos' ? `Arma\u00E7\u00F5es ${(faceShapes_1.SHAPE_LABEL[shape] || shape).toLowerCase()}` : tipo === 'grau' ? 'Arma\u00E7\u00F5es de grau' : 'Todos os modelos'),
+            React.createElement("h1", { className: "sec-title" }, onlyFav ? 'Meus favoritos' : tipo === 'sol' ? (query ? `\u00D3culos de sol: ${query}` : genero === 'feminino' ? '\u00D3culos de sol femininos' : genero === 'masculino' ? '\u00D3culos de sol masculinos' : '\u00D3culos de sol') : tipo === 'esportivo' ? '\u00D3culos esportivos' : query ? `Arma\u00E7\u00F5es: ${query}` : material !== 'todos' ? `Arma\u00E7\u00F5es em ${material.toLowerCase()}` : shape !== 'todos' ? `Arma\u00E7\u00F5es ${(faceShapes_1.SHAPE_LABEL[shape] || shape).toLowerCase()}` : tipo === 'grau' ? 'Arma\u00E7\u00F5es de grau' : 'Todos os modelos'),
             React.createElement("div", { className: "cat-tools" },
                 React.createElement("span", { className: "muted" }, `${list.length} ${list.length === 1 ? 'produto' : 'produtos'}`),
-                (query || shape !== 'todos' || material !== 'todos' || onlyFav || priceOn || tipo !== 'todos') ? React.createElement("button", { type: "button", className: "cat-clear", onClick: clearAll }, "Limpar filtro \u00D7") : null,
+                (query || shape !== 'todos' || material !== 'todos' || onlyFav || priceOn || tipo !== 'todos' || genero !== 'todos') ? React.createElement("button", { type: "button", className: "cat-clear", onClick: clearAll }, "Limpar filtro \u00D7") : null,
                 React.createElement("label", { className: "cat-sort" }, "Ordenar por ",
                     React.createElement("select", { value: sort, onChange: (e) => setSort(e.target.value) },
                         React.createElement("option", { value: "relevancia" }, "Mais procurados"),
@@ -9374,6 +9389,10 @@ function AppStateProvider({ children }) {
         const v = String(code).trim().slice(0, 40);
         persist(id, () => ({ code: v }), () => ({ code: v }));
     }, [persist]);
+    const setGenero = (0, react_1.useCallback)((id, g) => {
+        const v = ['feminino', 'masculino', 'unissex'].includes(g) ? g : null;
+        persist(id, () => ({ genero: v || '' }), () => ({ genero: v }));
+    }, [persist]);
     const value = {
         backend: { enabled: backend_1.enabled, status: backendStatus, error: backendError, session, role, roleReady: Boolean(session && session.user && roleFor === session.user.id), syncError, reload, updateTenantFields },
         tenants: tenantList,
@@ -9382,6 +9401,7 @@ function AppStateProvider({ children }) {
         frames,
         setPrice,
         setCode,
+        setGenero,
         activeFrames,
         labFrames,
         labEnabled,
