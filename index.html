@@ -1358,6 +1358,14 @@ body { font-size: 16.5px; }
 .brand-icone img{height:58px;width:auto}
 .brand-icone span{font-family:'Source Sans 3',Arial,sans-serif;font-weight:600;font-size:1.7rem;letter-spacing:.32em;color:#111;padding-left:.32em}
 @media (max-width:520px){.brand-icone{height:40px;gap:10px}.brand-icone img{height:40px}.brand-icone span{font-size:1.2rem}}
+
+/* 2026-12-16: destaque do exame de vista */
+.hdr-exame{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--primary);color:var(--primary);background:#fff;border-radius:8px;padding:9px 14px;font:700 .82rem var(--font-body);letter-spacing:.04em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.hdr-exame:hover{background:var(--primary);color:#fff}
+@media (max-width:900px){.hdr-exame{padding:8px 10px;font-size:.74rem}}
+.exam{margin-top:8px}
+.exam .exam-kicker{font-weight:700;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--primary);opacity:.8;margin:0 0 4px}
+.exam .sec-title{font-size:clamp(1.9rem,3.6vw,2.6rem)}
 </style>
 </head>
   <body>
@@ -1623,14 +1631,14 @@ function Politica({ tipo, go }) {
             React.createElement("button", { type: "button", className: "btn btn-ghost", onClick: () => go('trocas') }, "Trocas, garantia e prazos"))
     ] : tipo === 'trocas' ? [
         React.createElement("h1", { className: "sec-title", key: "t" }, "Trocas, garantia, prazos e retirada"),
-        h("Troca de armação"),
-        p("Você pode trocar a armação em até 30 dias depois da compra, desde que ela esteja sem uso, sem marcas e com a nota ou o código do pedido. Vale para compras na loja e pelo site."),
+        h("Recompra de armação"),
+        p("Quer trocar de armação? Na Nossa Ótica você paga apenas 30% do valor da armação na recompra. Fale com a gente na loja ou pelo WhatsApp."),
         h("Desistência da compra pelo site"),
         p("Nas compras feitas pelo site, você também pode desistir em até 7 dias depois de receber ou retirar o produto, como garante o Código de Defesa do Consumidor (art. 49). O valor pago é devolvido pela mesma forma de pagamento."),
         h("Garantia"),
-        p("Todos os produtos têm a garantia legal de 90 dias contra defeito de fabricação, prevista no Código de Defesa do Consumidor (art. 26). Se a armação apresentar defeito, traga-a à loja ou fale com a gente: avaliamos e fazemos o reparo, a troca ou a devolução, conforme a lei. A garantia não cobre quebra por queda, mau uso ou desgaste normal."),
+        p("Armação: garantia vitalícia contra defeito de fabricação. Lentes: garantia de 1 ano contra defeito de fabricação. Essas garantias somam-se à garantia legal do Código de Defesa do Consumidor (art. 26). Se aparecer um defeito, traga o óculos à loja ou fale com a gente: avaliamos e fazemos o reparo ou a troca. A garantia não cobre quebra por queda, mau uso ou desgaste normal."),
         h("Prazo para o óculos de grau ficar pronto"),
-        p("Depois da compra e da receita conferida, o óculos de grau fica pronto em 3 a 10 dias úteis. O prazo depende da lente: lentes simples de estoque ficam prontas mais rápido; lentes multifocais e tratamentos especiais levam mais tempo. Informamos o prazo exato na hora da compra."),
+        p("Depois da compra e da receita conferida, o óculos de grau fica pronto em 10 a 14 dias. O prazo exato depende da lente e é informado na hora da compra."),
         h("Lentes de grau"),
         p("Lentes são feitas sob medida para a sua receita. Dúvidas sobre adaptação são resolvidas na loja, com a nossa equipe."),
         h("Retirada na loja"),
@@ -1880,6 +1888,7 @@ function AppShell({ route, onNavigate, children }) {
                     React.createElement("button", { type: "button", className: "hdr-link", onClick: () => openCatalog(onNavigate, { fav: true }) },
                         React.createElement("span", { className: "hdr-ico" }, React.createElement(Icon_1.Icon, { name: "heart", size: 22 }), favorites.length ? React.createElement("b", { className: "hdr-badge" }, favorites.length) : null),
                         React.createElement("span", null, "Favoritos")),
+                    React.createElement("button", { type: "button", className: "hdr-exame", onClick: () => window.dispatchEvent(new CustomEvent('noi-agendar', { detail: 'exame' })) }, React.createElement(Icon_1.Icon, { name: "eye", size: 18 }), " Exame gr\u00E1tis"),
                     React.createElement("a", { className: "hdr-whats", href: WA, target: "_blank", rel: "noopener noreferrer" }, React.createElement(Icon_1.Icon, { name: "whatsapp", size: 18 }), " WhatsApp")),
                 route !== 'admin' ? null : React.createElement("span", { className: "tenant-chip", title: "Empresa ativa" },
                     React.createElement(Icon_1.Icon, { name: "store", size: 14 }),
@@ -1926,7 +1935,7 @@ function AppShell({ route, onNavigate, children }) {
             React.createElement("div", { className: "selo-loja" },
                 React.createElement("span", null, React.createElement(Icon_1.Icon, { name: "lock", size: 16 }), " Compra segura: pagamento pela Asaas, site com conex\u00E3o criptografada"),
                 React.createElement("span", null, React.createElement(Icon_1.Icon, { name: "check", size: 16 }), " Loja f\u00EDsica em Juazeiro do Norte desde 2003"),
-                React.createElement("span", null, React.createElement(Icon_1.Icon, { name: "check", size: 16 }), " Troca em at\u00E9 30 dias \u00B7 garantia de 90 dias")),
+                React.createElement("span", null, React.createElement(Icon_1.Icon, { name: "check", size: 16 }), " Arma\u00E7\u00E3o com garantia vital\u00EDcia \u00B7 lente com 1 ano")),
             React.createElement("p", { className: "foot-note" }, "Pre\u00E7os e condi\u00E7\u00F5es v\u00E1lidos para compras pelo site. Na loja, os valores podem variar."),
             React.createElement("div", { className: "foot-bottom" },
                 React.createElement("span", null, `\u00A9 ${new Date().getFullYear()} Nossa \u00D3tica \u00B7 CNPJ ${STORE.cnpj} \u00B7 Rua Pio X, 1020 \u2013 Salesianos, Juazeiro do Norte \u2013 CE`),
@@ -2189,7 +2198,7 @@ function OnlineBuy({ frame, label }) {
         React.createElement("button", { type: "button", className: "btn btn-primary btn-lg buy-btn", disabled: semEstoque, onClick: () => { setOpen(true); setDone(null); setMsg(''); window.__ev && window.__ev('comprar', frame.id); } },
             React.createElement(Icon_1.Icon, { name: "lock", size: 18 }),
             semEstoque ? ' Esgotado' : (label || ' Comprar ou reservar')),
-        React.createElement("p", { className: "selo-compra" }, React.createElement(Icon_1.Icon, { name: "lock", size: 14 }), " Pagamento seguro pela Asaas \u00B7 Pix ou cart\u00E3o \u00B7 troca em at\u00E9 30 dias"),
+        React.createElement("p", { className: "selo-compra" }, React.createElement(Icon_1.Icon, { name: "lock", size: 14 }), " Pagamento seguro pela Asaas \u00B7 Pix ou cart\u00E3o \u00B7 arma\u00E7\u00E3o com garantia vital\u00EDcia"),
         open ? (React.createElement(Modal_1.Modal, { title: done ? 'Pagamento' : 'Comprar ou reservar', onClose: () => setOpen(false) }, done ? (expirou ? (React.createElement("div", { className: "reserva-fim", role: "alert" },
             React.createElement("p", null,
                 React.createElement("b", null, "O tempo da reserva acabou."),
@@ -2401,7 +2410,7 @@ function OfflineBuy({ frame, tenant, cfg, label }) {
         React.createElement("button", { type: "button", className: "btn btn-primary btn-lg buy-btn", disabled: semEstoque, onClick: abrir },
             React.createElement(Icon_1.Icon, { name: semEstoque ? "x" : "lock", size: 18 }),
             semEstoque ? ' Esgotado' : (label || ' Comprar ou reservar')),
-        React.createElement("p", { className: "selo-compra" }, React.createElement(Icon_1.Icon, { name: "lock", size: 14 }), " Pagamento seguro pela Asaas \u00B7 Pix ou cart\u00E3o \u00B7 troca em at\u00E9 30 dias"),
+        React.createElement("p", { className: "selo-compra" }, React.createElement(Icon_1.Icon, { name: "lock", size: 14 }), " Pagamento seguro pela Asaas \u00B7 Pix ou cart\u00E3o \u00B7 arma\u00E7\u00E3o com garantia vital\u00EDcia"),
         open ? (React.createElement(Modal_1.Modal, { title: step === 'pagar' ? 'Pagamento' : 'Comprar ou reservar', onClose: () => setOpen(false) }, step === 'pagar' && pedido ? (React.createElement("div", { className: "buy-form" },
             React.createElement("p", null,
                 "Pedido ",
@@ -8160,6 +8169,7 @@ function AgendarHost() {
 }
 exports.AgendarHost = AgendarHost;
 const abrirAgenda = (t) => window.dispatchEvent(new CustomEvent('noi-agendar', { detail: t }));
+if (typeof window !== 'undefined' && /^#agendar/.test(location.hash)) setTimeout(() => abrirAgenda('exame'), 900);
 /* Nota no Google (perfil da loja). Atualize aqui se mudar. */
 const GOOGLE_PERFIL = 'https://maps.google.com/?cid=4889626637933559253';
 const notaTxt = (n) => Number(n).toFixed(1).replace('.', ',');
@@ -8292,6 +8302,21 @@ function Home({ go }) {
             React.createElement("li", null, React.createElement(Icon_1.Icon, { name: "lock", size: 18 }), React.createElement("span", null, React.createElement("b", null, "Compra segura"), " pelo Asaas")),
             React.createElement("li", null, React.createElement(Icon_1.Icon, { name: "store", size: 18 }), React.createElement("span", null, React.createElement("b", null, "Retire na loja"), " em Juazeiro")),
             React.createElement("li", null, React.createElement(Icon_1.Icon, { name: "shield", size: 18 }), React.createElement("span", null, React.createElement("b", null, "15% off"), " no Pix"))),
+        React.createElement("section", { className: "exam", id: "exame" },
+            React.createElement("div", { className: "exam-in" },
+                React.createElement("div", { className: "snellen", "aria-hidden": "true" },
+                    [['E', 1], ['F P', 2], ['T O Z', 3], ['L P E D', 4], ['P E C F D', 5], ['E D F C Z P', 6], ['F E L O P Z D', 7]].map(([t, n]) => React.createElement("p", { key: n, style: { fontSize: `${[0, 2.6, 1.85, 1.4, 1.1, .9, .72, .6][n]}rem` } }, t))),
+                React.createElement("div", null,
+                    React.createElement("p", { className: "exam-kicker" }, "Desde 2003 cuidando da vis\u00E3o de Juazeiro"),
+                    React.createElement("h2", { className: "sec-title" }, "Exame de vista gr\u00E1tis"),
+                    React.createElement("p", null, (() => { const c = agCfg((0, AppState_1.useApp)().tenant); const t = agDiasTexto(c); return t.charAt(0).toUpperCase() + t.slice(1) + ", na loja da Rua Pio X, 1020 \u2013 Salesianos. Escolha o dia e o hor\u00E1rio aqui mesmo e j\u00E1 saia com a receita para escolher a arma\u00E7\u00E3o."; })()),
+                    React.createElement("ul", null,
+                        React.createElement("li", null, "Pressão ocular e fundo de olho"),
+                        React.createElement("li", null, "Refração convencional e computadorizada")),
+                    React.createElement("div", { className: "exam-acoes" },
+                        React.createElement("button", { type: "button", className: "btn btn-primary btn-lg", onClick: () => abrirAgenda('exame') }, "Agendar exame"),
+                        React.createElement("a", { className: "btn btn-ghost", href: WA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, "ou pelo WhatsApp")),
+                    React.createElement("button", { type: "button", className: "exam-ajuste", onClick: () => abrirAgenda('ajuste') }, "Precisa ajustar ou consertar seus óculos? Agende aqui")))),
         brands.length > 1 ? React.createElement("section", null,
             React.createElement("div", { className: "sec-head" }, React.createElement("h2", { className: "sec-title" }, "Explore por marcas")),
             React.createElement("div", { className: "brands" }, brands.map((b) => React.createElement("button", { key: b, type: "button", className: "brand-tile", onClick: () => require("../components/AppShell").openCatalog(go, { q: b }) }, BrandTileInner(b))))) : null,
@@ -8306,21 +8331,6 @@ function Home({ go }) {
             React.createElement(Rail, { items: shop, render: card }))) : null,
         React.createElement(SlimPromo, null),
         shop.length > 1 ? React.createElement(FindTabs, { shop: shop, card: card }) : null,
-        React.createElement("section", { className: "exam", id: "exame" },
-            React.createElement("div", { className: "exam-in" },
-                React.createElement("div", { className: "snellen", "aria-hidden": "true" },
-                    [['E', 1], ['F P', 2], ['T O Z', 3], ['L P E D', 4], ['P E C F D', 5], ['E D F C Z P', 6], ['F E L O P Z D', 7]].map(([t, n]) => React.createElement("p", { key: n, style: { fontSize: `${[0, 2.6, 1.85, 1.4, 1.1, .9, .72, .6][n]}rem` } }, t))),
-                React.createElement("div", null,
-                    React.createElement("h2", { className: "sec-title" }, "Exame de vista gr\u00E1tis"),
-                    React.createElement("p", null, (() => { const c = agCfg((0, AppState_1.useApp)().tenant); const t = agDiasTexto(c); return t.charAt(0).toUpperCase() + t.slice(1) + ", na loja da Rua Pio X, 1020 \u2013 Salesianos. Escolha o dia e o hor\u00E1rio aqui mesmo e j\u00E1 saia com a receita para escolher a arma\u00E7\u00E3o."; })()),
-                    React.createElement("ul", null,
-                        React.createElement("li", null, "Pressão ocular e fundo de olho"),
-                        React.createElement("li", null, "Refração convencional e computadorizada")),
-                    React.createElement("div", { className: "exam-acoes" },
-                        React.createElement("button", { type: "button", className: "btn btn-primary btn-lg", onClick: () => abrirAgenda('exame') }, "Agendar exame"),
-                        React.createElement("a", { className: "btn btn-ghost", href: WA, target: "_blank", rel: "noopener noreferrer", style: { textDecoration: 'none' } }, "ou pelo WhatsApp")),
-                    React.createElement("button", { type: "button", className: "exam-ajuste", onClick: () => abrirAgenda('ajuste') }, "Precisa ajustar ou consertar seus óculos? Agende aqui")))),
-
         React.createElement(Stories, { go: go }),
         React.createElement(SignupBand, null),
         React.createElement("section", { className: "visit visit-photo" },
