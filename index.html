@@ -2763,7 +2763,7 @@ const FS = `
 precision highp float;
 varying vec3 vN; varying vec3 vV; varying vec3 vC; varying float vM; varying float vY; varying vec2 vT;
 varying float vFl;
-uniform vec4 uLens; uniform sampler2D uTex; uniform float uHasTex; uniform sampler2D uTex2; uniform float uSideFull;
+uniform vec4 uLens; uniform vec4 uLens2; uniform sampler2D uTex; uniform float uHasTex; uniform sampler2D uTex2; uniform float uSideFull;
 vec3 env(vec3 r){
   vec3 c = mix(vec3(0.16,0.16,0.18), vec3(0.92,0.94,0.98), smoothstep(-0.35, 0.85, r.y));
   c += vec3(1.7) * smoothstep(0.88, 0.965, dot(r, normalize(vec3(-0.45, 0.78, 0.45))));
@@ -2803,16 +2803,17 @@ void main(){
     gl_FragColor = vec4(col, 1.0);
   } else if (vM < 3.5 && uHasTex > 0.5 && vT.x >= 0.0) { // lente com a foto real
     vec4 tx = texture2D(uTex, vT);
-    if (tx.a < 0.5) { float a0 = uLens.a; vec3 col0 = uLens.rgb * a0 * (0.55 + 0.45 * dif) + env(R) * (F * 0.9 + 0.07) + vec3(1.0) * pow(max(dot(N, H), 0.0), 220.0) * 0.5; gl_FragColor = vec4(col0, clamp(a0 + F * 0.9 * (1.0 - a0), 0.0, 1.0)); } else {
+    if (tx.a < 0.5) { vec4 lc = uLens2.a > 0.0 ? mix(uLens2, uLens, smoothstep(-22.0, 12.0, vY)) : uLens; float a0 = lc.a; vec3 col0 = lc.rgb * a0 * (0.55 + 0.45 * dif) + env(R) * (F * 0.9 + 0.07) + vec3(1.0) * pow(max(dot(N, H), 0.0), 220.0) * 0.5; gl_FragColor = vec4(col0, clamp(a0 + F * 0.9 * (1.0 - a0), 0.0, 1.0)); } else {
     float g = smoothstep(-26.0, 22.0, vY);
     vec3 base = mix(vec3(0.075, 0.078, 0.085), vec3(0.03, 0.032, 0.036), g);
     float a = 0.9;
     float Fl = 0.06 + 0.94 * pow(1.0 - ndv, 4.0);
     vec3 col = base * a + env(R) * (Fl * 1.1 + 0.06) + vec3(0.32, 0.34, 0.38) * smoothstep(0.55, 1.0, dot(R, normalize(vec3(-0.3, 0.55, 0.78)))) * 0.5 + vec3(1.0) * pow(max(dot(N, H), 0.0), 400.0) * 1.2;
     gl_FragColor = vec4(col, clamp(a + F * 0.9 * (1.0 - a), 0.0, 1.0)); }
-  } else if (vM < 3.5) {     // lente (uLens = cor, opacidade)
-    float a = uLens.a;
-    vec3 col = uLens.rgb * a * (0.55 + 0.45 * dif) + env(R) * (F * 0.9 + 0.07) + vec3(1.0) * pow(max(dot(N, H), 0.0), 220.0) * 0.5;
+  } else if (vM < 3.5) {     // lente (uLens = cor, opacidade; uLens2 = cor de baixo do degradê)
+    vec4 lc = uLens2.a > 0.0 ? mix(uLens2, uLens, smoothstep(-22.0, 12.0, vY)) : uLens;
+    float a = lc.a;
+    vec3 col = lc.rgb * a * (0.55 + 0.45 * dif) + env(R) * (F * 0.9 + 0.07) + vec3(1.0) * pow(max(dot(N, H), 0.0), 220.0) * 0.5;
     gl_FragColor = vec4(col, clamp(a + F * 0.9 * (1.0 - a), 0.0, 1.0));
   } else if (vM > 4.5 || (uHasTex > 0.5 && vT.x >= 0.0)) { // aro/lateral com a foto real + reflexo vivo
     if (vM > 4.5 && vFl < 0.22) discard;
@@ -3294,7 +3295,7 @@ function createRenderer(canvas) {
             gl.colorMask(true, true, true, true);
         }
         gl.disable(gl.CULL_FACE);
-        gl.uniform4fv(gl.getUniformLocation(prog, 'uLens'), model.lensGL || [0.04, 0.05, 0.07, 0.12]);
+        gl.uniform4fv(gl.getUniformLocation(prog, 'uLens'), model.lensGL || [0.04, 0.05, 0.07, 0.12]); gl.uniform4fv(gl.getUniformLocation(prog, 'uLens2'), model.lensGL2 || [0, 0, 0, 0]);
         part(g.opaque);
         if (model.front.kind === 'preto') part(g.front);
         // transparentes: lentes e depois o acetato (fundo e depois frente), sem escrever profundidade
@@ -6258,7 +6259,7 @@ exports.loadTenant = async (slug = exports.tenantSlug) => {
 };
 /** Modelos 3D das armações fotografadas (arquivo estático ao lado do site). */
 let modelosCarregados = null;
-const carregaModelos3D = () => modelosCarregados || (modelosCarregados = fetch('modelos/modelos3d.json?v=28').then((r) => r.ok ? r.json() : {}).then((d) => {
+const carregaModelos3D = () => modelosCarregados || (modelosCarregados = fetch('modelos/modelos3d.json?v=29').then((r) => r.ok ? r.json() : {}).then((d) => {
     const M = require('../data/models3d').MODELS3D;
     Object.keys(d || {}).forEach((k) => { if (!M[k]) M[k] = d[k]; });
 }).catch(() => { }));
