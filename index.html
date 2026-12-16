@@ -103,7 +103,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <!-- Performance: o React vem do jsDelivr; o preconnect acima economiza 1 ida e volta no 1º carregamento. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Lora:ital,wght@1,500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Lora:ital,wght@1,500&display=swap"
       rel="stylesheet"
     />
   <style>/* Nossa Ótica. Mobile primeiro; cores só por tokens (claro e escuro). */
@@ -128,8 +128,8 @@
   --sim: #6A3FA0; --sim-bg: #EBE1F7;
   --info: #0B4A59; --info-bg: #DCEDF0;
   --shadow: none;
-  --font-display: 'Poppins', 'Segoe UI', Arial, sans-serif;
-  --font-body: 'Poppins', 'Segoe UI', Arial, sans-serif;
+  --font-display: 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
+  --font-body: 'Source Sans 3', 'Segoe UI', Arial, sans-serif;
   --topbar-h: 61px;
   --gl: max(16px, env(safe-area-inset-left, 0px));
   --gr: max(16px, env(safe-area-inset-right, 0px));
@@ -436,7 +436,7 @@ body { font-size: 15px; }
 .brand-tile img { width: 100%; max-width: 200px; height: 90px; object-fit: contain; mix-blend-mode: multiply; }
 .brand-tile span { font-size: .95rem; }
 /* tabela de letras do exame */
-.snellen { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 28px 16px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: 'Poppins', Arial, sans-serif; font-weight: 600; color: #111; letter-spacing: .32em; line-height: 1; box-shadow: 0 10px 24px rgba(13,47,83,.08); }
+.snellen { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 28px 16px 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-family: 'Source Sans 3', Arial, sans-serif; font-weight: 600; color: #111; letter-spacing: .32em; line-height: 1; box-shadow: 0 10px 24px rgba(13,47,83,.08); }
 .snellen p { margin: 0; padding-left: .32em; }
 .snellen p:nth-child(5) { border-top: 1.5px solid #c8102e; padding-top: 8px; }
 
@@ -1309,6 +1309,10 @@ details.tips[open] summary { margin-bottom: 8px; }
 .selo-loja{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;padding:14px 0 4px;margin-top:10px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted,#555)}
 .selo-loja span{display:inline-flex;align-items:center;gap:6px}
 .selo-compra{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:.8rem;color:var(--muted,#5b6470)}
+
+/* 2026-12-16: tipografia própria (títulos com serifa editorial, texto em sans clássica) */
+h1, h2, .sec-title, .h1, .h2, .hero-title, .cat-head h1 { font-family: 'Fraunces', Georgia, 'Times New Roman', serif; font-weight: 600; letter-spacing: -0.01em; font-optical-sizing: auto; }
+body { font-size: 16.5px; }
 </style>
 </head>
   <body>
@@ -9679,7 +9683,7 @@ function drawDiagnostics(ctx, points, pose, w, h) {
     ctx.clearRect(0, 0, w, h);
     if (!points)
         return;
-    ctx.font = '12px Poppins, Arial, sans-serif';
+    ctx.font = '12px "Source Sans 3", Arial, sans-serif';
     for (const [name, p] of Object.entries(points)) {
         const x = (1 - p.x) * w, y = p.y * h;
         ctx.fillStyle = name.startsWith('olho') ? '#19d3c5' : name === 'ponte' ? '#ffd24a' : '#ffffff';
