@@ -1291,6 +1291,14 @@ details.tips[open] summary { margin-bottom: 8px; }
 
 .fc-ref{margin:0 0 2px;font-size:.75rem;letter-spacing:.02em;color:var(--muted,#5b6b7d)}
 .adm-ref input{width:150px}
+
+/* 2026-12-16: carrossel do provador padronizado (mesmo tamanho de card, foto e nome) */
+.picker{gap:10px;align-items:stretch}
+.picker-item{flex:0 0 128px!important;width:128px;min-width:0;max-width:128px;height:auto;padding:6px;gap:6px;justify-content:flex-start}
+.picker-item .thumb{width:100%;aspect-ratio:4/3!important;min-height:0;background:#fff;border-radius:8px;overflow:hidden;display:grid;place-items:center}
+.picker-item .thumb img{width:100%!important;height:100%!important;object-fit:contain;max-width:none}
+.picker-item span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow:hidden;line-height:1.25;height:2.5em;font-size:.74rem}
+@media (max-width:520px){.picker-item{flex-basis:112px!important;width:112px;max-width:112px}}
 </style>
 </head>
   <body>
