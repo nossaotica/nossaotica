@@ -103,7 +103,7 @@
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <!-- Performance: o React vem do jsDelivr; o preconnect acima economiza 1 ida e volta no 1º carregamento. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Lora:ital,wght@1,500&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Lora:ital,wght@1,500&family=Libre+Franklin:wght@700;800&display=swap"
       rel="stylesheet"
     />
   <style>/* Nossa Ótica. Mobile primeiro; cores só por tokens (claro e escuro). */
@@ -1313,6 +1313,26 @@ details.tips[open] summary { margin-bottom: 8px; }
 /* 2026-12-16: tipografia própria (títulos com serifa editorial, texto em sans clássica) */
 h1, h2, .sec-title, .h1, .h2, .hero-title, .cat-head h1 { font-family: 'Fraunces', Georgia, 'Times New Roman', serif; font-weight: 600; letter-spacing: -0.01em; font-optical-sizing: auto; }
 body { font-size: 16.5px; }
+
+/* Banner Colecao de Verao (2026-12-16): tipografia profissional, sem script */
+.bn-verao .bn-title::before { content: 'COLE\00C7\00C3O DE VER\00C3O'; display: block; font-family: 'Libre Franklin', Arial, sans-serif; font-weight: 700; font-size: .82rem; letter-spacing: .22em; color: #7a543a; margin-bottom: 10px; }
+.bn-verao .bn-script { font-family: 'Libre Franklin', Arial, sans-serif; font-style: normal; font-weight: 800; font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.05; letter-spacing: -.01em; color: #123f6e; text-shadow: none; margin-bottom: 8px; }
+.bn-verao .bn-sub { font-size: clamp(1.05rem, 1.8vw, 1.3rem); font-weight: 500; margin-left: 0; white-space: normal; color: #2f1d12; }
+.bn-verao .bn-btn { font-family: 'Libre Franklin', Arial, sans-serif; font-weight: 700; letter-spacing: .08em; }
+.bn-verao .bn-side { font-size: 1rem; }
+@media (min-width: 900px) {
+  .bn-verao-av .bn-bg { object-position: center 58%; }
+  .bn-verao-qd .bn-bg { object-position: center 50%; }
+}
+@media (max-width: 899px) {
+  .bn-verao-av .bn-bg { object-position: center 34%; }
+  .bn-verao-qd .bn-bg { object-position: center 42%; }
+  .bn-verao .bn-title::before { color: #ffd6aa; text-align: center; }
+  .bn-verao .bn-script { color: #fff; font-size: 2.15rem; text-align: center; }
+  .bn-verao .bn-sub { color: #fff; text-align: center; }
+  .bn-verao .bn-btn { background: #fff; color: #123f6e; }
+  .bn-verao .bn-side { color: #fff; }
+}
 </style>
 </head>
   <body>
@@ -8134,6 +8154,8 @@ function Banners({ go, shop }) {
     const pix = (f) => f ? (0, format_1.formatBRL)((0, format_1.pixPrice)(f.price)) : '';
     const sh = by('sh1918-g'), rnt = by('rnt-101-1'), bww = by('bww-premium-040');
     const slides = [
+        { id: 'verao-aviador', cls: 'bn-photo bn-verao bn-verao-av', bg: 'img/banner-verao-aviador.svg', alt: 'Óculos de sol aviador rosé sobre toalha na praia, com prancha de surfe ao fundo', script: 'Pronto para o verão', sub: 'Óculos de sol com proteção UV', imgs: [], cta: 'Ver óculos de sol', side: React.createElement(React.Fragment, null, 'Aviador rosé feminino', React.createElement("br", null), React.createElement("em", null, 'a partir de R$ 255 no Pix')), act: () => require("../components/AppShell").openCatalog(go, { tipo: 'sol' }) },
+        { id: 'verao-quadrado', cls: 'bn-photo bn-verao bn-verao-qd', bg: 'img/banner-verao-quadrado.svg', alt: 'Óculos de sol quadrado sem aro dourado sobre a areia da praia', script: 'Estilo que protege', sub: 'Óculos de sol com proteção UV', imgs: [], cta: 'Ver óculos de sol', side: React.createElement(React.Fragment, null, 'Quadrado sem aro dourado', React.createElement("br", null), React.createElement("em", null, 'a partir de R$ 255 no Pix')), act: () => require("../components/AppShell").openCatalog(go, { tipo: 'sol' }) },
         { id: 'provador', cls: 'bn-photo', bg: 'img/modelo-armacao-preta.webp', script: 'Prove', sub: 'antes de comprar.', imgs: [], cta: 'Provar agora', side: React.createElement(React.Fragment, null, 'Veja a armação no seu rosto', React.createElement("br", null), React.createElement("em", null, 'pela câmera do celular')), act: () => go('provador') },
         sh && T[sh.id] ? { id: 'leveza', cls: 'bn-sand', script: 'Leveza', sub: 'para o seu olhar.', imgs: ['img/banner-sh1918g.webp'], cta: 'Conheça agora', side: React.createElement(React.Fragment, null, 'Sem aro, quase invisível', React.createElement("br", null), React.createElement("em", null, `${pix(sh)} no Pix`)), act: () => require("../components/AppShell").openCatalog(go, { q: sh.brand }) } : null,
         rnt && bww ? { id: 'pix', cls: 'bn-rose', big: true, chips: [['card', 'ou até 6x sem juros no cartão'], ['store', 'retire na loja em Juazeiro']], imgs: ['img/banner-rnt1011.webp', 'img/banner-bww040.webp'], cta: 'Ver armações', note: '*Condições válidas para compras pelo site.', act: () => go('catalogo') } : null,
@@ -8151,7 +8173,7 @@ function Banners({ go, shop }) {
     return React.createElement("section", { className: "bn", "aria-roledescription": "carrossel", "aria-label": "Destaques", onMouseEnter: () => setHold(true), onMouseLeave: () => setHold(false),
         onPointerDown: (e) => { x0.current = e.clientX; }, onPointerUp: (e) => { if (x0.current == null) return; const d = e.clientX - x0.current; x0.current = null; if (Math.abs(d) > 50) goTo(i + (d < 0 ? 1 : -1)); } },
         React.createElement("div", { className: "bn-track", style: { transform: `translateX(-${i * 100}%)` } }, slides.map((sl, k) => React.createElement("div", { key: sl.id, className: `bn-slide ${sl.cls}`, "aria-hidden": k !== i, role: "group", "aria-label": `${k + 1} de ${slides.length}` },
-            sl.bg ? React.createElement("img", { className: "bn-bg", src: sl.bg, alt: "Cliente da Nossa \u00D3tica usando arma\u00E7\u00E3o preta", draggable: false, loading: k === 0 ? 'eager' : 'lazy' }) : null,
+            sl.bg ? React.createElement("img", { className: "bn-bg", src: sl.bg, alt: sl.alt || "Cliente da Nossa \u00D3tica usando arma\u00E7\u00E3o preta", draggable: false, loading: k === 0 ? 'eager' : 'lazy' }) : null,
             React.createElement("div", { className: "bn-beams", "aria-hidden": "true" }),
             React.createElement("div", { className: "bn-text" },
                 sl.script ? React.createElement("h2", { className: "bn-title" }, React.createElement("span", { className: "bn-script" }, sl.script), React.createElement("span", { className: "bn-sub" }, sl.sub)) : null,
