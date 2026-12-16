@@ -1304,6 +1304,11 @@ details.tips[open] summary { margin-bottom: 8px; }
 .cat-gen{display:flex;gap:8px;margin:4px 0 10px;flex-wrap:wrap}
 .cat-gen-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 18px;font:600 .9rem var(--font-body,inherit);color:inherit;cursor:pointer;min-height:40px}
 .cat-gen-btn.is-on{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
+
+/* 2026-12-16: selos de confiança */
+.selo-loja{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:center;padding:14px 0 4px;margin-top:10px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted,#555)}
+.selo-loja span{display:inline-flex;align-items:center;gap:6px}
+.selo-compra{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:.8rem;color:var(--muted,#5b6470)}
 </style>
 </head>
   <body>
@@ -1554,15 +1559,36 @@ function Politica({ tipo, go }) {
     const h = (t) => React.createElement("h2", { className: "h2", style: { marginTop: 18 } }, t);
     const p = (t) => React.createElement("p", { style: { marginTop: 8, lineHeight: 1.65 } }, t);
     const WA = React.createElement("a", { href: "https://wa.me/5588988788536", target: "_blank", rel: "noopener noreferrer" }, "WhatsApp (88) 98878-8536");
-    const body = tipo === 'trocas' ? [
-        React.createElement("h1", { className: "sec-title", key: "t" }, "Trocas e devoluções"),
+    const body = tipo === 'sobre' ? [
+        React.createElement("h1", { className: "sec-title", key: "t" }, "Quem somos"),
+        p("A Nossa Ótica atende Juazeiro do Norte desde 2003. São mais de 20 anos ajudando a cidade a enxergar bem, com exame de vista, armações de grau, óculos de sol e lentes."),
+        React.createElement("img", { src: "img/modelo-loja.webp", alt: "Cliente experimentando armação na Nossa Ótica", loading: "lazy", style: { width: '100%', maxWidth: 640, height: 300, objectFit: 'cover', objectPosition: 'center 30%', borderRadius: 12, marginTop: 14, display: 'block' } }),
+        h("O que você encontra aqui"),
+        p("Exame de vista grátis, armações de grau e de sol com preço no site, provador virtual para ver a armação no seu rosto pela câmera do celular, e consultoria para escolher o modelo que combina com você."),
+        h("Onde estamos"),
+        React.createElement("p", { style: { marginTop: 8, lineHeight: 1.65 } }, "Rua Pio X, 1020 – Salesianos, Juazeiro do Norte – CE, CEP 63050-020. Segunda a sexta, das 8h às 17h. ", WA, "."),
+        h("Dados da empresa"),
+        p("Nossa Ótica · CNPJ 63.555.584/0001-81 · Loja física em Juazeiro do Norte desde 2003."),
+        React.createElement("div", { style: { display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 18 } },
+            React.createElement("button", { type: "button", className: "btn btn-primary", onClick: () => go('catalogo') }, "Ver armações"),
+            React.createElement("button", { type: "button", className: "btn btn-ghost", onClick: () => go('trocas') }, "Trocas, garantia e prazos"))
+    ] : tipo === 'trocas' ? [
+        React.createElement("h1", { className: "sec-title", key: "t" }, "Trocas, garantia, prazos e retirada"),
+        h("Troca de armação"),
+        p("Você pode trocar a armação em até 30 dias depois da compra, desde que ela esteja sem uso, sem marcas e com a nota ou o código do pedido. Vale para compras na loja e pelo site."),
         h("Desistência da compra pelo site"),
-        p("Nas compras feitas pelo site, você pode desistir em até 7 dias depois de receber ou retirar o produto, como garante o Código de Defesa do Consumidor (art. 49). O valor pago é devolvido pela mesma forma de pagamento."),
-        h("Produto com defeito"),
-        p("Se a armação apresentar defeito de fabricação, traga-a à loja ou fale com a gente. Avaliamos e fazemos o reparo, a troca ou a devolução, conforme a lei."),
+        p("Nas compras feitas pelo site, você também pode desistir em até 7 dias depois de receber ou retirar o produto, como garante o Código de Defesa do Consumidor (art. 49). O valor pago é devolvido pela mesma forma de pagamento."),
+        h("Garantia"),
+        p("Todos os produtos têm a garantia legal de 90 dias contra defeito de fabricação, prevista no Código de Defesa do Consumidor (art. 26). Se a armação apresentar defeito, traga-a à loja ou fale com a gente: avaliamos e fazemos o reparo, a troca ou a devolução, conforme a lei. A garantia não cobre quebra por queda, mau uso ou desgaste normal."),
+        h("Prazo para o óculos de grau ficar pronto"),
+        p("Depois da compra e da receita conferida, o óculos de grau fica pronto em 3 a 10 dias úteis. O prazo depende da lente: lentes simples de estoque ficam prontas mais rápido; lentes multifocais e tratamentos especiais levam mais tempo. Informamos o prazo exato na hora da compra."),
         h("Lentes de grau"),
-        p("Lentes são feitas sob medida para a sua receita. Por isso, dúvidas sobre adaptação são resolvidas na loja, com a nossa equipe."),
-        h("Como pedir"),
+        p("Lentes são feitas sob medida para a sua receita. Dúvidas sobre adaptação são resolvidas na loja, com a nossa equipe."),
+        h("Retirada na loja"),
+        React.createElement("p", { style: { marginTop: 8, lineHeight: 1.65 } }, "A retirada é feita na Rua Pio X, 1020 – Salesianos, Juazeiro do Norte – CE, de segunda a sexta, das 8h às 17h. Avisamos pelo WhatsApp quando estiver pronto. Leve um documento com foto e o código do pedido; outra pessoa pode retirar com a sua autorização pelo WhatsApp."),
+        h("Pagamento seguro"),
+        p("Os pagamentos pelo site (Pix e cartão) são processados pela Asaas, instituição de pagamento autorizada pelo Banco Central. A Nossa Ótica não vê nem guarda os dados do seu cartão, e o site usa conexão criptografada (HTTPS)."),
+        h("Como pedir troca ou garantia"),
         React.createElement("p", { style: { marginTop: 8 } }, "Fale com a loja pelo ", WA, " ou visite a Rua Pio X, 1020 – Salesianos, Juazeiro do Norte – CE. Tenha em mãos o código do pedido.")
     ] : [
         React.createElement("h1", { className: "sec-title", key: "t" }, "Política de privacidade"),
@@ -1635,7 +1661,7 @@ function App() {
             route === 'provador' && React.createElement(TryOn_1.TryOn, { go: go }),
             route === 'ao-vivo' && React.createElement(LiveTryOn_1.LiveTryOn, { go: go }),
             route === 'consultoria' && React.createElement(Consult_1.Consult, { go: go }),
-            (route === 'trocas' || route === 'privacidade') && React.createElement(Politica, { tipo: route, go: go }),
+            (route === 'trocas' || route === 'privacidade' || route === 'sobre') && React.createElement(Politica, { tipo: route, go: go }),
             route === 'admin' && React.createElement(AdminGate, { go: go }))));
 }
 
@@ -1844,8 +1870,14 @@ function AppShell({ route, onNavigate, children }) {
                     React.createElement("a", { href: WA + '?text=' + encodeURIComponent('Olá! Quero agendar o exame de vista gratuito.'), target: "_blank", rel: "noopener noreferrer" }, "Agendar exame de vista")),
                 React.createElement("div", null,
                     React.createElement("strong", null, "Ajuda"),
+                    React.createElement("button", { type: "button", className: "lnk", onClick: () => onNavigate('sobre') }, "Quem somos"), React.createElement("br", null),
                     React.createElement("button", { type: "button", className: "lnk", onClick: () => onNavigate('trocas') }, "Trocas e devolu\u00E7\u00F5es"), React.createElement("br", null),
+                    React.createElement("button", { type: "button", className: "lnk", onClick: () => onNavigate('trocas') }, "Garantia, prazos e retirada"), React.createElement("br", null),
                     React.createElement("button", { type: "button", className: "lnk", onClick: () => onNavigate('privacidade') }, "Pol\u00EDtica de privacidade"))),
+            React.createElement("div", { className: "selo-loja" },
+                React.createElement("span", null, React.createElement(Icon_1.Icon, { name: "lock", size: 16 }), " Compra segura: pagamento pela Asaas, site com conex\u00E3o criptografada"),
+                React.createElement("span", null, React.createElement(Icon_1.Icon, { name: "check", size: 16 }), " Loja f\u00EDsica em Juazeiro do Norte desde 2003"),
+                React.createElement("span", null, React.createElement(Icon_1.Icon, { name: "check", size: 16 }), " Troca em at\u00E9 30 dias \u00B7 garantia de 90 dias")),
             React.createElement("p", { className: "foot-note" }, "Pre\u00E7os e condi\u00E7\u00F5es v\u00E1lidos para compras pelo site. Na loja, os valores podem variar."),
             React.createElement("div", { className: "foot-bottom" },
                 React.createElement("span", null, `\u00A9 ${new Date().getFullYear()} Nossa \u00D3tica \u00B7 CNPJ ${STORE.cnpj} \u00B7 Rua Pio X, 1020 \u2013 Salesianos, Juazeiro do Norte \u2013 CE`),
@@ -2108,6 +2140,7 @@ function OnlineBuy({ frame, label }) {
         React.createElement("button", { type: "button", className: "btn btn-primary btn-lg buy-btn", disabled: semEstoque, onClick: () => { setOpen(true); setDone(null); setMsg(''); window.__ev && window.__ev('comprar', frame.id); } },
             React.createElement(Icon_1.Icon, { name: "lock", size: 18 }),
             semEstoque ? ' Esgotado' : (label || ' Comprar ou reservar')),
+        React.createElement("p", { className: "selo-compra" }, React.createElement(Icon_1.Icon, { name: "lock", size: 14 }), " Pagamento seguro pela Asaas \u00B7 Pix ou cart\u00E3o \u00B7 troca em at\u00E9 30 dias"),
         open ? (React.createElement(Modal_1.Modal, { title: done ? 'Pagamento' : 'Comprar ou reservar', onClose: () => setOpen(false) }, done ? (expirou ? (React.createElement("div", { className: "reserva-fim", role: "alert" },
             React.createElement("p", null,
                 React.createElement("b", null, "O tempo da reserva acabou."),
@@ -2319,6 +2352,7 @@ function OfflineBuy({ frame, tenant, cfg, label }) {
         React.createElement("button", { type: "button", className: "btn btn-primary btn-lg buy-btn", disabled: semEstoque, onClick: abrir },
             React.createElement(Icon_1.Icon, { name: semEstoque ? "x" : "lock", size: 18 }),
             semEstoque ? ' Esgotado' : (label || ' Comprar ou reservar')),
+        React.createElement("p", { className: "selo-compra" }, React.createElement(Icon_1.Icon, { name: "lock", size: 14 }), " Pagamento seguro pela Asaas \u00B7 Pix ou cart\u00E3o \u00B7 troca em at\u00E9 30 dias"),
         open ? (React.createElement(Modal_1.Modal, { title: step === 'pagar' ? 'Pagamento' : 'Comprar ou reservar', onClose: () => setOpen(false) }, step === 'pagar' && pedido ? (React.createElement("div", { className: "buy-form" },
             React.createElement("p", null,
                 "Pedido ",
@@ -4787,7 +4821,7 @@ exports.ROUTES = [
     { id: 'consultoria', label: 'Consultoria', icon: 'eye' },
 ];
 /** Rotas que existem mas não têm item próprio no menu: o provador ao vivo é uma das duas formas do item "Provador". */
-exports.ROUTE_IDS = [...exports.ROUTES.map((r) => r.id), 'ao-vivo', 'admin', 'trocas', 'privacidade'];
+exports.ROUTE_IDS = [...exports.ROUTES.map((r) => r.id), 'ao-vivo', 'admin', 'trocas', 'privacidade', 'sobre'];
 /** Item do menu que fica destacado para cada rota. */
 const navItemOf = (route) => (route === 'ao-vivo' ? 'provador' : route);
 exports.navItemOf = navItemOf;
