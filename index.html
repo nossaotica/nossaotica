@@ -1352,6 +1352,12 @@ body { font-size: 16.5px; }
   .bn-natal .bn-text { display: none; }
   .bn-natal .bn-side { display: none; }
 }
+
+/* 2026-12-16: marca com símbolo (BAMAM): símbolo + nome */
+.brand-icone{display:inline-flex;align-items:center;gap:14px;height:58px}
+.brand-icone img{height:58px;width:auto}
+.brand-icone span{font-family:'Source Sans 3',Arial,sans-serif;font-weight:600;font-size:1.7rem;letter-spacing:.32em;color:#111;padding-left:.32em}
+@media (max-width:520px){.brand-icone{height:40px;gap:10px}.brand-icone img{height:40px}.brand-icone span{font-size:1.2rem}}
 </style>
 </head>
   <body>
@@ -8277,8 +8283,8 @@ function Home({ go }) {
     const famCount = {}; shop.forEach((f) => { const b = famDe(f.brand); if (b) famCount[b] = (famCount[b] || 0) + 1; });
     const brands = Object.keys(famCount).filter((b) => !/^(designers|nossa)/i.test(b)).sort((x, y) => famCount[y] - famCount[x] || x.localeCompare(y));
     /** Logos oficiais das marcas: arquivos em img/marcas/<marca>.png (enviados pela loja). Sem arquivo, mostra o nome. */
-    const MARCA_LOGOS = { 'FLEX': 'img/marcas/flex.png', 'Latitude': 'img/marcas/latitude.png', 'BAMAM': 'img/marcas/bamam-eyewear.svg', 'Oakley': 'img/marcas/oakley.svg', 'Red Nose': 'img/marcas/rednose.png', 'Ítalo Costa': 'img/marcas/italo-costa.svg', 'Nossa \u00D3tica': require("../assets/images").FRAME_IMAGES['logo-completo'] };
-    const BrandTileInner = (b) => { const src = MARCA_LOGOS[b]; return src ? React.createElement(React.Fragment, null, React.createElement("img", { src: src, alt: b, loading: "lazy", className: "brand-logo" }), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)) : React.createElement(React.Fragment, null, React.createElement("span", { className: "brand-name" }, b), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)); };
+    const MARCA_LOGOS = { 'FLEX': 'img/marcas/flex.png', 'Latitude': 'img/marcas/latitude.png', 'BAMAM': 'img/marcas/bamam-icone.png', 'Oakley': 'img/marcas/oakley.svg', 'Red Nose': 'img/marcas/rednose.png', 'Ítalo Costa': 'img/marcas/italo-costa.svg', 'Nossa \u00D3tica': require("../assets/images").FRAME_IMAGES['logo-completo'] };
+    const BrandTileInner = (b) => { const src = MARCA_LOGOS[b]; return src ? React.createElement(React.Fragment, null, /icone/.test(src) ? React.createElement("span", { className: "brand-icone" }, React.createElement("img", { src: src, alt: "", loading: "lazy" }), React.createElement("span", null, b)) : React.createElement("img", { src: src, alt: b, loading: "lazy", className: "brand-logo" }), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)) : React.createElement(React.Fragment, null, React.createElement("span", { className: "brand-name" }, b), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)); };
     return (React.createElement(React.Fragment, null,
         React.createElement(Banners, { go: go, shop: shop }),
         React.createElement("ul", { className: "seals" },
