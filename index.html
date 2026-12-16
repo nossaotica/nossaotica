@@ -5083,7 +5083,7 @@ exports.FRAMES = [
     {
         id: 'bww-premium-040',
         tenantId: 'nossa-otica',
-        brand: 'BWW',
+        brand: 'BAMAM Premium',
         model: 'Premium 040',
         code: '040 (código parcial na foto)',
         shape: 'redondo',
@@ -6319,7 +6319,7 @@ const enc = encodeURIComponent;
 /** Linha do banco -> armação usada pelo app. */
 function toFrame(row, slug) {
     return {
-        id: row.id, tenantId: slug, brand: row.brand, model: row.model, code: row.code || row.model, shape: row.shape,
+        id: row.id, tenantId: slug, brand: row.brand === 'BWW' ? 'BAMAM Premium' : row.brand, model: row.model, code: row.code || row.model, shape: row.shape,
         material: row.material, rim: row.rim, colorName: row.color_name || '', colorHex: row.color_hex || '#15191C',
         lensW: row.lens_w, bridge: row.bridge, temple: row.temple, price: Number(row.price), stock: row.stock, minStock: row.min_stock,
         active: row.active, imageKey: row.image_key || undefined, imageUrl: row.image_url || undefined, fromPhoto: Boolean(row.from_photo),
@@ -8277,7 +8277,7 @@ function Home({ go }) {
     const famCount = {}; shop.forEach((f) => { const b = famDe(f.brand); if (b) famCount[b] = (famCount[b] || 0) + 1; });
     const brands = Object.keys(famCount).sort((x, y) => famCount[y] - famCount[x] || x.localeCompare(y));
     /** Logos oficiais das marcas: arquivos em img/marcas/<marca>.png (enviados pela loja). Sem arquivo, mostra o nome. */
-    const MARCA_LOGOS = { 'FLEX': 'img/marcas/flex.png', 'Latitude': 'img/marcas/latitude.png', 'BAMAM': 'img/marcas/bamam.png', 'Red Nose': 'img/marcas/rednose.png', 'Nossa \u00D3tica': require("../assets/images").FRAME_IMAGES['logo-completo'] };
+    const MARCA_LOGOS = { 'FLEX': 'img/marcas/flex.png', 'Latitude': 'img/marcas/latitude.png', 'BAMAM': 'img/marcas/bamam.png', 'Red Nose': 'img/marcas/rednose.png', 'Ítalo Costa': 'img/marcas/italo-costa.svg', 'Nossa \u00D3tica': require("../assets/images").FRAME_IMAGES['logo-completo'] };
     const BrandTileInner = (b) => { const src = MARCA_LOGOS[b]; return src ? React.createElement(React.Fragment, null, React.createElement("img", { src: src, alt: b, loading: "lazy", className: "brand-logo" }), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)) : React.createElement(React.Fragment, null, React.createElement("span", { className: "brand-name" }, b), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)); };
     return (React.createElement(React.Fragment, null,
         React.createElement(Banners, { go: go, shop: shop }),
