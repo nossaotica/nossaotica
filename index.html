@@ -1333,6 +1333,25 @@ body { font-size: 16.5px; }
   .bn-verao .bn-btn { background: #fff; color: #123f6e; }
   .bn-verao .bn-side { color: #fff; }
 }
+
+/* Banner de Natal (2026-12-16): arte inteira a direita, texto profissional a esquerda */
+.bn-natal { background: linear-gradient(100deg, #063a4a 0%, #0a5f73 100%); color: #fff; }
+.bn-natal::before { content: ""; position: absolute; inset: -30px; background: url('img/banner-natal.svg') center 42% / cover no-repeat; filter: blur(26px) brightness(.52) saturate(1.15); z-index: 0; }
+.bn-natal .bn-text, .bn-natal .bn-cta { z-index: 2; }
+.bn-natal .bn-title::before { content: 'NATAL NOSSA \00D3TICA'; display: block; font-family: 'Libre Franklin', Arial, sans-serif; font-weight: 700; font-size: .82rem; letter-spacing: .22em; color: #ffd6aa; margin-bottom: 10px; }
+.bn-natal .bn-script { font-family: 'Libre Franklin', Arial, sans-serif; font-style: normal; font-weight: 800; font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.05; letter-spacing: -.01em; color: #fff; text-shadow: none; margin-bottom: 8px; }
+.bn-natal .bn-sub { font-size: clamp(1.05rem, 1.8vw, 1.3rem); font-weight: 500; margin-left: 0; white-space: normal; color: #e1f2f7; }
+.bn-natal .bn-btn { font-family: 'Libre Franklin', Arial, sans-serif; font-weight: 700; letter-spacing: .08em; background: #fff; color: #063a4a; }
+.bn-natal .bn-side { font-size: 1rem; color: #e1f2f7; }
+@media (min-width: 900px) {
+  .bn-natal .bn-bg { width: auto; height: 116%; right: 48px; top: 50%; transform: translateY(-50%); object-fit: contain; -webkit-mask-image: none; mask-image: none; box-shadow: 0 18px 44px rgba(0,0,0,.45); z-index: 1; }
+}
+@media (max-width: 899px) {
+  .bn-natal::before { display: none; }
+  .bn-natal .bn-bg { object-position: center 12%; }
+  .bn-natal .bn-text { display: none; }
+  .bn-natal .bn-side { display: none; }
+}
 </style>
 </head>
   <body>
@@ -8154,6 +8173,7 @@ function Banners({ go, shop }) {
     const pix = (f) => f ? (0, format_1.formatBRL)((0, format_1.pixPrice)(f.price)) : '';
     const sh = by('sh1918-g'), rnt = by('rnt-101-1'), bww = by('bww-premium-040');
     const slides = [
+        { id: 'natal', cls: 'bn-photo bn-natal', bg: 'img/banner-natal.svg', alt: 'Arte de Natal da Nossa Ótica: óculos de sol em caixa de presente, até 55% de desconto na primeira armação', script: 'Presenteie com estilo', sub: 'Até 55% de desconto na primeira armação', imgs: [], cta: 'Ver armações', side: 'Exame de vista grátis · retire na loja', act: () => go('catalogo') },
         { id: 'verao-aviador', cls: 'bn-photo bn-verao bn-verao-av', bg: 'img/banner-verao-aviador.svg', alt: 'Óculos de sol aviador rosé sobre toalha na praia, com prancha de surfe ao fundo', script: 'Pronto para o verão', sub: 'Óculos de sol com proteção UV', imgs: [], cta: 'Ver óculos de sol', side: React.createElement(React.Fragment, null, 'Aviador rosé feminino', React.createElement("br", null), React.createElement("em", null, 'a partir de R$ 255 no Pix')), act: () => require("../components/AppShell").openCatalog(go, { tipo: 'sol' }) },
         { id: 'verao-quadrado', cls: 'bn-photo bn-verao bn-verao-qd', bg: 'img/banner-verao-quadrado.svg', alt: 'Óculos de sol quadrado sem aro dourado sobre a areia da praia', script: 'Estilo que protege', sub: 'Óculos de sol com proteção UV', imgs: [], cta: 'Ver óculos de sol', side: React.createElement(React.Fragment, null, 'Quadrado sem aro dourado', React.createElement("br", null), React.createElement("em", null, 'a partir de R$ 255 no Pix')), act: () => require("../components/AppShell").openCatalog(go, { tipo: 'sol' }) },
         { id: 'provador', cls: 'bn-photo', bg: 'img/modelo-armacao-preta.webp', script: 'Prove', sub: 'antes de comprar.', imgs: [], cta: 'Provar agora', side: React.createElement(React.Fragment, null, 'Veja a armação no seu rosto', React.createElement("br", null), React.createElement("em", null, 'pela câmera do celular')), act: () => go('provador') },
