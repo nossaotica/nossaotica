@@ -106,7 +106,9 @@
       href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Lora:ital,wght@1,500&family=Libre+Franklin:wght@700;800&display=swap"
       rel="stylesheet"
     />
-  <style>/* Nossa Ótica. Mobile primeiro; cores só por tokens (claro e escuro). */
+  <style>
+html, body { overflow-x: clip; }
+/* Nossa Ótica. Mobile primeiro; cores só por tokens (claro e escuro). */
 :root {
   --bg: #FFFFFF;
   --surface: #FFFFFF;
@@ -978,7 +980,6 @@ details.tips[open] summary { margin-bottom: 8px; }
   .rail2-track { grid-auto-columns: 46% !important; gap: 10px; }
   .rail2-item > .frame-card { padding: 8px; }
   .showcase { padding-top: 24px; padding-bottom: 26px; }
-html, body { overflow-x: clip; }
   .brands { grid-template-columns: repeat(2, 1fr) !important; }
   .stories { display: grid; grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 58%; overflow-x: auto; justify-content: start; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .stories::-webkit-scrollbar { display: none; }
