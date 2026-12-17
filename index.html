@@ -4454,13 +4454,14 @@ function Modal({ title, onClose, children }) {
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, [onClose]);
-    return (React.createElement("div", { className: "modal-back", onClick: onClose },
+    const el = (React.createElement("div", { className: "modal-back", onClick: onClose },
         React.createElement("div", { className: "modal", role: "dialog", "aria-modal": "true", "aria-label": title, onClick: (e) => e.stopPropagation() },
             React.createElement("div", { className: "modal-head" },
                 React.createElement("h2", { className: "h2" }, title),
                 React.createElement("button", { type: "button", className: "icon-btn", "aria-label": "Fechar", onClick: onClose },
                     React.createElement(Icon_1.Icon, { name: "x", size: 18 }))),
             children)));
+    return (window.ReactDOM && window.ReactDOM.createPortal && typeof document !== "undefined") ? window.ReactDOM.createPortal(el, document.body) : el;
 }
 
 },
