@@ -1207,7 +1207,7 @@ details.tips[open] summary { margin-bottom: 8px; }
 /* ===== Animações profissionais (aprovadas 2026-12-11): discretas, só hover/toque, sem loop chamativo ===== */
 /* 1. Card do produto: levanta 4px e a foto dá zoom leve, só no hover */
 .frame-card{transition:transform .35s ease,box-shadow .35s ease}
-.frame-card:hover{transform:perspective(600px) rotateY(-8deg) rotateX(4deg) translateY(-4px);box-shadow:0 18px 32px rgba(13,47,83,.22)}
+.frame-card:hover{transform:perspective(600px) rotateY(-8deg) rotateX(4deg) translateY(-4px);box-shadow:0 18px 32px rgba(13,47,83,.22)}.frame-card:has(.modal-back),.frame-card:has(.modal-back):hover,body:has(.modal-back) .frame-card:hover{transform:none!important;transition:none!important}body:has(.modal-back) .frame-card:hover .thumb-photo img{transform:none}
 .thumb-photo img{transition:transform .5s ease}
 .frame-card:hover .thumb-photo img{transform:scale(1.08)}
 /* 6. Entrada dos cards: aparece uma única vez, em 0,7s (só opacidade, para não travar o hover) */
