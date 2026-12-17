@@ -1366,6 +1366,14 @@ body { font-size: 16.5px; }
 .exam{margin-top:8px}
 .exam .exam-kicker{font-weight:700;font-size:.8rem;letter-spacing:.16em;text-transform:uppercase;color:var(--primary);opacity:.8;margin:0 0 4px}
 .exam .sec-title{font-size:clamp(1.9rem,3.6vw,2.6rem)}
+
+/* 2026-12-17: foto da armação no estoque do admin */
+.stock-row{align-items:center}
+.stock-foto{flex:0 0 112px;width:112px;height:84px;border-radius:8px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;margin-right:14px}
+.stock-foto img{width:100%;height:100%;object-fit:contain}
+.stock-row .stock-main{flex:1 1 220px;min-width:0}
+.stock-foto.sem{font-size:.75rem;color:var(--muted,#666);text-align:center}
+@media (max-width:600px){.stock-foto{flex-basis:84px;width:84px;height:63px;margin-right:10px}}
 </style>
 </head>
   <body>
@@ -7504,6 +7512,8 @@ function Admin({ go }) {
                 React.createElement("p", { className: "muted" }, "Esta empresa de demonstra\u00E7\u00E3o ainda n\u00E3o tem produtos. Os dados da Nossa \u00D3tica ficam separados."))) : (React.createElement("div", { className: "stock" }, frames.map((f) => {
                 const st = (0, format_1.stockStatus)(f);
                 return (React.createElement("article", { key: f.id, className: `card stock-row ${f.active ? '' : 'is-off'}` },
+                    f.imageUrl ? React.createElement("a", { className: "stock-foto", href: f.imageUrl, target: "_blank", rel: "noopener noreferrer", title: "Abrir foto" },
+                        React.createElement("img", { src: f.imageUrl + (f.imageUrl.includes('?') ? '' : '?v=11'), alt: `${f.brand} ${f.model}`, loading: "lazy", onError: (e) => { const a = e.currentTarget.parentElement; e.currentTarget.remove(); a.classList.add('sem'); a.textContent = 'Sem foto'; } })) : React.createElement("span", { className: "stock-foto sem" }, "Sem foto"),
                     React.createElement("div", { className: "stock-main" },
                         React.createElement("h3", { className: "h3" },
                             f.brand,
