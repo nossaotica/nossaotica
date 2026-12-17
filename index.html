@@ -2591,12 +2591,12 @@ exports.PriceBlock = PriceBlock;
 /** Fotos reais extras de cada armação (tiradas na loja), em img/armacoes/galeria/<id>-N.jpg. */
 /** Armações sem foto de frente boa para o provador (ficam só na vitrine até ganharem foto nova). */
 window.__SEM_PROVA = new Set(["flex-gold-fl4037", "bamam-mc3763", "bamam-rd320", "bamam-vs2324", "bamam-6671", "designers-sf7105", "bww-premium-040", "designers-meio-aro-azul", "sh1918-g", "flex-redondo-metal", "flex-gold-fx0001", "flex-gold-fx2321", "latitude-meio-aro-grafite", "latitude-meio-aro-preto", "teste-3d", "teste-esportivo", "rnt-101-1"]); // 2026-12-14: no provador só as armações refeitas com as imagens 3D do cliente
-const GALERIA = {"flex-gold-fl4037": 1, "bamam-mc3763": 1, "bamam-rd320": 1, "bamam-vs2324": 1, "bamam-6671": 2, "designers-sf7105": 1, "teste-3d": 1, "rnt-101-1": 1, "sol-quadrado-dourado": 1, "sol-aviador-rose": 1, "aviador-dourado": 1, "bamam-redondo-preto": 2, "bamam-retangular-cinza": 1, "esportivo-mascara": 2, "esportivo-meio-aro": 1, "flex-gold-fx0001": 2, "flex-gold-fx2321": 1, "flex-metal-retangular": 1, "flex-retangular-preto": 2, "latitude-acetato-preto": 1, "latitude-isa15007": 1, "latitude-meio-aro-grafite": 2, "latitude-premium-retangular": 1, "wayfarer-preto": 2};
+const GALERIA = {"flex-gold-fl4037": 2, "bamam-mc3763": 2, "bamam-rd320": 2, "bamam-vs2324": 1, "bamam-6671": 2, "designers-sf7105": 2, "teste-3d": 1, "rnt-101-1": 1, "sol-quadrado-dourado": 1, "sol-aviador-rose": 1, "aviador-dourado": 1, "bamam-redondo-preto": 2, "bamam-retangular-cinza": 1, "esportivo-mascara": 2, "esportivo-meio-aro": 1, "flex-gold-fx0001": 2, "flex-gold-fx2321": 1, "flex-metal-retangular": 1, "flex-retangular-preto": 2, "latitude-acetato-preto": 1, "latitude-isa15007": 1, "latitude-meio-aro-grafite": 2, "latitude-premium-retangular": 1, "wayfarer-preto": 2, "vlf44129": 2, "designers-br96038": 2, "italo-costa-sh3234": 2, "ray-ban-ponte-dupla": 2};
 function fotosDe(frame) {
     const n = GALERIA[frame.id] || 0;
     const lista = [];
     if (frame.imageUrl) lista.push(/^img\//.test(frame.imageUrl) ? frame.imageUrl + '?v=14' : frame.imageUrl);
-    for (let i = 1; i <= n; i++) lista.push(`img/armacoes/galeria/${frame.id}-${i}.${frame.id === 'bamam-6671' ? 'svg' : 'jpg'}?v=14`);
+    for (let i = 1; i <= n; i++) lista.push(`img/armacoes/galeria/${frame.id}-${i}.${new Set(['bamam-6671','bamam-mc3763','bamam-rd320','flex-gold-fl4037','bamam-vs2324','designers-sf7105','vlf44129','designers-br96038','italo-costa-sh3234','ray-ban-ponte-dupla']).has(frame.id) ? 'svg' : 'jpg'}?v=14`);
     return lista;
 }
 exports.fotosDe = fotosDe;
@@ -6348,7 +6348,7 @@ function toFrame(row, slug) {
         id: row.id, tenantId: slug, brand: row.brand === 'BWW' ? 'BAMAM Premium' : row.brand, model: row.model, code: row.code || row.model, shape: row.shape,
         material: row.material, rim: row.rim, colorName: row.color_name || '', colorHex: row.color_hex || '#15191C',
         lensW: row.lens_w, bridge: row.bridge, temple: row.temple, price: Number(row.price), stock: row.stock, minStock: row.min_stock,
-        active: row.active, imageKey: row.image_key || undefined, imageUrl: row.image_url === 'img/armacoes/bamam-6671.jpg' ? 'img/armacoes/bamam-6671.svg' : (row.image_url || undefined), fromPhoto: Boolean(row.from_photo),
+        active: row.active, imageKey: row.image_key || undefined, imageUrl: new Set(['bamam-6671','bamam-mc3763','bamam-rd320','flex-gold-fl4037','bamam-vs2324','designers-sf7105','vlf44129','designers-br96038','italo-costa-sh3234','ray-ban-ponte-dupla']).has(row.id) ? `img/armacoes/${row.id}.svg` : (row.image_url || undefined), fromPhoto: Boolean(row.from_photo),
         description: row.description || '', tipo: row.tipo || 'grau', genero: row.genero || '', hasAsset: Boolean(row.asset),
     };
 }
