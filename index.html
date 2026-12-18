@@ -2617,6 +2617,25 @@ document.addEventListener('error', function (e) {
   if (window.__CDN && src.indexOf(window.__CDN) === 0) { t.setAttribute('src', src.slice(window.__CDN.length)); return; }
   if (!t.dataset.fb && /img\/armacoes\/.*\.webp/.test(src)) { t.dataset.fb = '1'; t.setAttribute('src', src.replace(/\.webp(\?|$)/, '.svg$1')); }
 }, true);
+(function () {
+  // Vigia: foto visível que não carregou em 6 s troca de servidor (CDN <-> site) e tenta de novo.
+  var seen = new WeakMap();
+  setInterval(function () {
+    var imgs = document.querySelectorAll('.thumb img, .gal img, .bn img, .brands img');
+    var H = window.innerHeight, now = Date.now();
+    for (var k = 0; k < imgs.length; k++) {
+      var im = imgs[k]; if (im.complete && im.naturalWidth) { seen.delete(im); continue; }
+      var b = im.getBoundingClientRect(); if (b.bottom < 0 || b.top > H) continue;
+      var t0 = seen.get(im); if (!t0) { seen.set(im, now); continue; }
+      if (now - t0 < 6000) continue;
+      seen.set(im, now);
+      var src = im.getAttribute('src') || '';
+      if (window.__CDN && src.indexOf(window.__CDN) === 0) im.setAttribute('src', src.slice(window.__CDN.length));
+      else if (window.__CDN && /^img\//.test(src)) im.setAttribute('src', window.__CDN + src);
+      else im.setAttribute('src', src.split('#')[0] + (src.indexOf('?') < 0 ? '?' : '&') + 'r=' + now);
+    }
+  }, 2000);
+})();
 window.__PROVA_OK = new Set(["aviador-dourado", "bamam-redondo-preto", "bamam-retangular-cinza", "esportivo-mascara", "esportivo-meio-aro", "flex-metal-retangular", "flex-retangular-preto", "latitude-acetato-preto", "latitude-isa15007", "latitude-premium-retangular", "wayfarer-preto", "sol-aviador-rose", "sol-quadrado-dourado"]);
 window.__SemProva = class extends Set { has(id) { return !window.__PROVA_OK.has(id) || super.has(id); } };
 window.__SEM_PROVA = new window.__SemProva(["flex-gold-fl4037", "bamam-mc3763", "bamam-rd320", "bamam-vs2324", "bamam-6671", "designers-sf7105", "bww-premium-040", "designers-meio-aro-azul", "sh1918-g", "flex-redondo-metal", "flex-gold-fx0001", "flex-gold-fx2321", "latitude-meio-aro-grafite", "latitude-meio-aro-preto", "teste-3d", "teste-esportivo", "rnt-101-1"]); // 2026-12-14: no provador só as armações refeitas com as imagens 3D do cliente
