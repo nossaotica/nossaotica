@@ -1376,6 +1376,16 @@ body { font-size: 16.5px; }
 .stock-row .stock-main{flex:1 1 220px;min-width:0}
 .stock-foto.sem{font-size:.75rem;color:var(--muted,#666);text-align:center}
 @media (max-width:600px){.stock-foto{flex-basis:84px;width:84px;height:63px;margin-right:10px}}
+
+/* marcas compactas (2026-12-18) */
+.brands{grid-template-columns:repeat(6,1fr)!important;gap:8px!important;max-width:1100px;margin-inline:auto}
+.brands .brand-tile{min-height:64px!important;padding:8px 6px!important;gap:4px!important}
+.brands .brand-tile .brand-logo{height:30px!important;max-width:80%}
+.brands .brand-tile .brand-name{font-size:.72rem!important;letter-spacing:.08em!important}
+.brands .brand-tile .brand-qtd{font-size:.64rem!important}
+.brands .brand-icone{height:28px!important;gap:6px!important}.brands .brand-icone img{height:28px!important}.brands .brand-icone span{font-size:.85rem!important;letter-spacing:.2em!important}
+@media (max-width:900px){.brands{grid-template-columns:repeat(4,1fr)!important}}
+@media (max-width:600px){.brands{grid-template-columns:repeat(3,1fr)!important;gap:6px!important}.brands .brand-tile{min-height:56px!important}.brands .brand-tile .brand-logo{height:24px!important}}
 </style>
 </head>
   <body>
@@ -1811,6 +1821,7 @@ function CategoryBar({ onNavigate, route }) {
     const nProva = activeFrames.filter((f) => !(window.__SEM_PROVA && window.__SEM_PROVA.has(f.id))).length;
     const MENUS = [
         { id: 'armacoes', icon: 'glasses', label: 'Arma\u00E7\u00F5es', cols: [
+            { t: 'Para quem', items: ['feminino', 'masculino'].map((g) => [g, grauF.filter((f) => f.genero === g || f.genero === 'unissex').length]).filter(([, n]) => n).map(([g, n]) => ({ l: `${g === 'feminino' ? 'Femininas' : 'Masculinas'} (${n})`, a: cat({ tipo: 'grau', genero: g }), strong: true })) },
             { t: 'Marcas', items: [{ l: 'Ver modelos', a: cat({ tipo: 'grau' }), strong: true }, ...(() => { const fam = {}; grauF.forEach((f) => { const b = String(f.brand || '').replace(/\s+(premium|eyewear|gold)$/i, '').trim(); if (b) fam[b] = (fam[b] || 0) + 1; }); return Object.keys(fam).sort((x, y) => fam[y] - fam[x] || x.localeCompare(y)).map((b) => ({ l: b, a: cat({ q: b, tipo: 'grau' }) })); })()] },
             { t: 'Material', items: [...new Set(grauF.map((f) => f.material).filter(Boolean))].map((m) => ({ l: m, a: cat({ material: m, tipo: 'grau' }) })) },
             { t: 'Formato', items: [...[...new Set(grauF.map((f) => f.shape).filter(Boolean))].map((sh) => ({ l: LBL[sh] || sh, a: cat({ shape: sh, tipo: 'grau' }) })), ...(grauF.some((f) => f.rim === 'sem-aro') ? [{ l: 'Sem aro', a: cat({ q: 'sem aro', tipo: 'grau' }) }] : [])] },
@@ -2590,7 +2601,9 @@ function PriceBlock({ price, compact }) {
 exports.PriceBlock = PriceBlock;
 /** Fotos reais extras de cada armação (tiradas na loja), em img/armacoes/galeria/<id>-N.jpg. */
 /** Armações sem foto de frente boa para o provador (ficam só na vitrine até ganharem foto nova). */
-window.__SEM_PROVA = new Set(["flex-gold-fl4037", "bamam-mc3763", "bamam-rd320", "bamam-vs2324", "bamam-6671", "designers-sf7105", "bww-premium-040", "designers-meio-aro-azul", "sh1918-g", "flex-redondo-metal", "flex-gold-fx0001", "flex-gold-fx2321", "latitude-meio-aro-grafite", "latitude-meio-aro-preto", "teste-3d", "teste-esportivo", "rnt-101-1"]); // 2026-12-14: no provador só as armações refeitas com as imagens 3D do cliente
+window.__PROVA_OK = new Set(["aviador-dourado", "bamam-redondo-preto", "bamam-retangular-cinza", "esportivo-mascara", "esportivo-meio-aro", "flex-metal-retangular", "flex-retangular-preto", "latitude-acetato-preto", "latitude-isa15007", "latitude-premium-retangular", "wayfarer-preto", "sol-aviador-rose", "sol-quadrado-dourado"]);
+window.__SemProva = class extends Set { has(id) { return !window.__PROVA_OK.has(id) || super.has(id); } };
+window.__SEM_PROVA = new window.__SemProva(["flex-gold-fl4037", "bamam-mc3763", "bamam-rd320", "bamam-vs2324", "bamam-6671", "designers-sf7105", "bww-premium-040", "designers-meio-aro-azul", "sh1918-g", "flex-redondo-metal", "flex-gold-fx0001", "flex-gold-fx2321", "latitude-meio-aro-grafite", "latitude-meio-aro-preto", "teste-3d", "teste-esportivo", "rnt-101-1"]); // 2026-12-14: no provador só as armações refeitas com as imagens 3D do cliente
 const GALERIA = {"flex-gold-fl4037": 2, "bamam-mc3763": 2, "bamam-rd320": 2, "bamam-vs2324": 1, "bamam-6671": 2, "designers-sf7105": 2, "teste-3d": 1, "rnt-101-1": 1, "sol-quadrado-dourado": 1, "sol-aviador-rose": 1, "aviador-dourado": 1, "bamam-redondo-preto": 2, "bamam-retangular-cinza": 1, "esportivo-mascara": 2, "esportivo-meio-aro": 1, "flex-gold-fx0001": 2, "flex-gold-fx2321": 1, "flex-metal-retangular": 1, "flex-retangular-preto": 2, "latitude-acetato-preto": 1, "latitude-isa15007": 1, "latitude-meio-aro-grafite": 2, "latitude-premium-retangular": 1, "wayfarer-preto": 2, "vlf44129": 2, "designers-br96038": 2, "italo-costa-sh3234": 2, "ray-ban-ponte-dupla": 2, "retangular-cinza-cristal": 2, "bamam-gatinho-marrom": 2, "latitude-isa13029": 2, "carolina-herrera-preta": 2, "latitude-fd600028": 2, "bamam-e2185": 2, "bamam-hexagonal-preto": 2, "latitude-fd804": 2, "dgif-isa3264": 2, "next-nb1247": 2, "marc-jacobs-mj545": 2, "gucci-sol-aviador": 2, "ray-ban-aviador-azul": 2, "lougge-lgo539": 2, "dgif-isa5117-c5": 2, "fendi-ff524-cristal": 2, "fendi-gatinho-preto": 2, "designers-t709": 2, "ch-tr81029": 2, "bamam-br1672": 2, "dgif-isa5117-c2": 2, "dgif-isa5117-c7": 2, "bamam-metal-quadrado": 2, "bamam-nude-quadrado": 2, "dgif-isa5230": 2, "dita-nude": 2, "bamam-gatinho-preto-nude": 2};
 function fotosDe(frame) {
     const n = GALERIA[frame.id] || 0;
@@ -2669,8 +2682,8 @@ function FrameCard({ frame, favorite, onToggleFavorite, onTry }) {
                 React.createElement(Icon_1.Icon, { name: "camera", size: 15 }), ` ${nFotos} fotos`) : null),
         gal ? ((el) => (window.ReactDOM && window.ReactDOM.createPortal && typeof document !== "undefined") ? window.ReactDOM.createPortal(el, document.body) : el)(React.createElement(Galeria, { frame: Object.assign({}, frame, { __try: () => onTry(frame.id) }), onClose: () => setGal(false) })) : null,
         React.createElement("div", { className: "frame-card-body" },
-            React.createElement("p", { className: "brand" }, frame.brand),
-            React.createElement("h3", { className: "h3" }, frame.model),
+            React.createElement("p", { className: "brand" }, frame.nome ? `${frame.brand} · ${frame.model}` : frame.brand),
+            React.createElement("h3", { className: "h3" }, frame.nome || frame.model),
             React.createElement("p", { className: "fc-color" }, frame.tipo === 'sol' ? "\u00D3culos de sol" : (frame.tipo === 'esportivo' || /esportivo/i.test(frame.model)) ? "\u00D3culos esportivo" : "Arma\u00E7\u00E3o de grau", frame.colorName ? `, ${frame.colorName.toLowerCase()}` : ''),
             React.createElement(Medidas, { frame: frame }),
             frame.code && frame.code !== frame.model ? React.createElement("p", { className: "fc-ref" }, "Ref. ", frame.code) : null,
@@ -6349,7 +6362,7 @@ function toFrame(row, slug) {
         material: row.material, rim: row.rim, colorName: row.color_name || '', colorHex: row.color_hex || '#15191C',
         lensW: row.lens_w, bridge: row.bridge, temple: row.temple, price: Number(row.price), stock: row.stock, minStock: row.min_stock,
         active: row.active, imageKey: row.image_key || undefined, imageUrl: new Set(['bamam-6671','bamam-mc3763','bamam-rd320','flex-gold-fl4037','bamam-vs2324','designers-sf7105','vlf44129','designers-br96038','italo-costa-sh3234','ray-ban-ponte-dupla','retangular-cinza-cristal','bamam-gatinho-marrom','latitude-isa13029','carolina-herrera-preta','latitude-fd600028','bamam-e2185','bamam-hexagonal-preto','latitude-fd804','dgif-isa3264','next-nb1247','marc-jacobs-mj545','gucci-sol-aviador','ray-ban-aviador-azul','lougge-lgo539','dgif-isa5117-c5','fendi-ff524-cristal','fendi-gatinho-preto','designers-t709','ch-tr81029','bamam-br1672','dgif-isa5117-c2','dgif-isa5117-c7','bamam-metal-quadrado','bamam-nude-quadrado','dgif-isa5230','dita-nude','bamam-gatinho-preto-nude']).has(row.id) ? `img/armacoes/${row.id}.svg` : (row.image_url || undefined), fromPhoto: Boolean(row.from_photo),
-        description: row.description || '', tipo: row.tipo || 'grau', genero: row.genero || '', hasAsset: Boolean(row.asset),
+        description: row.description || '', tipo: row.tipo || 'grau', genero: row.genero || '', nome: row.nome || '', hasAsset: Boolean(row.asset),
     };
 }
 function toTenant(row) {
@@ -7450,7 +7463,7 @@ function CadastroArmacoes() {
                     React.createElement("ul", null, feitos.map((x) => React.createElement("li", { key: x.id }, React.createElement("img", { src: x.src, alt: '' }), React.createElement("span", null, x.nome))))) : null));
 }
 function Admin({ go }) {
-    const { tenants, tenant, setTenantId, frames, adjustStock, toggleActive, setPrice, setCode, setGenero, labFrames, labEnabled, setLabEnabled, backend } = (0, AppState_1.useApp)();
+    const { tenants, tenant, setTenantId, frames, adjustStock, toggleActive, setPrice, setCode, setGenero, setNome, labFrames, labEnabled, setLabEnabled, backend } = (0, AppState_1.useApp)();
     const online = backend.enabled && backend.status === 'online';
     const [, setM3] = React.useState(0);
     React.useEffect(() => { backend_1.carregaModelos3D().then(() => setM3(1)); }, []);
@@ -7526,9 +7539,12 @@ function Admin({ go }) {
                             (0, format_1.specLabel)(f),
                             " \u00B7 ",
                             f.material),
-                        (f.tipo === 'sol' ? React.createElement("label", { className: "adm-price adm-ref" }, "Público ",
+                        (true ? React.createElement("label", { className: "adm-price adm-ref" }, "Público ",
                             React.createElement("select", { value: f.genero || '', onChange: (e) => setGenero(f.id, e.target.value) },
                                 React.createElement("option", { value: '' }, "—"), React.createElement("option", { value: 'feminino' }, "Feminino"), React.createElement("option", { value: 'masculino' }, "Masculino"), React.createElement("option", { value: 'unissex' }, "Unissex"))) : null),
+                        React.createElement("label", { className: "adm-price adm-ref" }, "Nome ",
+                            React.createElement("input", { key: f.id + ':nome:' + (f.nome || ''), type: "text", maxLength: 30, defaultValue: f.nome || '', placeholder: "ex.: Aurora",
+                                onBlur: (e) => { const v = e.target.value.trim(); if (v !== (f.nome || '')) setNome(f.id, v); } })),
                         React.createElement("label", { className: "adm-price adm-ref" }, "Ref. ",
                             React.createElement("input", { key: f.id + ':ref:' + f.code, type: "text", maxLength: 40, defaultValue: f.code !== f.model ? f.code : '', placeholder: "número da haste",
                                 onBlur: (e) => { const v = e.target.value.trim(); if (v && v !== f.code) setCode(f.id, v); },
@@ -7712,7 +7728,7 @@ function Catalog({ go }) {
             (material === 'todos' || f.material === material) &&
             (!(f.price > 0) || !priceOn || (f.price >= pMin && f.price <= pMax)) &&
             (!onlyFav || favorites.includes(f.id)) &&
-            (!q || `${f.brand} ${f.model} ${f.colorName} ${f.material} ${f.rim === 'sem-aro' ? 'sem aro' : ''}`.toLowerCase().includes(q)));
+            (!q || `${f.nome || ""} ${f.brand} ${f.model} ${f.colorName} ${f.material} ${f.rim === 'sem-aro' ? 'sem aro' : ''}`.toLowerCase().includes(q)));
         if (sort === 'menor')
             out.sort((a, b) => a.price - b.price);
         if (sort === 'maior')
@@ -7723,9 +7739,9 @@ function Catalog({ go }) {
     const materials = [...new Set(activeFrames.map((f) => f.material))];
     return (React.createElement(React.Fragment, null,
         React.createElement("nav", { className: "crumbs", "aria-label": "Voc\u00EA est\u00E1 em" }, React.createElement("button", { type: "button", onClick: () => go('inicio') }, "In\u00EDcio"), React.createElement("span", null, "/"), React.createElement("span", null, tipo === 'sol' ? "\u00D3culos de sol" : tipo === 'esportivo' ? "Esportivos" : "Arma\u00E7\u00F5es")),
-        tipo === 'sol' ? React.createElement("div", { className: "cat-gen", role: "tablist", "aria-label": "P\u00FAblico" }, [['todos', 'Todos'], ['feminino', 'Feminino'], ['masculino', 'Masculino']].map(([g, t]) => React.createElement("button", { key: g, type: "button", role: "tab", "aria-selected": genero === g, className: `cat-gen-btn ${genero === g ? 'is-on' : ''}`, onClick: () => setGenero(g) }, t))) : null,
+        tipo !== 'esportivo' ? React.createElement("div", { className: "cat-gen", role: "tablist", "aria-label": "P\u00FAblico" }, [['todos', 'Todos'], ['feminino', 'Feminino'], ['masculino', 'Masculino']].map(([g, t]) => React.createElement("button", { key: g, type: "button", role: "tab", "aria-selected": genero === g, className: `cat-gen-btn ${genero === g ? 'is-on' : ''}`, onClick: () => setGenero(g) }, t))) : null,
         React.createElement("div", { className: "cat-head" },
-            React.createElement("h1", { className: "sec-title" }, onlyFav ? 'Meus favoritos' : tipo === 'sol' ? (query ? `\u00D3culos de sol: ${query}` : genero === 'feminino' ? '\u00D3culos de sol femininos' : genero === 'masculino' ? '\u00D3culos de sol masculinos' : '\u00D3culos de sol') : tipo === 'esportivo' ? '\u00D3culos esportivos' : query ? `Arma\u00E7\u00F5es: ${query}` : material !== 'todos' ? `Arma\u00E7\u00F5es em ${material.toLowerCase()}` : shape !== 'todos' ? `Arma\u00E7\u00F5es ${(faceShapes_1.SHAPE_LABEL[shape] || shape).toLowerCase()}` : tipo === 'grau' ? 'Arma\u00E7\u00F5es de grau' : 'Todos os modelos'),
+            React.createElement("h1", { className: "sec-title" }, onlyFav ? 'Meus favoritos' : tipo === 'sol' ? (query ? `\u00D3culos de sol: ${query}` : genero === 'feminino' ? '\u00D3culos de sol femininos' : genero === 'masculino' ? '\u00D3culos de sol masculinos' : '\u00D3culos de sol') : tipo === 'esportivo' ? '\u00D3culos esportivos' : query ? `Arma\u00E7\u00F5es: ${query}` : material !== 'todos' ? `Arma\u00E7\u00F5es em ${material.toLowerCase()}` : shape !== 'todos' ? `Arma\u00E7\u00F5es ${(faceShapes_1.SHAPE_LABEL[shape] || shape).toLowerCase()}` : tipo === 'grau' ? (genero === 'feminino' ? 'Arma\u00E7\u00F5es de grau femininas' : genero === 'masculino' ? 'Arma\u00E7\u00F5es de grau masculinas' : 'Arma\u00E7\u00F5es de grau') : genero === 'feminino' ? 'Modelos femininos' : genero === 'masculino' ? 'Modelos masculinos' : 'Todos os modelos'),
             React.createElement("div", { className: "cat-tools" },
                 React.createElement("span", { className: "muted" }, `${list.length} ${list.length === 1 ? 'produto' : 'produtos'}`),
                 (query || shape !== 'todos' || material !== 'todos' || onlyFav || priceOn || tipo !== 'todos' || genero !== 'todos') ? React.createElement("button", { type: "button", className: "cat-clear", onClick: clearAll }, "Limpar filtro \u00D7") : null,
@@ -9400,7 +9416,7 @@ function AppStateProvider({ children }) {
         if (!dbTenant)
             return;
         const map = { pagamentosAtivos: 'pagamentos_ativos', sinalPercentual: 'sinal_percentual', reservaMinutos: 'reserva_minutos', whatsappNumber: 'whatsapp_number', nome: 'nome', agenda: 'agenda', googleNota: 'google_nota', googleQtd: 'google_qtd', semProvador: 'sem_provador' };
-        if (patch.semProvador) { try { window.__SEM_PROVA = new Set(patch.semProvador); } catch { } }
+        if (patch.semProvador) { try { window.__SEM_PROVA = new window.__SemProva(patch.semProvador); } catch { } }
         const body = {};
         Object.keys(patch).forEach((k) => { if (map[k])
             body[map[k]] = patch[k]; });
@@ -9498,6 +9514,10 @@ function AppStateProvider({ children }) {
         const v = String(code).trim().slice(0, 40);
         persist(id, () => ({ code: v }), () => ({ code: v }));
     }, [persist]);
+    const setNome = (0, react_1.useCallback)((id, n) => {
+        const v = String(n || '').trim().slice(0, 30);
+        persist(id, () => ({ nome: v }), () => ({ nome: v || null }));
+    }, [persist]);
     const setGenero = (0, react_1.useCallback)((id, g) => {
         const v = ['feminino', 'masculino', 'unissex'].includes(g) ? g : null;
         persist(id, () => ({ genero: v || '' }), () => ({ genero: v }));
@@ -9511,6 +9531,7 @@ function AppStateProvider({ children }) {
         setPrice,
         setCode,
         setGenero,
+        setNome,
         activeFrames,
         labFrames,
         labEnabled,
