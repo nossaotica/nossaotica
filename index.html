@@ -6296,6 +6296,7 @@ async function authFetch(path, body, method = 'POST', token) {
         method,
         headers: { apikey: ANON, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
         body: body ? JSON.stringify(body) : undefined,
+        signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(20000) : undefined,
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) {
@@ -6360,6 +6361,7 @@ async function rest(path, opts = {}) {
             ...(opts.method && opts.method !== 'GET' ? { Prefer: 'return=representation' } : {}),
         },
         body: opts.body ? JSON.stringify(opts.body) : undefined,
+        signal: (typeof AbortSignal !== 'undefined' && AbortSignal.timeout) ? AbortSignal.timeout(opts.timeout || 25000) : undefined,
     });
     const d = await r.json().catch(() => null);
     if (!r.ok) {
@@ -8189,10 +8191,10 @@ function Agendar({ onClose, tipoInicial }) {
         if (!online) { window.open(waUrl(hora), '_blank', 'noopener'); return; }
         setEnv(true);
         try {
-            const r = await backend.agendar({ tipo, inicio: hora, nome: nome.trim(), whats: w, obs: obs.trim() });
+            const r = await Promise.race([backend.agendar({ tipo, inicio: hora, nome: nome.trim(), whats: w, obs: obs.trim() }), new Promise((_, rej) => setTimeout(() => rej(new Error('tempo')), 20000))]);
             if (r && r.ok) { setFeito(hora); window.__ev && window.__ev('agendar'); }
             else { setMsg((r && r.erro) || 'Não foi possível agendar. Tente outro horário.'); setHora(''); carregar(); }
-        } catch (err) { setMsg('Sem conexão. Tente de novo ou fale com a loja pelo WhatsApp.'); }
+        } catch (err) { setMsg(err && err.message === 'tempo' ? 'A conexão está lenta e não tivemos confirmação. Confira com a loja pelo WhatsApp antes de tentar de novo.' : 'Sem conexão. Tente de novo ou fale com a loja pelo WhatsApp.'); carregar(); }
         setEnv(false);
     };
     const Modal = require("../components/Modal").Modal;
