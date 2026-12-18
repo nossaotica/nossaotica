@@ -3887,7 +3887,7 @@ const models3d_1 = require("../data/models3d");
  * Sem imagem, mostra o desenho vetorial (modelos de demonstração, não usados no catálogo atual).
  */
 function FrameThumb({ frame, className }) {
-    const src = models3d_1.MODEL_THUMBS[frame.id] || (frame.imageKey ? (frame.src || images_1.FRAME_IMAGES[frame.imageKey]) : undefined) || (frame.imageUrl && /^img\//.test(frame.imageUrl) ? frame.imageUrl + '?v=14' : frame.imageUrl);
+    const src = (frame.imageUrl && /^img\/.*\.svg$/.test(frame.imageUrl) ? frame.imageUrl + '?v=15' : undefined) || models3d_1.MODEL_THUMBS[frame.id] || (frame.imageKey ? (frame.src || images_1.FRAME_IMAGES[frame.imageKey]) : undefined) || (frame.imageUrl && /^img\//.test(frame.imageUrl) ? frame.imageUrl + '?v=14' : frame.imageUrl);
     if (!src && (0, models3d_1.model3dFor)(frame))
         return React.createElement("div", { className: `thumb thumb-photo thumb-3d ${className ?? ''}`.trim() }, React.createElement(Frame3D_1.Frame3D, { frame: frame, variant: "thumb" }));
     return (React.createElement("div", { className: `thumb ${src ? 'thumb-photo' : 'thumb-glyph'} ${className ?? ''}`.trim() }, src ? (React.createElement("img", { src: src, alt: `Armação ${frame.brand} ${frame.model}`, loading: "lazy", decoding: "async" })) : (React.createElement(FrameGlyph_1.FrameGlyph, { frame: frame }))));
