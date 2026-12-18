@@ -1386,6 +1386,9 @@ body { font-size: 16.5px; }
 .brands .brand-icone{height:28px!important;gap:6px!important}.brands .brand-icone img{height:28px!important}.brands .brand-icone span{font-size:.85rem!important;letter-spacing:.2em!important}
 @media (max-width:900px){.brands{grid-template-columns:repeat(4,1fr)!important}}
 @media (max-width:600px){.brands{grid-template-columns:repeat(3,1fr)!important;gap:6px!important}.brands .brand-tile{min-height:56px!important}.brands .brand-tile .brand-logo{height:24px!important}}
+.brands .brand-logo[src*="gucci"],.brands .brand-logo[src*="carolina"],.brands .brand-logo[src*="lougge"],.brands .brand-logo[src*="fendi"]{height:42px!important}
+.brands .brand-logo[src*="dita"],.brands .brand-logo[src*="next"]{max-width:58%!important;height:auto!important;max-height:26px}
+@media (max-width:600px){.brands .brand-logo[src*="gucci"],.brands .brand-logo[src*="carolina"],.brands .brand-logo[src*="lougge"],.brands .brand-logo[src*="fendi"]{height:34px!important}}
 </style>
 </head>
   <body>
@@ -8322,7 +8325,7 @@ function Home({ go }) {
     const famCount = {}; shop.forEach((f) => { const b = famDe(f.brand); if (b) famCount[b] = (famCount[b] || 0) + 1; });
     const brands = Object.keys(famCount).filter((b) => !/^(designers|nossa)/i.test(b)).sort((x, y) => famCount[y] - famCount[x] || x.localeCompare(y));
     /** Logos oficiais das marcas: arquivos em img/marcas/<marca>.png (enviados pela loja). Sem arquivo, mostra o nome. */
-    const MARCA_LOGOS = { 'FLEX': 'img/marcas/flex.png', 'Latitude': 'img/marcas/latitude.png', 'BAMAM': 'img/marcas/bamam-icone.png', 'Oakley': 'img/marcas/oakley.svg', 'Red Nose': 'img/marcas/rednose.png', 'Ítalo Costa': 'img/marcas/italo-costa.svg', 'Nossa \u00D3tica': require("../assets/images").FRAME_IMAGES['logo-completo'] };
+    const MARCA_LOGOS = { 'FLEX': 'img/marcas/flex.png', 'Latitude': 'img/marcas/latitude.png', 'BAMAM': 'img/marcas/bamam-icone.png', 'Oakley': 'img/marcas/oakley.svg', 'Red Nose': 'img/marcas/rednose.png', 'Ítalo Costa': 'img/marcas/italo-costa.svg', 'Carolina Herrera': 'img/marcas/carolina-herrera.png', 'Gucci': 'img/marcas/gucci.png', 'Ray-Ban': 'img/marcas/ray-ban.png', 'Fendi': 'img/marcas/fendi.png', 'DITA': 'img/marcas/dita.png', 'Lougge': 'img/marcas/lougge.png', 'NEXT': 'img/marcas/next.png', 'Nossa \u00D3tica': require("../assets/images").FRAME_IMAGES['logo-completo'] };
     const BrandTileInner = (b) => { const src = MARCA_LOGOS[b]; return src ? React.createElement(React.Fragment, null, /icone/.test(src) ? React.createElement("span", { className: "brand-icone" }, React.createElement("img", { src: src, alt: "", loading: "lazy" }), React.createElement("span", null, b)) : React.createElement("img", { src: src, alt: b, loading: "lazy", className: "brand-logo" }), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)) : React.createElement(React.Fragment, null, React.createElement("span", { className: "brand-name" }, b), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)); };
     return (React.createElement(React.Fragment, null,
         React.createElement(Banners, { go: go, shop: shop }),
