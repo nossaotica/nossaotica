@@ -1338,7 +1338,7 @@ body { font-size: 16.5px; }
 
 /* Banner de Natal (2026-12-16): arte inteira a direita, texto profissional a esquerda */
 .bn-natal { background: linear-gradient(100deg, #063a4a 0%, #0a5f73 100%); color: #fff; }
-.bn-natal::before { content: ""; position: absolute; inset: -30px; background: url('img/banner-natal.svg') center 42% / cover no-repeat; filter: blur(26px) brightness(.52) saturate(1.15); z-index: 0; }
+.bn-natal::before { content: ""; position: absolute; inset: -30px; background: url('img/banner-natal-s.webp') center 42% / cover no-repeat; filter: blur(26px) brightness(.52) saturate(1.15); z-index: 0; }
 .bn-natal .bn-text, .bn-natal .bn-cta { z-index: 2; }
 .bn-natal .bn-title::before { content: 'NATAL NOSSA \00D3TICA'; display: block; font-family: 'Libre Franklin', Arial, sans-serif; font-weight: 700; font-size: .82rem; letter-spacing: .22em; color: #ffd6aa; margin-bottom: 10px; }
 .bn-natal .bn-script { font-family: 'Libre Franklin', Arial, sans-serif; font-style: normal; font-weight: 800; font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.05; letter-spacing: -.01em; color: #fff; text-shadow: none; margin-bottom: 8px; }
@@ -1773,7 +1773,7 @@ exports.FRAME_IMAGES = {
     'frames/bww-premium-040': 'img/b/frames-bww-premium-040-963ab8f0.webp',
     'frames/rnt-101-1': 'img/b/frames-rnt-101-1-09362383.webp',
     'frames/sh1918-g': 'img/b/frames-sh1918-g-f2e5a1e6.webp',
-    'logo-completo': 'img/b/logo-completo-bbc168ec.webp',
+    'logo-completo': 'img/b/logo-completo-s.webp',
     'logo-simbolo': 'img/b/logo-simbolo-49e94666.webp',
     'test/teste-retangular-catalogo': 'img/b/test-teste-retangular-catalogo-b184195c.png',
     'test/teste-retangular-provador': 'img/b/test-teste-retangular-provador-6344a4f7.png',
@@ -8254,9 +8254,9 @@ function Banners({ go, shop }) {
     const pix = (f) => f ? (0, format_1.formatBRL)((0, format_1.pixPrice)(f.price)) : '';
     const sh = by('sh1918-g'), isa = by('latitude-isa15007'), fd = by('latitude-fd804'), e21 = by('bamam-e2185'), fd6 = by('latitude-fd600028'), rnt = by('rnt-101-1'), bww = by('bww-premium-040');
     const slides = [
-        { id: 'natal', cls: 'bn-photo bn-natal', bg: 'img/banner-natal.svg', alt: 'Arte de Natal da Nossa Ótica: óculos de sol em caixa de presente, até 55% de desconto na primeira armação', script: 'Presenteie com estilo', sub: 'Até 55% de desconto na primeira armação', imgs: [], cta: 'Ver armações', side: 'Exame de vista grátis · retire na loja', act: () => go('catalogo') },
-        { id: 'verao-aviador', cls: 'bn-photo bn-verao bn-verao-av', bg: 'img/banner-verao-aviador.svg', alt: 'Óculos de sol aviador rosé sobre toalha na praia, com prancha de surfe ao fundo', script: 'Pronto para o verão', sub: 'Óculos de sol com proteção UV', imgs: [], cta: 'Ver óculos de sol', side: React.createElement(React.Fragment, null, 'Aviador rosé feminino', React.createElement("br", null), React.createElement("em", null, 'a partir de R$ 255 no Pix')), act: () => require("../components/AppShell").openCatalog(go, { tipo: 'sol' }) },
-        { id: 'verao-quadrado', cls: 'bn-photo bn-verao bn-verao-qd', bg: 'img/banner-verao-quadrado.svg', alt: 'Óculos de sol quadrado sem aro dourado sobre a areia da praia', script: 'Estilo que protege', sub: 'Óculos de sol com proteção UV', imgs: [], cta: 'Ver óculos de sol', side: React.createElement(React.Fragment, null, 'Quadrado sem aro dourado', React.createElement("br", null), React.createElement("em", null, 'a partir de R$ 255 no Pix')), act: () => require("../components/AppShell").openCatalog(go, { tipo: 'sol' }) },
+        { id: 'natal', cls: 'bn-photo bn-natal', bg: 'img/banner-natal-s.webp', alt: 'Arte de Natal da Nossa Ótica: óculos de sol em caixa de presente, até 55% de desconto na primeira armação', script: 'Presenteie com estilo', sub: 'Até 55% de desconto na primeira armação', imgs: [], cta: 'Ver armações', side: 'Exame de vista grátis · retire na loja', act: () => go('catalogo') },
+        { id: 'verao-aviador', cls: 'bn-photo bn-verao bn-verao-av', bg: 'img/banner-verao-aviador-s.webp', alt: 'Óculos de sol aviador rosé sobre toalha na praia, com prancha de surfe ao fundo', script: 'Pronto para o verão', sub: 'Óculos de sol com proteção UV', imgs: [], cta: 'Ver óculos de sol', side: React.createElement(React.Fragment, null, 'Aviador rosé feminino', React.createElement("br", null), React.createElement("em", null, 'a partir de R$ 255 no Pix')), act: () => require("../components/AppShell").openCatalog(go, { tipo: 'sol' }) },
+        { id: 'verao-quadrado', cls: 'bn-photo bn-verao bn-verao-qd', bg: 'img/banner-verao-quadrado-s.webp', alt: 'Óculos de sol quadrado sem aro dourado sobre a areia da praia', script: 'Estilo que protege', sub: 'Óculos de sol com proteção UV', imgs: [], cta: 'Ver óculos de sol', side: React.createElement(React.Fragment, null, 'Quadrado sem aro dourado', React.createElement("br", null), React.createElement("em", null, 'a partir de R$ 255 no Pix')), act: () => require("../components/AppShell").openCatalog(go, { tipo: 'sol' }) },
         { id: 'provador', cls: 'bn-photo', bg: 'img/modelo-armacao-preta.webp', script: 'Prove', sub: 'antes de comprar.', imgs: [], cta: 'Provar agora', side: React.createElement(React.Fragment, null, 'Veja a armação no seu rosto', React.createElement("br", null), React.createElement("em", null, 'pela câmera do celular')), act: () => go('provador') },
         fd ? { id: 'leveza', cls: 'bn-sand', script: 'Leveza', sub: 'para o seu olhar.', imgs: ['img/banner-fd804.webp'], cta: 'Conheça agora', side: React.createElement(React.Fragment, null, `${fd.nome || 'Latitude'} · metal dourado`, React.createElement("br", null), React.createElement("em", null, `${pix(fd)} no Pix`)), act: () => require("../components/AppShell").openCatalog(go, { q: 'FD804' }) } : null,
         e21 && fd6 ? { id: 'pix', cls: 'bn-rose', big: true, chips: [['card', 'ou até 6x sem juros no cartão'], ['store', 'retire na loja em Juazeiro']], imgs: ['img/banner-e2185.webp', 'img/banner-fd600028.webp'], cta: 'Ver armações', note: '*Condições válidas para compras pelo site.', act: () => go('catalogo') } : null,
@@ -8303,7 +8303,7 @@ function Rail({ items, render }) {
         React.createElement("button", { type: "button", className: "rail2-arrow r", "aria-label": "Pr\u00F3ximos", onClick: () => mv(1) }, React.createElement(Icon_1.Icon, { name: "right", size: 20 })));
 }
 /** "Encontre seus óculos": abas por material, como a vitrine por categoria. */
-function FindTabs({ shop, card }) {
+function FindTabs({ shop, card, go }) {
     const mats = [...new Set(shop.map((f) => f.material))];
     const tabs = [{ id: 'todos', l: 'Todos' }, ...mats.map((m) => ({ id: m, l: m })), { id: 'ate300', l: 'At\u00E9 R$ 300' }];
     const [t, setT] = (0, react_1.useState)('todos');
@@ -8311,7 +8311,8 @@ function FindTabs({ shop, card }) {
     return React.createElement("section", null,
         React.createElement("h2", { className: "sec-title", style: { textAlign: 'center', marginBottom: 14 } }, "Encontre seus \u00F3culos"),
         React.createElement("div", { className: "ftabs", role: "tablist" }, tabs.map((x) => React.createElement("button", { key: x.id, type: "button", role: "tab", "aria-selected": t === x.id, className: t === x.id ? 'is-on' : '', onClick: () => setT(x.id) }, x.l))),
-        React.createElement(Rail, { items: list, render: card }));
+        React.createElement(Rail, { items: list.slice(0, 16), render: card }),
+        list.length > 16 ? React.createElement("p", { style: { textAlign: 'center', marginTop: 10 } }, React.createElement("button", { type: "button", className: "sec-link", onClick: () => require("../components/AppShell").openCatalog(go, t === 'todos' || t === 'ate300' ? {} : { material: t }) }, `Ver todos os ${list.length} modelos`)) : null);
 }
 /** Faixa fina de promoção entre as seções. */
 function SlimPromo() {
@@ -8358,7 +8359,7 @@ function Home({ go }) {
     const famCount = {}; shop.forEach((f) => { const b = famDe(f.brand); if (b) famCount[b] = (famCount[b] || 0) + 1; });
     const brands = Object.keys(famCount).filter((b) => !/^(designers|nossa)/i.test(b)).sort((x, y) => famCount[y] - famCount[x] || x.localeCompare(y));
     /** Logos oficiais das marcas: arquivos em img/marcas/<marca>.png (enviados pela loja). Sem arquivo, mostra o nome. */
-    const MARCA_LOGOS = { 'FLEX': 'img/marcas/flex.png', 'Latitude': 'img/marcas/latitude.png', 'BAMAM': 'img/marcas/bamam-icone.png', 'Oakley': 'img/marcas/oakley.svg', 'Red Nose': 'img/marcas/rednose.png', 'Ítalo Costa': 'img/marcas/italo-costa.svg', 'Carolina Herrera': 'img/marcas/carolina-herrera.png', 'Gucci': 'img/marcas/gucci.png', 'Ray-Ban': 'img/marcas/ray-ban.png', 'Fendi': 'img/marcas/fendi.png', 'DITA': 'img/marcas/dita.png', 'Lougge': 'img/marcas/lougge.png', 'NEXT': 'img/marcas/next.png', 'Marc Jacobs': 'img/marcas/marc-jacobs.png', 'Nossa \u00D3tica': require("../assets/images").FRAME_IMAGES['logo-completo'] };
+    const MARCA_LOGOS = { 'FLEX': 'img/marcas/flex-s.webp', 'Latitude': 'img/marcas/latitude-s.webp', 'BAMAM': 'img/marcas/bamam-icone-s.webp', 'Oakley': 'img/marcas/oakley.svg', 'Red Nose': 'img/marcas/rednose-s.webp', 'Ítalo Costa': 'img/marcas/italo-costa.svg', 'Carolina Herrera': 'img/marcas/carolina-herrera-s.webp', 'Gucci': 'img/marcas/gucci-s.webp', 'Ray-Ban': 'img/marcas/ray-ban-s.webp', 'Fendi': 'img/marcas/fendi-s.webp', 'DITA': 'img/marcas/dita-s.webp', 'Lougge': 'img/marcas/lougge-s.webp', 'NEXT': 'img/marcas/next.png', 'Marc Jacobs': 'img/marcas/marc-jacobs.png', 'Nossa \u00D3tica': require("../assets/images").FRAME_IMAGES['logo-completo'] };
     const BrandTileInner = (b) => { const src = window.__img(MARCA_LOGOS[b]); return src ? React.createElement(React.Fragment, null, /icone/.test(src) ? React.createElement("span", { className: "brand-icone" }, React.createElement("img", { src: src, alt: "", loading: "lazy" }), React.createElement("span", null, b)) : React.createElement("img", { src: src, alt: b, loading: "lazy", className: "brand-logo" }), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)) : React.createElement(React.Fragment, null, React.createElement("span", { className: "brand-name" }, b), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)); };
     return (React.createElement(React.Fragment, null,
         React.createElement(Banners, { go: go, shop: shop }),
@@ -8393,9 +8394,9 @@ function Home({ go }) {
             React.createElement("figure", { className: "showcase-photo" },
                 React.createElement("img", { src: "img/modelo-cristal.webp", alt: "Cliente usando arma\u00E7\u00E3o transparente", loading: "lazy" }),
                 React.createElement("figcaption", null, React.createElement("b", null, "Ache a sua"), React.createElement("button", { type: "button", onClick: () => go('provador') }, "Provar no rosto \u2192"))),
-            React.createElement(Rail, { items: shop, render: card }))) : null,
+            React.createElement(Rail, { items: shop.slice(0, 16), render: card }))) : null,
         React.createElement(SlimPromo, null),
-        shop.length > 1 ? React.createElement(FindTabs, { shop: shop, card: card }) : null,
+        shop.length > 1 ? React.createElement(FindTabs, { shop: shop, card: card, go: go }) : null,
         React.createElement(Stories, { go: go }),
         React.createElement(SignupBand, null),
         React.createElement("section", { className: "visit visit-photo" },
