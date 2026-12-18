@@ -2604,8 +2604,19 @@ function PriceBlock({ price, compact }) {
 exports.PriceBlock = PriceBlock;
 /** Fotos reais extras de cada armação (tiradas na loja), em img/armacoes/galeria/<id>-N.jpg. */
 /** Armações sem foto de frente boa para o provador (ficam só na vitrine até ganharem foto nova). */
-window.__img = function (u) { return (typeof u === 'string' && /^img\/armacoes\/.*\.svg(\?|$)/.test(u)) ? u.replace(/\.svg(\?|$)/, '.webp$1') : u; };
-document.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && !t.dataset.fb && /img\/armacoes\/.*\.webp/.test(t.src)) { t.dataset.fb = '1'; t.src = t.src.replace(/\.webp(\?|$)/, '.svg$1'); } }, true);
+window.__CDN = (location.hostname === 'nossaotica.github.io') ? 'https://cdn.jsdelivr.net/gh/nossaotica/nossaotica@main/' : '';
+window.__img = function (u) {
+  if (typeof u !== 'string') return u;
+  if (/^img\/armacoes\/.*\.svg(\?|$)/.test(u)) u = u.replace(/\.svg(\?|$)/, '.webp$1');
+  if (window.__CDN && /^img\/(armacoes|marcas|banner)/.test(u)) u = window.__CDN + u;
+  return u;
+};
+document.addEventListener('error', function (e) {
+  var t = e.target; if (!t || t.tagName !== 'IMG') return;
+  var src = t.getAttribute('src') || '';
+  if (window.__CDN && src.indexOf(window.__CDN) === 0) { t.setAttribute('src', src.slice(window.__CDN.length)); return; }
+  if (!t.dataset.fb && /img\/armacoes\/.*\.webp/.test(src)) { t.dataset.fb = '1'; t.setAttribute('src', src.replace(/\.webp(\?|$)/, '.svg$1')); }
+}, true);
 window.__PROVA_OK = new Set(["aviador-dourado", "bamam-redondo-preto", "bamam-retangular-cinza", "esportivo-mascara", "esportivo-meio-aro", "flex-metal-retangular", "flex-retangular-preto", "latitude-acetato-preto", "latitude-isa15007", "latitude-premium-retangular", "wayfarer-preto", "sol-aviador-rose", "sol-quadrado-dourado"]);
 window.__SemProva = class extends Set { has(id) { return !window.__PROVA_OK.has(id) || super.has(id); } };
 window.__SEM_PROVA = new window.__SemProva(["flex-gold-fl4037", "bamam-mc3763", "bamam-rd320", "bamam-vs2324", "bamam-6671", "designers-sf7105", "bww-premium-040", "designers-meio-aro-azul", "sh1918-g", "flex-redondo-metal", "flex-gold-fx0001", "flex-gold-fx2321", "latitude-meio-aro-grafite", "latitude-meio-aro-preto", "teste-3d", "teste-esportivo", "rnt-101-1"]); // 2026-12-14: no provador só as armações refeitas com as imagens 3D do cliente
@@ -8244,7 +8255,7 @@ function Banners({ go, shop }) {
     return React.createElement("section", { className: "bn", "aria-roledescription": "carrossel", "aria-label": "Destaques", onMouseEnter: () => setHold(true), onMouseLeave: () => setHold(false),
         onPointerDown: (e) => { x0.current = e.clientX; }, onPointerUp: (e) => { if (x0.current == null) return; const d = e.clientX - x0.current; x0.current = null; if (Math.abs(d) > 50) goTo(i + (d < 0 ? 1 : -1)); } },
         React.createElement("div", { className: "bn-track", style: { transform: `translateX(-${i * 100}%)` } }, slides.map((sl, k) => React.createElement("div", { key: sl.id, className: `bn-slide ${sl.cls}`, "aria-hidden": k !== i, role: "group", "aria-label": `${k + 1} de ${slides.length}` },
-            sl.bg ? React.createElement("img", { className: "bn-bg", src: sl.bg, alt: sl.alt || "Cliente da Nossa \u00D3tica usando arma\u00E7\u00E3o preta", draggable: false, loading: k === 0 ? 'eager' : 'lazy' }) : null,
+            sl.bg ? React.createElement("img", { className: "bn-bg", src: window.__img(sl.bg), alt: sl.alt || "Cliente da Nossa \u00D3tica usando arma\u00E7\u00E3o preta", draggable: false, loading: k === 0 ? 'eager' : 'lazy' }) : null,
             React.createElement("div", { className: "bn-beams", "aria-hidden": "true" }),
             React.createElement("div", { className: "bn-text" },
                 sl.script ? React.createElement("h2", { className: "bn-title" }, React.createElement("span", { className: "bn-script" }, sl.script), React.createElement("span", { className: "bn-sub" }, sl.sub)) : null,
@@ -8253,7 +8264,7 @@ function Banners({ go, shop }) {
                     React.createElement("span", { className: "bn-deal-num" }, "15", React.createElement("small", null, "%"), React.createElement("em", null, "OFF")),
                     React.createElement("span", { className: "bn-deal-pos" }, "pagando no Pix")) : null,
                 sl.chips ? React.createElement("ul", { className: "bn-perks" }, sl.chips.map(([ic, t]) => React.createElement("li", { key: t }, React.createElement(Icon_1.Icon, { name: ic, size: 18 }), t))) : null),
-            React.createElement("div", { className: `bn-imgs n${sl.imgs.length}`, "aria-hidden": "true" }, sl.imgs.map((src, n) => React.createElement("img", { key: n, src: src, alt: "", draggable: false }))),
+            React.createElement("div", { className: `bn-imgs n${sl.imgs.length}`, "aria-hidden": "true" }, sl.imgs.map((src, n) => React.createElement("img", { key: n, src: window.__img(src), alt: "", draggable: false }))),
             React.createElement("div", { className: "bn-cta" },
                 React.createElement("button", { type: "button", className: "bn-btn", tabIndex: k === i ? 0 : -1, onClick: sl.act }, sl.cta),
                 sl.side ? React.createElement("p", { className: "bn-side" }, sl.side) : null,
@@ -8329,7 +8340,7 @@ function Home({ go }) {
     const brands = Object.keys(famCount).filter((b) => !/^(designers|nossa)/i.test(b)).sort((x, y) => famCount[y] - famCount[x] || x.localeCompare(y));
     /** Logos oficiais das marcas: arquivos em img/marcas/<marca>.png (enviados pela loja). Sem arquivo, mostra o nome. */
     const MARCA_LOGOS = { 'FLEX': 'img/marcas/flex.png', 'Latitude': 'img/marcas/latitude.png', 'BAMAM': 'img/marcas/bamam-icone.png', 'Oakley': 'img/marcas/oakley.svg', 'Red Nose': 'img/marcas/rednose.png', 'Ítalo Costa': 'img/marcas/italo-costa.svg', 'Carolina Herrera': 'img/marcas/carolina-herrera.png', 'Gucci': 'img/marcas/gucci.png', 'Ray-Ban': 'img/marcas/ray-ban.png', 'Fendi': 'img/marcas/fendi.png', 'DITA': 'img/marcas/dita.png', 'Lougge': 'img/marcas/lougge.png', 'NEXT': 'img/marcas/next.png', 'Marc Jacobs': 'img/marcas/marc-jacobs.png', 'Nossa \u00D3tica': require("../assets/images").FRAME_IMAGES['logo-completo'] };
-    const BrandTileInner = (b) => { const src = MARCA_LOGOS[b]; return src ? React.createElement(React.Fragment, null, /icone/.test(src) ? React.createElement("span", { className: "brand-icone" }, React.createElement("img", { src: src, alt: "", loading: "lazy" }), React.createElement("span", null, b)) : React.createElement("img", { src: src, alt: b, loading: "lazy", className: "brand-logo" }), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)) : React.createElement(React.Fragment, null, React.createElement("span", { className: "brand-name" }, b), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)); };
+    const BrandTileInner = (b) => { const src = window.__img(MARCA_LOGOS[b]); return src ? React.createElement(React.Fragment, null, /icone/.test(src) ? React.createElement("span", { className: "brand-icone" }, React.createElement("img", { src: src, alt: "", loading: "lazy" }), React.createElement("span", null, b)) : React.createElement("img", { src: src, alt: b, loading: "lazy", className: "brand-logo" }), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)) : React.createElement(React.Fragment, null, React.createElement("span", { className: "brand-name" }, b), React.createElement("small", { className: "brand-qtd" }, `${famCount[b]} ${famCount[b] === 1 ? 'modelo' : 'modelos'}`)); };
     return (React.createElement(React.Fragment, null,
         React.createElement(Banners, { go: go, shop: shop }),
         React.createElement("ul", { className: "seals" },
